@@ -189,8 +189,8 @@ Zolang de setup-modus actief is, antwoordt de meterbrug de omvormer niet (er kom
 
 ## P1-data via de CC1101-radio (primair)
 
-De P1-zender stuurt elke seconde een klein radiopakket (44 bytes) met de P1-waarden. Dat is de
-hoofdverbinding; WiFi/UDP is reserve. Zolang er de laatste 3 s een geldig radiopakket binnenkwam,
+De P1-zender stuurt elke seconde een klein radiopakket met de P1-waarden (44 bytes,
+versleuteld 57 bytes over de lucht). Dat is de hoofdverbinding; WiFi/UDP is reserve. Zolang er de laatste 3 s een geldig radiopakket binnenkwam,
 negeert de meterbrug de UDP-telegrammen (`RADIO_PRIMARY_HOLD_MS`). Valt de radio weg, dan neemt
 UDP het binnen 3 s over. Met ESP-NOW als WiFi-methode is er geen voorrang nodig: beide routes dragen
 hetzelfde pakket en het eerste exemplaar telt. De radio werkt ook zonder WiFi, dus ook in setup-modus.
