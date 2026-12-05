@@ -1,0 +1,808 @@
+// P1-meterbrug: emulates an SDM meter for Growatt export limitation.
+// Receives P1 data from the P1 sender and answers Modbus RTU polls of the inverter on RS485 as if
+// it were an Eastron SDM meter at the grid connection point. P1 links (settings.h, web page):
+//   - CC1101 radio (on/off): encrypted value packet (AES-CCM, radio_crypt.h)
+//   - WiFi, one of: UDP (raw DSMR telegram, announced via mDNS) or ESP-NOW (the same encrypted
+//     value packet as the radio, broadcast)
+// Web page on port 80 (webui.h): status, settings, firmware update over WiFi.
+
+#include <inttypes.h>
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#include "driver/gpio.h"
+#include "driver/uart.h"
+#include "esp_event.h"
+#include "esp_log.h"
+#include "esp_now.h"
+#include "esp_netif.h"
+#include "esp_timer.h"
+#include "esp_wifi.h"
+#include "freertos/FreeRTOS.h"
+#include "freertos/queue.h"
+#include "freertos/semphr.h"
+#include "freertos/task.h"
+#include "lwip/sockets.h"
+#include "mdns.h"
+#include "nvs.h"
+#include "nvs_flash.h"
+
+#include "cc1101.h"
+#include "display.h"
+#include "dsmr.h"
+#include "maint_ap.h"
+#include "p1_radio.h"
+#include "radio_config.h"
+#include "radio_crypt.h"
+#include "sdm_core.h"
+#include "settings.h"
+#include "webui.h"
+#include "wifi_setup.h"
+
+static const char *TAG = "sdm-emu";
+
+#define MAINT_BUTTON_GPIO 0        // BOOT button: maintenance AP on/off (ESP-NOW without WiFi)
+
+// ------------------------------------------------------------------ shared state
+static SemaphoreHandle_t s_lock;
+static sdm_values_t s_vals;
+static int64_t s_vals_us = 0;          // esp_timer time of last good telegram (0 = never)
+static sdm_config_t s_cfg;
+static dsmr_values_t s_dsmr;           // last good telegram, for the display
+static bool s_wifi_up = false;         // these three under s_lock
+static char s_ip[16] = "";
+static bool s_setup_mode = false;     // no WiFi credentials: SoftAP + web form
+
+typedef enum { SRC_NONE = 0, SRC_RADIO, SRC_UDP, SRC_ESPNOW } p1_source_t;   // numbers: display.h
+static p1_source_t s_src = SRC_NONE;   // source of the last accepted P1 data (under s_lock)
+static int64_t s_radio_us = 0;         // time of the last good radio packet (0 = never)
+static bool s_radio_ok = false;        // CC1101 found and in RX
+static bool s_espnow_on = false;       // ESP-NOW receiving (WiFi method ESP-NOW)
+static int64_t s_espnow_us = 0;        // time of the last valid ESP-NOW frame (0 = never)
+static bool s_crypt_ok = false;        // AES ready (radio and ESP-NOW)
+
+static struct {
+    uint32_t telegrams_ok, telegrams_bad, polls, answered, ignored_stale, crc_err, other_addr, exceptions;
+    uint32_t radio_ok, radio_bad, radio_lost, udp_ignored;   // radio_lost: missed on all links
+    uint32_t espnow_ok, espnow_bad;
+    int64_t last_poll_us;               // 0 = never polled
+    int radio_rssi, espnow_rssi;
+    int radio_noise;                    // median RSSI between packets over 10 s (0 = unknown)
+    float last_net_w;
+} s_stats;
+
+// ------------------------------------------------------------------ WiFi
+static void wifi_event(void *arg, esp_event_base_t base, int32_t id, void *data)
+{
+    (void)arg;
+    if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
+        esp_wifi_connect();
+    } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
+        ESP_LOGW(TAG, "WiFi verbroken, opnieuw verbinden");
+        xSemaphoreTake(s_lock, portMAX_DELAY);
+        s_wifi_up = false;
+        s_ip[0] = '\0';
+        xSemaphoreGive(s_lock);
+        vTaskDelay(pdMS_TO_TICKS(1000));
+        esp_wifi_connect();
+    } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
+        ip_event_got_ip_t *e = (ip_event_got_ip_t *)data;
+        if (g_set.link == LINK_UDP)
+            ESP_LOGI(TAG, "IP-adres: " IPSTR " (UDP-poort %d), webpagina http://" IPSTR, IP2STR(&e->ip_info.ip),
+                     (int)g_set.udp_port, IP2STR(&e->ip_info.ip));
+        else
+            ESP_LOGI(TAG, "IP-adres: " IPSTR ", webpagina http://" IPSTR, IP2STR(&e->ip_info.ip),
+                     IP2STR(&e->ip_info.ip));
+        xSemaphoreTake(s_lock, portMAX_DELAY);
+        snprintf(s_ip, sizeof(s_ip), IPSTR, IP2STR(&e->ip_info.ip));
+        s_wifi_up = true;
+        xSemaphoreGive(s_lock);
+    }
+}
+
+// Returns true when connecting as station (or standalone ESP-NOW), false when the setup AP was started.
+static bool wifi_init(void)
+{
+    ESP_ERROR_CHECK(esp_netif_init());
+    ESP_ERROR_CHECK(esp_event_loop_create_default());
+    wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+
+    if (set_standalone()) {
+        // No access point and no stored credentials needed: listen for ESP-NOW on a fixed channel.
+        // The maintenance AP (button GPIO0, or always) makes the web page reachable at 192.168.4.1.
+        esp_netif_create_default_wifi_sta();
+        ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+        ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+        ESP_ERROR_CHECK(esp_wifi_start());
+        esp_wifi_set_ps(WIFI_PS_NONE);
+        ESP_ERROR_CHECK(esp_wifi_set_channel((uint8_t)g_set.channel, WIFI_SECOND_CHAN_NONE));
+        ESP_LOGI(TAG, "Zonder WiFi-verbinding: ESP-NOW op kanaal %d", (int)g_set.channel);
+        maint_ap_init(g_set.hostname, (int)g_set.channel, g_set.maint_ap);
+        return true;
+    }
+
+    char ssid[33], pass[65];
+    if (!wifi_creds_load(ssid, sizeof(ssid), pass, sizeof(pass))) {
+        // No credentials stored: open SoftAP with a web form (see wifi_setup.c).
+        esp_netif_create_default_wifi_ap();
+        ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+        wifi_config_t ap = {
+            .ap = {
+                .ssid = WIFI_SETUP_AP_SSID,
+                .ssid_len = (uint8_t)strlen(WIFI_SETUP_AP_SSID),
+                .channel = 1,
+                .max_connection = 4,
+                .authmode = WIFI_AUTH_OPEN,
+            },
+        };
+        ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
+        ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &ap));
+        ESP_ERROR_CHECK(esp_wifi_start());
+        ESP_LOGW(TAG, "Geen WiFi-gegevens: verbind met '%s' en open http://%s", WIFI_SETUP_AP_SSID,
+                 WIFI_SETUP_AP_IP);
+        wifi_portal_start();
+        return false;
+    }
+
+    esp_netif_t *netif = esp_netif_create_default_wifi_sta();
+    esp_netif_set_hostname(netif, g_set.hostname);
+    ESP_ERROR_CHECK(esp_wifi_init(&cfg));
+    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, wifi_event, NULL));
+    ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, wifi_event, NULL));
+    wifi_config_t wc = {0};
+    strlcpy((char *)wc.sta.ssid, ssid, sizeof(wc.sta.ssid));
+    strlcpy((char *)wc.sta.password, pass, sizeof(wc.sta.password));
+    wc.sta.threshold.authmode = pass[0] ? WIFI_AUTH_WPA2_PSK : WIFI_AUTH_OPEN;
+    ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
+    ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_STA, &wc));
+    ESP_ERROR_CHECK(esp_wifi_start());
+    // Lowest latency for incoming UDP: no modem sleep.
+    esp_wifi_set_ps(WIFI_PS_NONE);
+    ESP_LOGI(TAG, "Verbinden met WiFi '%s'", ssid);
+    return true;
+}
+
+// ------------------------------------------------------------------ mDNS
+// Hostname <hostname>.local; with UDP also announce "<service>._udp" so the P1 sender finds this
+// receiver without a fixed IP address.
+static void mdns_setup(void)
+{
+    ESP_ERROR_CHECK(mdns_init());
+    mdns_hostname_set(g_set.hostname);
+    mdns_instance_name_set("P1-meterbrug");
+    mdns_service_add(NULL, "_http", "_tcp", 80, NULL, 0);
+    if (g_set.link == LINK_UDP) {
+        mdns_txt_item_t txt[] = {{"rol", "p1-meterbrug"}};
+        ESP_ERROR_CHECK(mdns_service_add("P1-meterbrug", g_set.mdns_service, "_udp", (uint16_t)g_set.udp_port, txt,
+                                         sizeof(txt) / sizeof(txt[0])));
+        ESP_LOGI(TAG, "mDNS: %s.local, service %s._udp poort %d", g_set.hostname, g_set.mdns_service,
+                 (int)g_set.udp_port);
+    } else {
+        ESP_LOGI(TAG, "mDNS: %s.local", g_set.hostname);
+    }
+}
+
+// Common path for all links: P1 values -> SDM register values.
+static bool accept_p1_values(const dsmr_values_t *d, p1_source_t src)
+{
+    sdm_values_t v;
+    if (!sdm_values_from_dsmr(d, &s_cfg, &v)) return false;
+    int64_t now = esp_timer_get_time();
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    s_vals = v;
+    s_dsmr = *d;
+    s_vals_us = now;
+    s_src = src;
+    xSemaphoreGive(s_lock);
+    s_stats.last_net_w = dsmr_net_power_w(d);
+    return true;
+}
+
+// ------------------------------------------------------------------ P1 over UDP (WiFi method UDP)
+// A telegram may arrive in one datagram or split over several; datagrams are appended until the
+// trailer "!XXXX" is complete. A datagram that starts with '/' always starts a new telegram.
+#define TG_MAX 4096
+
+static void handle_telegram(const char *tg, size_t len)
+{
+    dsmr_values_t d;
+    dsmr_result_t r = dsmr_parse(tg, len, g_set.require_crc != 0, &d);
+    if (r != DSMR_OK) {
+        s_stats.telegrams_bad++;
+        ESP_LOGW(TAG, "Telegram afgekeurd (code %d, %u bytes)", (int)r, (unsigned)len);
+        return;
+    }
+    // WiFi/UDP is the backup: ignore it while the radio delivers.
+    if (s_radio_us != 0 && (esp_timer_get_time() - s_radio_us) < (int64_t)RADIO_PRIMARY_HOLD_MS * 1000) {
+        s_stats.udp_ignored++;
+        return;
+    }
+    if (accept_p1_values(&d, SRC_UDP)) s_stats.telegrams_ok++;
+    else s_stats.telegrams_bad++;
+}
+
+static bool telegram_complete(const char *b, size_t n)
+{
+    const char *bang = memchr(b, '!', n);
+    if (!bang) return false;
+    size_t after = n - (size_t)(bang - b) - 1;
+    // DSMR 4/5: 4 hex CRC chars after '!'. DSMR 2/3: nothing (then the '!' line ends with CR/LF).
+    return after >= 4 || (after >= 1 && (bang[1] == '\r' || bang[1] == '\n'));
+}
+
+static void udp_task(void *arg)
+{
+    (void)arg;
+    static char buf[TG_MAX];
+    static char dgram[1500 + 1];
+    size_t used = 0;
+    for (;;) {
+        int sock = socket(AF_INET, SOCK_DGRAM, IPPROTO_UDP);
+        if (sock < 0) {
+            vTaskDelay(pdMS_TO_TICKS(1000));
+            continue;
+        }
+        struct sockaddr_in a = {.sin_family = AF_INET, .sin_port = htons((uint16_t)g_set.udp_port),
+                                .sin_addr.s_addr = htonl(INADDR_ANY)};
+        if (bind(sock, (struct sockaddr *)&a, sizeof(a)) < 0) {
+            ESP_LOGE(TAG, "bind UDP %d mislukt", (int)g_set.udp_port);
+            close(sock);
+            vTaskDelay(pdMS_TO_TICKS(1000));
+            continue;
+        }
+        for (;;) {
+            int n = recv(sock, dgram, sizeof(dgram) - 1, 0);
+            if (n <= 0) break;
+            if (dgram[0] == '/' || used + (size_t)n > sizeof(buf)) used = 0;
+            memcpy(buf + used, dgram, (size_t)n);
+            used += (size_t)n;
+            if (telegram_complete(buf, used)) {
+                handle_telegram(buf, used);
+                used = 0;
+            }
+        }
+        close(sock);
+    }
+}
+
+// ------------------------------------------------------------------ encrypted frames (radio, ESP-NOW)
+// Replay protection: only a (boot, counter) higher than the last accepted one is valid. The
+// sender's boot counter is stored here too, so a restart of the meterbrug does not reopen old boots.
+// The radio and ESP-NOW carry the same frames: the copy that arrives second is a duplicate.
+#define RADIO_OLD_BOOT_ACCEPT 30   // valid packets in a row with an older boot = sender lost its NVS
+static uint32_t s_rx_boot;          // last accepted boot counter of the sender (NVS)
+static uint32_t s_rx_ctr;           // last accepted packet counter within s_rx_boot (RAM)
+static SemaphoreHandle_t s_frame_lock;   // radio task and ESP-NOW task share the state and AES context
+
+typedef enum { FRAME_BAD, FRAME_DUP, FRAME_NEW } frame_result_t;
+
+static const char *src_name(p1_source_t src)
+{
+    return src == SRC_ESPNOW ? "ESP-NOW" : "Radio";
+}
+
+static void rx_boot_save(uint32_t boot)
+{
+    nvs_handle_t h;
+    if (nvs_open("radio", NVS_READWRITE, &h) != ESP_OK) return;
+    if (nvs_set_u32(h, "rx_boot", boot) == ESP_OK) nvs_commit(h);
+    nvs_close(h);
+}
+
+static uint32_t rx_boot_load(void)
+{
+    nvs_handle_t h;
+    uint32_t boot = 0;
+    if (nvs_open("radio", NVS_READONLY, &h) == ESP_OK) {
+        nvs_get_u32(h, "rx_boot", &boot);
+        nvs_close(h);
+    }
+    return boot;
+}
+
+// Check the tag, decrypt, check for replay and accept the values. Call with s_frame_lock held.
+static frame_result_t frame_process(const uint8_t *buf, size_t n, p1_source_t src)
+{
+    static uint32_t auth_fail = 0, old_boot_streak = 0;
+    uint8_t plain[P1_RADIO_PAYLOAD_LEN];
+    uint32_t boot, ctr;
+    if (!radio_crypt_open(buf, n, plain, &boot, &ctr)) {
+        // wrong key, tampered, or an old unencrypted sender
+        if (auth_fail++ % 100 == 0)
+            ESP_LOGW(TAG, "%s: pakket afgekeurd (sleutel/MIC klopt niet of onversleuteld), %" PRIu32 "x",
+                     src_name(src), auth_fail);
+        return FRAME_BAD;
+    }
+    if (boot < s_rx_boot) {
+        // Older boot than seen before: a replay, or the sender lost its NVS (boot counter
+        // restarted). Only many genuine packets in a row without any newer one mean the latter.
+        if (++old_boot_streak < RADIO_OLD_BOOT_ACCEPT) return FRAME_BAD;
+        ESP_LOGW(TAG, "Zender is opnieuw begonnen te tellen (opstartteller %" PRIu32 " < %" PRIu32 "), geaccepteerd",
+                 boot, s_rx_boot);
+        s_rx_boot = 0;                          // falls through as a new boot below
+    }
+    old_boot_streak = 0;
+    if (boot == s_rx_boot) {
+        if (ctr == s_rx_ctr) return FRAME_DUP;  // same frame via the other link (or repeated)
+        if (ctr < s_rx_ctr) return FRAME_BAD;   // replay
+        uint32_t gap = ctr - s_rx_ctr;
+        if (s_rx_ctr != 0 && gap > 1 && gap < 1000) s_stats.radio_lost += gap - 1u;
+    } else {                                    // sender restarted (or first packet ever)
+        ESP_LOGI(TAG, "%s: zender opstartteller %" PRIu32, src_name(src), boot);
+        rx_boot_save(boot);
+    }
+    s_rx_boot = boot;
+    s_rx_ctr = ctr;
+    dsmr_values_t d;
+    uint16_t seq;
+    if (!p1_radio_decode(plain, sizeof(plain), &d, &seq)) return FRAME_BAD;
+    if (!accept_p1_values(&d, src)) return FRAME_BAD;
+    return FRAME_NEW;
+}
+
+static frame_result_t frame_handle(const uint8_t *buf, size_t n, p1_source_t src)
+{
+    xSemaphoreTake(s_frame_lock, portMAX_DELAY);
+    frame_result_t r = frame_process(buf, n, src);
+    xSemaphoreGive(s_frame_lock);
+    return r;
+}
+
+// Only needed for the radio and ESP-NOW.
+static void crypt_setup(void)
+{
+    if (!g_set.radio && g_set.link != LINK_ESPNOW) return;
+    if (!radio_crypt_init()) {
+        ESP_LOGE(TAG, "AES niet beschikbaar: geen radio en geen ESP-NOW");
+        return;
+    }
+    s_rx_boot = rx_boot_load();
+    s_frame_lock = xSemaphoreCreateMutex();
+    s_crypt_ok = true;
+}
+
+// ------------------------------------------------------------------ CC1101 radio
+#define NOISE_SAMPLES 64
+#define NOISE_WINDOW_US (10LL * 1000 * 1000)
+
+static int cmp_int(const void *a, const void *b)
+{
+    return *(const int *)a - *(const int *)b;
+}
+
+static void radio_task(void *arg)
+{
+    (void)arg;
+    uint8_t buf[64];
+    // Noise floor: RSSI sampled whenever no packet arrived for 200 ms. The median over 10 s
+    // ignores the few samples that fall inside a packet.
+    static int noise[NOISE_SAMPLES];
+    int n_noise = 0;
+    int64_t noise_start = esp_timer_get_time();
+    cc1101_start_rx();
+    for (;;) {
+        int64_t now = esp_timer_get_time();
+        if (now - noise_start >= NOISE_WINDOW_US) {
+            if (n_noise > 0) {
+                qsort(noise, (size_t)n_noise, sizeof(noise[0]), cmp_int);
+                s_stats.radio_noise = noise[n_noise / 2];
+            }
+            n_noise = 0;
+            noise_start = now;
+        }
+        int rssi = 0;
+        uint8_t lqi = 0;
+        int n = cc1101_receive(buf, sizeof(buf), &rssi, &lqi, 200);
+        if (n == 0) {                               // timeout: nothing received
+            int r = cc1101_rssi_now();
+            if (r != 0 && n_noise < NOISE_SAMPLES) noise[n_noise++] = r;
+            continue;
+        }
+        if (n < 0 || frame_handle(buf, (size_t)n, SRC_RADIO) == FRAME_BAD) {
+            s_stats.radio_bad++;
+            continue;
+        }
+        s_radio_us = esp_timer_get_time();
+        s_stats.radio_ok++;
+        s_stats.radio_rssi = rssi;
+    }
+}
+
+static void radio_setup(void)
+{
+    if (!g_set.radio) {
+        ESP_LOGI(TAG, "Radio (CC1101) uit in de instellingen");
+        return;
+    }
+    if (!s_crypt_ok) return;
+    cc1101_cfg_t rc = {
+        .sck_gpio = RADIO_SCK_GPIO, .mosi_gpio = RADIO_MOSI_GPIO, .miso_gpio = RADIO_MISO_GPIO,
+        .csn_gpio = RADIO_CSN_GPIO, .gdo0_gpio = RADIO_GDO0_GPIO,
+        .freq_khz = RADIO_FREQ_KHZ, .addr = RADIO_ADDR, .sync1 = RADIO_SYNC1, .sync0 = RADIO_SYNC0,
+        .patable = RADIO_PATABLE, .drate = (cc1101_drate_t)g_set.drate,
+    };
+    if (cc1101_init(&rc) != ESP_OK) {
+        ESP_LOGE(TAG, "CC1101 niet beschikbaar: alleen WiFi");
+        return;
+    }
+    s_radio_ok = true;
+    ESP_LOGI(TAG, "Radio (CC1101) actief");
+    xTaskCreate(radio_task, "radio", 4096, NULL, 9, NULL);
+}
+
+// ------------------------------------------------------------------ ESP-NOW (WiFi method ESP-NOW)
+// Broadcast frames from the P1 sender on the channel of the access point both are connected to
+// (or on the fixed channel without WiFi connection).
+typedef struct {
+    uint8_t b[RADIO_CRYPT_FRAME_LEN];
+    int rssi;
+} espnow_pkt_t;
+
+static QueueHandle_t s_espnow_q;
+
+// Runs in the WiFi task: only copy; decrypting and NVS writes happen in espnow_task.
+static void espnow_recv_cb(const esp_now_recv_info_t *info, const uint8_t *data, int len)
+{
+    if (len != RADIO_CRYPT_FRAME_LEN || data[0] != RADIO_CRYPT_TYPE) return;   // other ESP-NOW traffic
+    espnow_pkt_t p;
+    memcpy(p.b, data, RADIO_CRYPT_FRAME_LEN);
+    p.rssi = (info && info->rx_ctrl) ? info->rx_ctrl->rssi : 0;
+    if (xQueueSend(s_espnow_q, &p, 0) != pdTRUE) s_stats.espnow_bad++;
+}
+
+static void espnow_task(void *arg)
+{
+    (void)arg;
+    espnow_pkt_t p;
+    for (;;) {
+        if (xQueueReceive(s_espnow_q, &p, portMAX_DELAY) != pdTRUE) continue;
+        if (frame_handle(p.b, sizeof(p.b), SRC_ESPNOW) == FRAME_BAD) {
+            s_stats.espnow_bad++;
+            continue;
+        }
+        s_espnow_us = esp_timer_get_time();
+        s_stats.espnow_ok++;
+        s_stats.espnow_rssi = p.rssi;
+    }
+}
+
+static void espnow_setup(void)
+{
+    if (!s_crypt_ok) return;
+    s_espnow_q = xQueueCreate(4, sizeof(espnow_pkt_t));
+    esp_err_t err = esp_now_init();
+    if (err == ESP_OK) err = esp_now_register_recv_cb(espnow_recv_cb);
+    if (err != ESP_OK) {
+        ESP_LOGE(TAG, "ESP-NOW starten mislukt: %s", esp_err_to_name(err));
+        return;
+    }
+    xTaskCreate(espnow_task, "espnow", 4096, NULL, 9, NULL);
+    s_espnow_on = true;
+    if (set_standalone()) ESP_LOGI(TAG, "ESP-NOW actief op vast kanaal %d", (int)g_set.channel);
+    else ESP_LOGI(TAG, "ESP-NOW actief (ontvangt op het kanaal van het accesspoint)");
+}
+
+// ------------------------------------------------------------------ Modbus RTU slave on RS485
+#define UNK_LOG_MAX 16
+static uint32_t s_unknown_seen[UNK_LOG_MAX];   // (fn<<24 | start<<8 | count&0xFF) already logged
+static int s_unknown_n = 0;
+
+static void log_unknown_once(const mb_info_t *i)
+{
+    uint32_t key = ((uint32_t)i->function << 24) | ((uint32_t)i->start << 8) | (i->count & 0xFF);
+    for (int k = 0; k < s_unknown_n; k++) {
+        if (s_unknown_seen[k] == key) return;
+    }
+    if (s_unknown_n < UNK_LOG_MAX) s_unknown_seen[s_unknown_n++] = key;
+    ESP_LOGW(TAG, "Omvormer vraagt onbekend register: fn %02X start 0x%04X aantal %u (eerste onbekend 0x%04X) -> 0 geantwoord",
+             i->function, i->start, i->count, i->first_unknown);
+}
+
+static void modbus_task(void *arg)
+{
+    (void)arg;
+    const uart_port_t port = (uart_port_t)CONFIG_RS485_UART_NUM;
+    uart_config_t uc = {
+        .baud_rate = (int)g_set.baud,
+        .data_bits = UART_DATA_8_BITS,
+        .parity = UART_PARITY_DISABLE,
+        .stop_bits = UART_STOP_BITS_1,
+        .flow_ctrl = UART_HW_FLOWCTRL_DISABLE,
+        .source_clk = UART_SCLK_DEFAULT,
+    };
+    ESP_ERROR_CHECK(uart_driver_install(port, 512, 512, 0, NULL, 0));
+    ESP_ERROR_CHECK(uart_param_config(port, &uc));
+    // RTS drives DE + /RE of the transceiver in RS485 half-duplex mode.
+    ESP_ERROR_CHECK(uart_set_pin(port, CONFIG_RS485_TX_GPIO, CONFIG_RS485_RX_GPIO, CONFIG_RS485_DE_GPIO,
+                                 UART_PIN_NO_CHANGE));
+    ESP_ERROR_CHECK(uart_set_mode(port, UART_MODE_RS485_HALF_DUPLEX));
+    // Hand every received byte to the driver immediately; otherwise the driver only flushes the
+    // FIFO after its RX timeout and our frame-gap detection would split frames.
+    ESP_ERROR_CHECK(uart_set_rx_full_threshold(port, 1));
+    ESP_ERROR_CHECK(uart_set_rx_timeout(port, 2));
+
+    // Modbus frame gap = 3.5 character times (11 bits/char). Use at least 2 ms.
+    int gap_ms = (int)ceil(3.5 * 11.0 * 1000.0 / g_set.baud) + 2;
+    if (gap_ms < 2) gap_ms = 2;
+    ESP_LOGI(TAG, "RS485: UART%d %d baud 8N1, TX=%d RX=%d DE=%d, slave-adres %d, frame-gap %d ms",
+             (int)port, (int)g_set.baud, CONFIG_RS485_TX_GPIO, CONFIG_RS485_RX_GPIO, CONFIG_RS485_DE_GPIO,
+             s_cfg.slave_addr, gap_ms);
+
+    uint8_t req[256];
+    uint8_t resp[256];
+    for (;;) {
+        size_t n = 0;
+        // wait for the first byte, then read until the line is silent for one frame gap
+        int r = uart_read_bytes(port, req, 1, portMAX_DELAY);
+        if (r <= 0) continue;
+        n = 1;
+        while (n < sizeof(req)) {
+            r = uart_read_bytes(port, req + n, 1, pdMS_TO_TICKS(gap_ms));
+            if (r <= 0) break;
+            n++;
+        }
+        s_stats.polls++;
+        s_stats.last_poll_us = esp_timer_get_time();
+
+        sdm_values_t v;
+        bool fresh = false;
+        xSemaphoreTake(s_lock, portMAX_DELAY);
+        if (s_vals_us != 0 && (esp_timer_get_time() - s_vals_us) < (int64_t)g_set.stale_ms * 1000) {
+            v = s_vals;
+            fresh = true;
+        }
+        xSemaphoreGive(s_lock);
+
+        size_t rl = 0;
+        mb_info_t info;
+        mb_action_t act = mb_handle_request(req, n, &s_cfg, fresh ? &v : NULL, resp, sizeof(resp), &rl, &info);
+        if (info.crc_error) { s_stats.crc_err++; continue; }
+        if (info.wrong_addr) { s_stats.other_addr++; continue; }
+        if (act == MB_IGNORE) {
+            if (!fresh) s_stats.ignored_stale++;
+            continue;
+        }
+        uart_write_bytes(port, resp, rl);
+        uart_wait_tx_done(port, pdMS_TO_TICKS(100));
+        s_stats.answered++;
+        if (info.exception) s_stats.exceptions++;
+        if (info.unknown_regs) log_unknown_once(&info);
+        ESP_LOGD(TAG, "poll fn %02X start 0x%04X n %u", info.function, info.start, info.count);
+    }
+}
+
+// ------------------------------------------------------------------ status
+static void status_task(void *arg)
+{
+    (void)arg;
+    for (;;) {
+        vTaskDelay(pdMS_TO_TICKS(10000));
+        int64_t age_ms = s_vals_us ? (esp_timer_get_time() - s_vals_us) / 1000 : -1;
+        char wifi[96];
+        if (g_set.link == LINK_UDP)
+            snprintf(wifi, sizeof(wifi), "UDP genegeerd (radio actief) %lu", (unsigned long)s_stats.udp_ignored);
+        else
+            snprintf(wifi, sizeof(wifi), "ESP-NOW %s: ok %lu, fout %lu, RSSI %d dBm", s_espnow_on ? "aan" : "UIT",
+                     (unsigned long)s_stats.espnow_ok, (unsigned long)s_stats.espnow_bad, s_stats.espnow_rssi);
+        ESP_LOGI(TAG, "radio %s: ok %lu, fout %lu, RSSI %d dBm, ruis %d dBm | gemist (alle routes) %lu | %s",
+                 !g_set.radio ? "uit" : (s_radio_ok ? "aan" : "NIET GEVONDEN"), (unsigned long)s_stats.radio_ok,
+                 (unsigned long)s_stats.radio_bad, s_stats.radio_rssi, s_stats.radio_noise,
+                 (unsigned long)s_stats.radio_lost, wifi);
+        ESP_LOGI(TAG, "net %.0f W | telegrammen ok %lu fout %lu | polls %lu beantwoord %lu "
+                      "(stil wegens oude data %lu, CRC-fout %lu, ander adres %lu, exceptions %lu) | data %" PRId64 " ms oud",
+                 s_stats.last_net_w, (unsigned long)s_stats.telegrams_ok, (unsigned long)s_stats.telegrams_bad,
+                 (unsigned long)s_stats.polls, (unsigned long)s_stats.answered,
+                 (unsigned long)s_stats.ignored_stale, (unsigned long)s_stats.crc_err,
+                 (unsigned long)s_stats.other_addr, (unsigned long)s_stats.exceptions, age_ms);
+    }
+}
+
+// ------------------------------------------------------------------ snapshot (display + web page)
+static void snapshot_fill(display_snapshot_t *s)
+{
+    memset(s, 0, sizeof(*s));
+    int64_t now = esp_timer_get_time();
+
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    s->p1_seen = s_vals_us != 0;
+    s->p1_age_ms = s->p1_seen ? (now - s_vals_us) / 1000 : -1;
+    s->p1_fresh = s->p1_seen && s->p1_age_ms < g_set.stale_ms;
+    if (s->p1_seen) {
+        s->net_w = dsmr_net_power_w(&s_dsmr);
+        s->import_w = s_dsmr.p_import_w;
+        s->export_w = s_dsmr.p_export_w;
+        for (int k = 0; k < 3; k++) {
+            s->phase_w[k] = dsmr_net_power_phase_w(&s_dsmr, k);
+            s->u_v[k] = s_dsmr.u_l_v[k];
+        }
+        s->e_import_kwh = s_dsmr.e_import_kwh;
+        s->e_export_kwh = s_dsmr.e_export_kwh;
+        s->reported_w = s_vals.p_total;
+    } else {
+        s->net_w = s->import_w = s->export_w = s->reported_w = NAN;
+        s->e_import_kwh = s->e_export_kwh = NAN;
+        for (int k = 0; k < 3; k++) s->phase_w[k] = s->u_v[k] = NAN;
+    }
+    s->wifi_up = s_wifi_up;
+    s->setup_mode = s_setup_mode;
+    s->p1_source = (int)s_src;
+    strlcpy(s->ip, s_ip, sizeof(s->ip));
+    xSemaphoreGive(s_lock);
+
+    s->hostname = g_set.hostname;
+    s->telegrams_ok = s_stats.telegrams_ok;
+    s->telegrams_bad = s_stats.telegrams_bad;
+    s->polls = s_stats.polls;
+    s->answered = s_stats.answered;
+    s->ignored_stale = s_stats.ignored_stale;
+    s->crc_err = s_stats.crc_err;
+    s->other_addr = s_stats.other_addr;
+    s->exceptions = s_stats.exceptions;
+    s->inverter_polling = s_stats.last_poll_us != 0 && (now - s_stats.last_poll_us) < 10LL * 1000 * 1000;
+    s->wifi_link = g_set.link == LINK_UDP ? 1 : 2;
+    s->espnow_channel = set_standalone() ? (int)g_set.channel : 0;
+    s->maint_ap = maint_ap_active();
+    s->maint_ap_ssid = maint_ap_ssid();
+    s->radio_enabled = g_set.radio != 0;
+    s->radio_present = s_radio_ok;
+    s->radio_age_ms = s_radio_us ? (now - s_radio_us) / 1000 : -1;
+    s->radio_rssi = s_stats.radio_rssi;
+    s->radio_noise = s_stats.radio_noise;
+    s->radio_ok = s_stats.radio_ok;
+    s->radio_bad = s_stats.radio_bad;
+    s->radio_lost = s_stats.radio_lost;
+    s->udp_ignored = s_stats.udp_ignored;
+    s->espnow_on = s_espnow_on;
+    s->espnow_age_ms = s_espnow_us ? (now - s_espnow_us) / 1000 : -1;
+    s->espnow_rssi = s_stats.espnow_rssi;
+    s->espnow_ok = s_stats.espnow_ok;
+    s->espnow_bad = s_stats.espnow_bad;
+}
+
+static void display_task(void *arg)
+{
+    (void)arg;
+    for (;;) {
+        display_snapshot_t s;
+        snapshot_fill(&s);
+        display_update(&s);
+        vTaskDelay(pdMS_TO_TICKS(500));
+    }
+}
+
+// ------------------------------------------------------------------ web page status
+static const char *fnum(char *b, size_t n, float v, const char *fmt)
+{
+    if (isnan(v)) strlcpy(b, "--", n);
+    else snprintf(b, n, fmt, (double)v);
+    return b;
+}
+
+static void web_status(cJSON *groups)
+{
+    static display_snapshot_t s;          // called from the single httpd task only
+    snapshot_fill(&s);
+    char a[16], b[16], c[16];
+
+    cJSON *g = webui_group(groups, "P1-meter");
+    if (!s.p1_seen) {
+        webui_item(g, "Data", "nog niets ontvangen");
+    } else {
+        static const char *const SRC[] = {"-", "radio", "WiFi (UDP)", "ESP-NOW"};
+        webui_item(g, "Netto vermogen", "%s W (%s)", fnum(a, sizeof(a), s.net_w, "%.0f"),
+                   s.net_w < 0 ? "teruglevering" : "afname");
+        webui_item(g, "Afname / teruglevering", "%s / %s W", fnum(a, sizeof(a), s.import_w, "%.0f"),
+                   fnum(b, sizeof(b), s.export_w, "%.0f"));
+        webui_item(g, "Per fase (netto)", "%s / %s / %s W", fnum(a, sizeof(a), s.phase_w[0], "%.0f"),
+                   fnum(b, sizeof(b), s.phase_w[1], "%.0f"), fnum(c, sizeof(c), s.phase_w[2], "%.0f"));
+        webui_item(g, "Spanning", "%s / %s / %s V", fnum(a, sizeof(a), s.u_v[0], "%.1f"),
+                   fnum(b, sizeof(b), s.u_v[1], "%.1f"), fnum(c, sizeof(c), s.u_v[2], "%.1f"));
+        webui_item(g, "Meterstand afname / terug", "%s / %s kWh", fnum(a, sizeof(a), s.e_import_kwh, "%.3f"),
+                   fnum(b, sizeof(b), s.e_export_kwh, "%.3f"));
+        webui_item(g, "Laatste data", "%.1f s geleden via %s%s", (double)s.p1_age_ms / 1000.0,
+                   SRC[s.p1_source & 3], s.p1_fresh ? "" : " (VERLOPEN)");
+    }
+
+    g = webui_group(groups, "Omvormer (Modbus)");
+    webui_item(g, "Gemeld vermogen", "%s W", fnum(a, sizeof(a), s.reported_w, "%.0f"));
+    webui_item(g, "Omvormer pollt", "%s", s.inverter_polling ? "ja" : "nee (10 s niets)");
+    webui_item(g, "Polls / beantwoord", "%lu / %lu", (unsigned long)s.polls, (unsigned long)s.answered);
+    webui_item(g, "Stil wegens oude data", "%lu", (unsigned long)s.ignored_stale);
+    webui_item(g, "CRC-fout / ander adres / exceptions", "%lu / %lu / %lu", (unsigned long)s.crc_err,
+               (unsigned long)s.other_addr, (unsigned long)s.exceptions);
+
+    g = webui_group(groups, "Radio (CC1101)");
+    if (!s.radio_enabled) {
+        webui_item(g, "Status", "uit (instellingen)");
+    } else if (!s.radio_present) {
+        webui_item(g, "Status", "NIET GEVONDEN");
+    } else {
+        webui_item(g, "Status", "ontvangt, %s", cc1101_drate_name((cc1101_drate_t)g_set.drate));
+        webui_item(g, "Ontvangen / fout", "%lu / %lu", (unsigned long)s.radio_ok, (unsigned long)s.radio_bad);
+        webui_item(g, "RSSI laatste pakket", "%d dBm", s.radio_rssi);
+        if (s.radio_noise) webui_item(g, "Ruisvloer", "%d dBm", s.radio_noise);
+        else webui_item(g, "Ruisvloer", "--");
+    }
+    webui_item(g, "Gemist (alle routes)", "%lu", (unsigned long)s.radio_lost);
+
+    g = webui_group(groups, "WiFi");
+    if (s.espnow_channel > 0) {
+        webui_item(g, "Verbinding", "geen (ESP-NOW op kanaal %d)", s.espnow_channel);
+        if (s.maint_ap) webui_item(g, "Onderhouds-AP", "aan: '%s', http://%s", s.maint_ap_ssid, MAINT_AP_IP);
+        else webui_item(g, "Onderhouds-AP", "uit (BOOT-knop zet het aan)");
+    } else {
+        webui_item(g, "IP-adres", "%s (%s.local)", s.wifi_up ? s.ip : "--", s.hostname);
+    }
+    if (s.wifi_link == 2) {
+        webui_item(g, "ESP-NOW", "%s, ok %lu, fout %lu", s.espnow_on ? "aan" : "UIT", (unsigned long)s.espnow_ok,
+                   (unsigned long)s.espnow_bad);
+        webui_item(g, "ESP-NOW RSSI", "%d dBm", s.espnow_rssi);
+    } else {
+        webui_item(g, "UDP-telegrammen ok / fout", "%lu / %lu", (unsigned long)s.telegrams_ok,
+                   (unsigned long)s.telegrams_bad);
+        webui_item(g, "UDP genegeerd (radio actief)", "%lu", (unsigned long)s.udp_ignored);
+    }
+}
+
+// ------------------------------------------------------------------ BOOT button (GPIO0)
+// Short press: maintenance AP on/off (only with ESP-NOW without WiFi connection).
+static void button_task(void *arg)
+{
+    (void)arg;
+    gpio_reset_pin(MAINT_BUTTON_GPIO);
+    gpio_set_direction(MAINT_BUTTON_GPIO, GPIO_MODE_INPUT);
+    gpio_set_pull_mode(MAINT_BUTTON_GPIO, GPIO_PULLUP_ONLY);
+    uint32_t held_ms = 0;
+    for (;;) {
+        vTaskDelay(pdMS_TO_TICKS(50));
+        if (gpio_get_level(MAINT_BUTTON_GPIO) == 0) {
+            held_ms += 50;
+            continue;
+        }
+        if (held_ms >= 100 && held_ms < 3000) {
+            if (set_standalone()) maint_ap_toggle();
+            else ESP_LOGI(TAG, "BOOT-knop: onderhouds-AP alleen bij ESP-NOW zonder WiFi (webpagina via http://%s.local)",
+                          g_set.hostname);
+        }
+        held_ms = 0;
+    }
+}
+
+void app_main(void)
+{
+    esp_err_t err = nvs_flash_init();
+    if (err == ESP_ERR_NVS_NO_FREE_PAGES || err == ESP_ERR_NVS_NEW_VERSION_FOUND) {
+        ESP_ERROR_CHECK(nvs_flash_erase());
+        err = nvs_flash_init();
+    }
+    ESP_ERROR_CHECK(err);
+    webui_ota_boot_check();   // new firmware: confirm after 60 s, otherwise back to the previous one
+    settings_load();          // menuconfig defaults + values from the web page (NVS)
+
+    s_lock = xSemaphoreCreateMutex();
+    s_cfg.model = g_set.model ? SDM_MODEL_THREE : SDM_MODEL_SINGLE;
+    s_cfg.invert_sign = g_set.invert_sign != 0;
+    s_cfg.offset_w = (float)g_set.offset_w;
+    s_cfg.slave_addr = (uint8_t)g_set.slave_addr;
+    s_cfg.serial = 12345678;
+
+    display_init((int)g_set.backlight, g_set.rotate != 0);   // on failure: runs on without a screen
+    // Holding the right button (GPIO14) for 5 s forgets the WiFi credentials -> setup mode.
+    display_set_long_press_cb(wifi_creds_erase_and_restart);
+    crypt_setup();       // AES + replay state, for the radio and ESP-NOW
+    radio_setup();       // works without WiFi (also in setup mode)
+    s_setup_mode = !wifi_init();
+    if (!s_setup_mode) {
+        static const webui_cfg_t web = {.title = "P1-meterbrug", .cfg = &g_set_table, .status = web_status};
+        webui_start(&web);   // also on the maintenance AP (standalone)
+        if (!set_standalone()) mdns_setup();
+        if (g_set.link == LINK_UDP) xTaskCreate(udp_task, "p1udp", 6144, NULL, 8, NULL);
+        else espnow_setup();
+    }
+    xTaskCreate(modbus_task, "modbus", 4096, NULL, 10, NULL);
+    xTaskCreate(status_task, "status", 3072, NULL, 2, NULL);
+    xTaskCreate(display_task, "display", 4096, NULL, 3, NULL);
+    xTaskCreate(button_task, "button", 2560, NULL, 3, NULL);
+}

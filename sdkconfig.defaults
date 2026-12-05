@@ -1,0 +1,28 @@
+# 1 ms tick for Modbus frame-gap detection
+CONFIG_FREERTOS_HZ=1000
+# Console via native USB (T-Display S3 USB-C), keeps all UART pins free
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_LOG_DEFAULT_LEVEL_INFO=y
+
+# LilyGO T-Display S3: ESP32-S3R8, 16 MB flash, 8 MB octal PSRAM
+CONFIG_ESPTOOLPY_FLASHSIZE_16MB=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+
+# LVGL
+CONFIG_LV_COLOR_DEPTH_16=y
+CONFIG_LV_FONT_MONTSERRAT_14=y
+CONFIG_LV_FONT_MONTSERRAT_20=y
+CONFIG_LV_FONT_MONTSERRAT_28=y
+CONFIG_LV_FONT_MONTSERRAT_48=y
+
+# Eigen partitietabel: 2x 4 MB app (OTA via de webpagina)
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+
+# Meer sockets: iOS opent in het setup-portaal veel verbindingen tegelijk (standaard 10 -> ENFILE)
+CONFIG_LWIP_MAX_SOCKETS=16
+
+# OTA: nieuwe firmware draait eerst op proef; crasht hij binnen 60 s, dan terug naar de vorige
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y

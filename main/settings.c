@@ -1,0 +1,119 @@
+#include "settings.h"
+
+#include "sdkconfig.h"
+
+emu_settings_t g_set;
+
+// ------------------------------------------------------------------ defaults (menuconfig)
+#ifdef CONFIG_EMU_LINK_ESPNOW
+#define DEF_LINK 1
+#else
+#define DEF_LINK 0
+#endif
+#ifdef CONFIG_EMU_ESPNOW_NO_WIFI
+#define DEF_STANDALONE 1
+#else
+#define DEF_STANDALONE 0
+#endif
+#ifdef CONFIG_EMU_MAINT_AP
+#define DEF_MAINT_AP 1
+#else
+#define DEF_MAINT_AP 0
+#endif
+#ifdef CONFIG_EMU_RADIO_CC1101
+#define DEF_RADIO 1
+#else
+#define DEF_RADIO 0
+#endif
+#if defined(CONFIG_EMU_RADIO_DRATE_9K6)
+#define DEF_DRATE 2
+#elif defined(CONFIG_EMU_RADIO_DRATE_19K2)
+#define DEF_DRATE 1
+#else
+#define DEF_DRATE 0
+#endif
+#ifdef CONFIG_P1_REQUIRE_CRC
+#define DEF_CRC 1
+#else
+#define DEF_CRC 0
+#endif
+#ifdef CONFIG_SDM_MODEL_THREE
+#define DEF_MODEL 1
+#else
+#define DEF_MODEL 0
+#endif
+#ifdef CONFIG_SDM_INVERT_SIGN
+#define DEF_INVERT 1
+#else
+#define DEF_INVERT 0
+#endif
+#ifdef CONFIG_DISPLAY_ROTATE_180
+#define DEF_ROTATE 1
+#else
+#define DEF_ROTATE 0
+#endif
+
+static const char *const OPT_LINK[] = {"UDP: volledig telegram (via mDNS)", "ESP-NOW: versleuteld pakket (broadcast)", NULL};
+static const char *const OPT_DRATE[] = {"38,4 kbps (bandbreedte 101 kHz)", "19,2 kbps (~2 dB gevoeliger)",
+                                        "9,6 kbps (~4 dB gevoeliger)", NULL};
+static const char *const OPT_MODEL[] = {"1-fase (SDM120/SDM230/Growatt SPM): netto totaal in L1",
+                                        "3-fase (SDM630): per fase + totaal", NULL};
+
+#define G_NET   "Netwerk"
+#define G_P1    "P1-ontvangst"
+#define G_METER "Meter naar de omvormer"
+#define G_DISP  "Scherm"
+
+static const cfg_field_t FIELDS[] = {
+    {.key = "host", .type = CFG_STR, .ptr = g_set.hostname, .def_s = CONFIG_EMU_HOSTNAME, .max = 31,
+     .flags = CFG_F_HOSTNAME, .group = G_NET, .label = "Hostnaam",
+     .help = "Bereikbaar als <hostnaam>.local; ook de naam van het onderhouds-AP."},
+    {.key = "link", .type = CFG_SEL, .ptr = &g_set.link, .def = DEF_LINK, .opts = OPT_LINK, .group = G_P1,
+     .label = "WiFi-route van de P1-zender", .help = "Moet gelijk zijn aan de keuze in de P1-zender."},
+    {.key = "sa", .type = CFG_BOOL, .ptr = &g_set.standalone, .def = DEF_STANDALONE, .group = G_P1,
+     .label = "ESP-NOW zonder WiFi-verbinding (vast kanaal)", .show = "link=1",
+     .help = "Niet met het accesspoint verbinden. Zender en meterbrug op hetzelfde vaste kanaal. "
+             "De webpagina is dan alleen bereikbaar via het onderhouds-AP."},
+    {.key = "chan", .type = CFG_INT, .ptr = &g_set.channel, .def = CONFIG_EMU_ESPNOW_CHANNEL, .min = 1, .max = 13,
+     .group = G_P1, .label = "ESP-NOW-kanaal (gelijk aan de P1-zender)", .show = "link=1&sa=1"},
+    {.key = "ap", .type = CFG_BOOL, .ptr = &g_set.maint_ap, .def = DEF_MAINT_AP, .group = G_P1,
+     .label = "Onderhouds-AP altijd aan", .show = "link=1&sa=1",
+     .help = "Uit: de BOOT-knop (GPIO0) zet het open netwerk <hostnaam> aan, 30 minuten lang. "
+             "Webpagina dan op http://192.168.4.1."},
+    {.key = "radio", .type = CFG_BOOL, .ptr = &g_set.radio, .def = DEF_RADIO, .group = G_P1,
+     .label = "CC1101-radio (434 MHz) gebruiken"},
+    {.key = "drate", .type = CFG_SEL, .ptr = &g_set.drate, .def = DEF_DRATE, .opts = OPT_DRATE, .group = G_P1,
+     .label = "CC1101-datasnelheid (gelijk aan de P1-zender)", .show = "radio=1",
+     .help = "Lager = meer bereik, langere zendtijd per pakket (limiet 10 % in de 433 MHz-band)."},
+    {.key = "udp_port", .type = CFG_INT, .ptr = &g_set.udp_port, .def = CONFIG_P1_UDP_PORT, .min = 1, .max = 65535,
+     .group = G_P1, .label = "UDP-poort", .show = "link=0"},
+    {.key = "mdns", .type = CFG_STR, .ptr = g_set.mdns_service, .def_s = CONFIG_P1_MDNS_SERVICE, .max = 23,
+     .flags = CFG_F_NONEMPTY, .group = G_P1, .label = "mDNS-servicetype (gelijk aan de P1-zender)", .show = "link=0"},
+    {.key = "crc", .type = CFG_BOOL, .ptr = &g_set.require_crc, .def = DEF_CRC, .group = G_P1,
+     .label = "Alleen telegrammen met geldige CRC (DSMR 4/5)", .show = "link=0"},
+    {.key = "stale", .type = CFG_INT, .ptr = &g_set.stale_ms, .def = CONFIG_P1_STALE_MS, .min = 1000, .max = 60000,
+     .group = G_P1, .label = "Max. leeftijd P1-data (ms)",
+     .help = "Daarna antwoordt de meter niet meer; de omvormer valt terug op zijn failsafe."},
+    {.key = "model", .type = CFG_SEL, .ptr = &g_set.model, .def = DEF_MODEL, .opts = OPT_MODEL, .group = G_METER,
+     .label = "Na te bootsen meter"},
+    {.key = "addr", .type = CFG_INT, .ptr = &g_set.slave_addr, .def = CONFIG_SDM_SLAVE_ADDR, .min = 1, .max = 247,
+     .group = G_METER, .label = "Modbus slave-adres"},
+    {.key = "baud", .type = CFG_INT, .ptr = &g_set.baud, .def = CONFIG_SDM_BAUD, .min = 1200, .max = 115200,
+     .group = G_METER, .label = "RS485-baudrate"},
+    {.key = "invert", .type = CFG_BOOL, .ptr = &g_set.invert_sign, .def = DEF_INVERT, .group = G_METER,
+     .label = "Teken omkeren (normaal: + = afname van het net)"},
+    {.key = "offset", .type = CFG_INT, .ptr = &g_set.offset_w, .def = CONFIG_SDM_OFFSET_W, .min = -500, .max = 500,
+     .group = G_METER, .label = "Offset op netto vermogen (W)",
+     .help = "Positief = de omvormer knijpt iets meer af (kleine afnamemarge)."},
+    {.key = "bl", .type = CFG_INT, .ptr = &g_set.backlight, .def = CONFIG_DISPLAY_BACKLIGHT_PCT, .min = 10, .max = 100,
+     .group = G_DISP, .label = "Helderheid (%)"},
+    {.key = "rot", .type = CFG_BOOL, .ptr = &g_set.rotate, .def = DEF_ROTATE, .group = G_DISP,
+     .label = "Beeld 180 graden draaien"},
+};
+
+const cfg_table_t g_set_table = {.ns = "cfg", .f = FIELDS, .n = sizeof(FIELDS) / sizeof(FIELDS[0])};
+
+void settings_load(void)
+{
+    cfg_load(&g_set_table);
+}

@@ -1,0 +1,4 @@
+dependencies:
+  espressif/mdns: "^1.4"
+  lvgl/lvgl: "^9.6"
+  espressif/esp_lvgl_port: "^2.4"

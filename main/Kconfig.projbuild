@@ -1,0 +1,158 @@
+menu "P1-meterbrug"
+
+    comment "Standaardwaarden. Wijzig ze liever op de webpagina (http://<hostnaam>.local)."
+    comment "Wat daar is opgeslagen (NVS) gaat voor; 'Instellingen naar standaard' wist dat."
+
+    config EMU_HOSTNAME
+        string "Hostnaam"
+        default "p1-meterbrug"
+
+    choice EMU_LINK
+        prompt "WiFi-methode van de P1-zender"
+        default EMU_LINK_UDP
+        help
+            Moet gelijk zijn aan de keuze in de P1-zender.
+
+        config EMU_LINK_UDP
+            bool "UDP: volledig telegram (aangekondigd via mDNS)"
+        config EMU_LINK_ESPNOW
+            bool "ESP-NOW: versleuteld waardenpakket (AES-CCM), broadcast"
+            help
+                Zelfde versleutelde frame als de CC1101-radio (sleutel radio_key.h). Zender en
+                meterbrug moeten met hetzelfde accesspoint verbonden zijn (zelfde WiFi-kanaal).
+                Of zet aan beide kanten "zonder WiFi-verbinding" aan met hetzelfde vaste kanaal.
+    endchoice
+
+    config EMU_ESPNOW_NO_WIFI
+        bool "ESP-NOW zonder WiFi-verbinding (vast kanaal)"
+        depends on EMU_LINK_ESPNOW
+        default n
+        help
+            Niet met het accesspoint verbinden: ESP-NOW luistert op een vast kanaal. Zet in de
+            P1-zender dezelfde optie en hetzelfde kanaal aan. Geen IP-adres, mDNS of setup-portal;
+            de webpagina is dan bereikbaar via het onderhouds-AP (BOOT-knop).
+
+    config EMU_ESPNOW_CHANNEL
+        int "ESP-NOW-kanaal (gelijk aan de P1-zender)"
+        range 1 13
+        default 1
+
+    config EMU_MAINT_AP
+        bool "Onderhouds-AP altijd aan (zonder WiFi-verbinding)"
+        depends on EMU_ESPNOW_NO_WIFI
+        default n
+        help
+            Uit: de BOOT-knop (GPIO0) zet een open netwerk met de hostnaam aan, 30 minuten lang.
+            Webpagina (status, instellingen, firmware-update) dan op http://192.168.4.1.
+
+    config EMU_RADIO_CC1101
+        bool "CC1101-radio (434 MHz) gebruiken"
+        default y
+        help
+            Pinnen en frequentie staan in main/radio_config.h.
+
+    choice EMU_RADIO_DRATE
+        prompt "CC1101-datasnelheid (gelijk aan de P1-zender)"
+        depends on EMU_RADIO_CC1101
+        default EMU_RADIO_DRATE_38K4
+        help
+            Lager = gevoeliger ontvanger (meer bereik), maar langere zendtijd per pakket.
+            Bij 1 pakket per seconde: 38,4k ~1,5 %, 19,2k ~3 %, 9,6k ~6 % zendtijd (limiet
+            in de 433 MHz-band: 10 %). Moet in de zender en de meterbrug gelijk zijn.
+
+        config EMU_RADIO_DRATE_38K4
+            bool "38,4 kbps (bandbreedte 101 kHz)"
+        config EMU_RADIO_DRATE_19K2
+            bool "19,2 kbps (bandbreedte 81 kHz, ~2 dB gevoeliger)"
+        config EMU_RADIO_DRATE_9K6
+            bool "9,6 kbps (bandbreedte 68 kHz, ~4 dB gevoeliger)"
+    endchoice
+
+    config P1_UDP_PORT
+        int "UDP-poort voor P1-telegrammen"
+        range 1 65535
+        default 5005
+
+    config P1_MDNS_SERVICE
+        string "mDNS-servicetype (moet gelijk zijn aan die in de P1-zender)"
+        default "_p1udp"
+
+    config P1_REQUIRE_CRC
+        bool "Alleen telegrammen met geldige CRC accepteren (DSMR 4/5)"
+        default y
+
+    config P1_STALE_MS
+        int "Max. leeftijd P1-data (ms); daarna antwoordt de meter niet meer"
+        range 1000 60000
+        default 5000
+        help
+            Komt er langer dan deze tijd geen geldig telegram binnen, dan beantwoordt de
+            meterbrug geen Modbus-verzoeken meer. De omvormer ziet dan een uitgevallen meter
+            en valt terug op zijn eigen failsafe-gedrag.
+
+    choice SDM_MODEL
+        prompt "Na te bootsen meter"
+        default SDM_MODEL_SINGLE
+
+        config SDM_MODEL_SINGLE
+            bool "1-fase (SDM120/SDM230/Growatt SPM): netto totaal over L1+L2+L3 in de L1-registers"
+
+        config SDM_MODEL_THREE
+            bool "3-fase (SDM630): vermogen per fase + totaal"
+    endchoice
+
+    config SDM_SLAVE_ADDR
+        int "Modbus slave-adres"
+        range 1 247
+        default 1
+
+    config SDM_BAUD
+        int "RS485 baudrate"
+        default 9600
+
+    config SDM_INVERT_SIGN
+        bool "Teken omkeren (normaal: + = afname van het net)"
+        default n
+
+    config SDM_OFFSET_W
+        int "Offset op netto vermogen (W)"
+        range -500 500
+        default 0
+        help
+            Wordt opgeteld bij het gemeten netto vermogen voordat het naar de omvormer gaat.
+            Een positieve waarde laat de omvormer iets meer afknijpen (kleine afnamemarge).
+
+    config RS485_UART_NUM
+        int "UART-nummer voor RS485"
+        range 1 2
+        default 1
+
+    config RS485_TX_GPIO
+        int "RS485 TX GPIO (naar DI)"
+        default 2
+
+    config RS485_RX_GPIO
+        int "RS485 RX GPIO (van RO)"
+        default 1
+
+    config RS485_DE_GPIO
+        int "RS485 DE/RE GPIO"
+        default 10
+        help
+            T-Display S3: gebruik geen GPIO4 (accuspanning), 5-9 en 38-48 (scherm) of 0/14 (knoppen).
+            Vrije header-pinnen: 1, 2, 3, 10, 11, 12, 13, 16, 17, 18, 21.
+
+    menu "Display (LilyGO T-Display S3)"
+
+        config DISPLAY_BACKLIGHT_PCT
+            int "Helderheid achtergrondverlichting (%)"
+            range 10 100
+            default 80
+
+        config DISPLAY_ROTATE_180
+            bool "Beeld 180 graden draaien"
+            default n
+
+    endmenu
+
+endmenu

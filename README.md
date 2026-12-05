@@ -1,0 +1,322 @@
+# P1-meterbrug voor Growatt-exportbegrenzing (ESP-IDF)
+
+Een ESP32 bij de omvormer doet zich op RS485 voor als Eastron SDM-kWh-meter op het
+aansluitpunt. Het netto vermogen komt uit de slimme meter (P1) en wordt via wifi (UDP)
+aangeleverd. De Growatt MIN 3600TL-XH2 regelt daarmee zelf naar 0 W teruglevering.
+Er wordt niets naar de omvormer geschreven; die leest alleen de "meter" uit.
+
+```
+slimme meter --P1--> P1-zender (meterkast) --CC1101 434 MHz (aan/uit)-------------> P1-meterbrug (T-Display S3) --RS485--> Growatt XH2
+                                            --WiFi: UDP via mDNS óf ESP-NOW---------^
+```
+
+## Verbindingen kiezen (webpagina)
+
+Op de webpagina (Instellingen) kies je; de standaard komt uit menuconfig (menu "P1-meterbrug"):
+
+- **"CC1101-radio (434 MHz) gebruiken"**: aan of uit. Pinnen en frequentie staan in `main/radio_config.h`.
+- **"WiFi-methode van de P1-zender"**: precies één van
+  - **UDP**: het volledige DSMR-telegram, onversleuteld, naar de ontvangers die via mDNS gevonden
+    worden. Andere ontvangers (bv. een zonneboiler-controller) kunnen dit ook gebruiken.
+  - **ESP-NOW**: hetzelfde versleutelde pakket van 57 bytes als de radio (AES-128-CCM, zelfde
+    sleutel), als broadcast. Er is geen router-verkeer, geen IP-adres en geen mDNS nodig.
+
+Kies in de P1-zender en de P1-meterbrug **dezelfde** WiFi-methode.
+
+Gaan radio en ESP-NOW allebei aan, dan verstuurt de zender elk pakket één keer versleuteld over
+beide routes. De meterbrug gebruikt het exemplaar dat het eerst binnenkomt en ziet het tweede als
+dubbel (zelfde teller), niet als fout. "Gemist" telt alleen pakketten die op **geen enkele** route
+binnenkwamen.
+
+ESP-NOW-aandachtspunten:
+- ESP-NOW zendt op het WiFi-kanaal van het accesspoint waarmee het apparaat verbonden is. Zender en
+  meterbrug moeten dus met **hetzelfde accesspoint** (of in elk geval hetzelfde kanaal) verbonden
+  zijn. Bij een mesh met verschillende kanalen per accesspoint werkt het niet betrouwbaar.
+- **Zonder WiFi** ("ESP-NOW zonder WiFi-verbinding (vast kanaal)"): het apparaat verbindt met geen
+  enkel accesspoint en ESP-NOW gebruikt het ingestelde kanaal (1-13). Zet dit **aan beide kanten**
+  aan, met **hetzelfde kanaal**. Een mengvorm (één kant op WiFi, de andere op een vast kanaal) werkt
+  alleen zolang de router op dat kanaal blijft, en veel routers wisselen automatisch van kanaal.
+  Kies bij voorkeur een kanaal dat je router niet gebruikt.
+  - Zonder WiFi heeft de meterbrug geen IP-adres, mDNS of setup-portal. Het scherm toont
+    "ESP-NOW kanaal N" in plaats van het IP-adres. De webpagina is dan bereikbaar via het
+    onderhouds-AP: druk kort op de **BOOT-knop (GPIO0)**, het scherm toont dan "AP 192.168.4.1".
+- In setup-modus (SoftAP) staat ESP-NOW uit; de radio werkt dan wel.
+- Een broadcast heeft geen bevestiging en wordt niet herhaald. Er komt elke seconde een nieuw pakket
+  en de data verloopt pas na 5 s, dus een enkel gemist pakket maakt niet uit.
+
+Een wijziging op de webpagina geldt na de automatische herstart; er hoeft niets opnieuw gebouwd te
+worden.
+
+## Webpagina: status, instellingen en firmware-update (OTA)
+
+Zodra de meterbrug met WiFi verbonden is, staat er een webpagina op **http://p1-meterbrug.local** (of het
+IP-adres, dat ook rechtsboven op het scherm staat). Drie tabbladen:
+
+- **Status**: dezelfde gegevens als in de status-log, elke 2 s ververst.
+- **Instellingen**: alle keuzes die geen pin zijn (route, radio, datasnelheid, kanaal, ...). "Opslaan
+  en herstarten" bewaart ze in NVS en herstart; ongeldige waarden worden geweigerd en er wordt dan
+  niets opgeslagen. Velden die bij de huidige keuze niet gelden, zijn verborgen.
+- **Systeem**: firmware bijwerken, ander WiFi-netwerk instellen, herstarten, en "Instellingen naar
+  standaard".
+
+**menuconfig levert alleen nog de standaardwaarden.** Wat op de webpagina is opgeslagen gaat voor;
+een gewijzigde standaard in menuconfig heeft daarna geen effect meer op dat veld. "Instellingen naar
+standaard" wist alle opgeslagen instellingen (de WiFi-gegevens blijven), zodat menuconfig weer geldt.
+Pinnen staan alleen in menuconfig en `main/radio_config.h`.
+
+**Firmware bijwerken:** bouw zoals altijd, kies op de webpagina onder Systeem het bestand
+`build/p1_meterbrug.bin` en upload het. Het apparaat controleert eerst of het een firmware voor deze chip
+en dit project is (een .bin van het andere project wordt geweigerd), schrijft hem in de andere
+app-partitie en herstart. De nieuwe firmware draait daarna **60 s op proef**: loopt hij in die tijd
+vast of herstart hij, dan start de bootloader weer de vorige versie. Na 60 s wordt hij definitief
+(in de log: "definitief"). De pagina wacht tot het apparaat terug is en laadt zichzelf opnieuw.
+
+**Zonder WiFi-verbinding** (ESP-NOW op een vast kanaal) is de webpagina bereikbaar via het
+**onderhouds-AP**: een open netwerk met de hostnaam als naam, op het ESP-NOW-kanaal, adres
+**http://192.168.4.1**; een telefoon opent de pagina vanzelf als "inlogpagina", net als bij het
+setup-netwerk. ESP-NOW blijft daarbij gewoon werken. Het AP staat altijd aan of alleen
+op verzoek (instelling "Onderhouds-AP altijd aan"); op verzoek: een korte druk op de BOOT-knop (GPIO0) zet het aan of uit. Het gaat na 30 minuten
+vanzelf uit. Herstart je vanaf de webpagina (ook na een update), dan komt het AP na de herstart
+eenmalig terug, zodat de pagina het apparaat terugvindt.
+
+De pagina heeft geen wachtwoord: iedereen in je netwerk (of op het onderhouds-AP) kan instellingen
+wijzigen en firmware uploaden. In setup-modus (`Meterbrug-Setup`) is alleen het WiFi-formulier beschikbaar.
+
+### Eenmalig via USB
+
+De eerste keer na deze versie moet je **via USB** flashen (`idf.py flash`): de bootloader is
+gewijzigd (terugvallen naar de vorige firmware) en de partitietabel ook: de oude ene app-partitie van 3 MB is vervangen door twee van 4 MB. NVS staat op dezelfde plek, dus WiFi-gegevens en de radioteller blijven bewaard. Daarna kan alles via de webpagina.
+Dit is een volledige herbouw; de bestaande `sdkconfig` is al bijgewerkt.
+
+## Status
+
+- Getest op de pc: DSMR-parser (CRC, OBIS-waarden) en de Modbus-afhandeling (registermap,
+  CRC, exceptions, verkeerd adres, verouderde data). Zie `test/test_core.c`.
+- `main.c` is gecontroleerd tegen de headers van ESP-IDF v5.3.2 (syntaxis en types), maar
+  **nog niet gebouwd of op hardware gedraaid**.
+- **Niet geverifieerd:** welke registers de XH2 opvraagt, welke baudrate en welk slave-adres hij
+  verwacht, en of hij een nagebootste SDM accepteert. Een vergelijkbaar project werkt met een
+  Growatt MIC TL-X; voor de XH2 is dat niet bevestigd. Daarom logt de meterbrug elk register
+  dat de omvormer vraagt en dat niet in de map staat (zie "In bedrijf nemen").
+
+## Hardware
+
+- LilyGO T-Display S3 (ESP32-S3R8, 16 MB flash, 8 MB PSRAM, 1,9" scherm 170x320; USB-C-voeding bij de omvormer)
+- RS485-module met **MAX3485 (3,3 V)** met DE- en /RE-pinnen
+  (een "auto direction"-module kan ook; dan DE niet aansluiten)
+- 10 kΩ pull-down van DE naar GND (zodat de zender uit staat tijdens het opstarten)
+
+| T-Display S3 | MAX3485  | Kconfig-optie     |
+|--------------|----------|-------------------|
+| GPIO2        | DI       | `RS485_TX_GPIO`   |
+| GPIO1        | RO       | `RS485_RX_GPIO`   |
+| GPIO10       | DE + /RE | `RS485_DE_GPIO`   |
+| 3V3          | VCC      |                   |
+| GND          | GND      |                   |
+
+Niet gebruiken voor RS485: GPIO4 (accuspanning), GPIO5-9 en 38-48 (scherm), GPIO15 (voeding scherm),
+GPIO0/14 (knoppen).
+
+GPIO43/44 (UART0) worden bewust niet gebruikt: daar komt bij het opstarten de bootloader-log op.
+
+### Aansluiten op de Growatt MIN 3600TL-XH2
+
+De meterbrug komt op de **16-polige SYS COM-poort**, op de plek van de Growatt-meter (SPM/SDM).
+De passende 16-polige stekker zit bij de omvormer in de doos.
+
+| SYS COM-pin XH2 | Signaal            | RS485-module |
+|-----------------|--------------------|--------------|
+| 5               | RS485A1 (meter)    | A            |
+| 6               | RS485B1 (meter)    | B            |
+
+- Eén tabel in de XH2-handleiding noemt pin 7/8 voor de meter; dat is een fout. De
+  aansluittekening en andere bronnen geven pin 5/6. Controleer de opdruk op de stekker.
+- Gebruik twisted pair (bv. één paar uit een UTP-kabel), A en B in hetzelfde paar. Bij korte
+  afstand is een GND-draad niet nodig.
+- De 8-polige COM-poort is voor DRM/RRCR, niet voor de meter.
+- A en B verwisseld: "CRC-fout" loopt op en er komt geen antwoord. Draai ze dan om.
+
+**Instellingen op de XH2** (display of ShinePhone-app):
+
+| Menu / instelling | Waarde |
+|---|---|
+| Advanced → Export Limit | **Enable meter 1** (meter als bron, niet CT) |
+| Export-limiet | **0 %** (of de gewenste maximale teruglevering) |
+
+**Instellingen op de meterbrug** (webpagina, Instellingen):
+
+| Instelling | Waarde |
+|---|---|
+| Na te bootsen meter | 1-fase (SDM120/230) |
+| Slave-adres / baudrate | 1 / 9600 |
+| Teken omkeren | uit (aan als de omvormer bij teruglevering juist meer gaat leveren) |
+
+Dit zijn de gebruikelijke Growatt-waarden; voor de XH2 nog niet bevestigd. Controleren en
+bijstellen: zie "In bedrijf nemen".
+
+## Scherm
+
+Het scherm draait met LVGL (via `espressif/esp_lvgl_port`) en ververst elke 0,5 s.
+De **rechterknop (GPIO14)** wisselt tussen twee schermen (5 s vasthouden: WiFi wissen, zie hieronder):
+
+- **Hoofdscherm**: netto vermogen groot in beeld, groen bij teruglevering en oranje bij afname;
+  daaronder het netto vermogen per fase (L1/L2/L3) en de totaalstanden afname/teruglevering (kWh).
+  Onderaan staat hoe oud de P1-data is (rood "P1 VERLOPEN" na de ingestelde max. leeftijd) en of de omvormer de
+  meter de laatste 10 s heeft uitgevraagd. Rechtsboven staat het IP-adres.
+- **Diagnose**: IP-adres en hostnaam, spanning per fase, afname en teruglevering uit P1, de waarde
+  die aan de omvormer wordt gemeld (met offset en teken) en alle tellers.
+
+Staat het beeld op zijn kop, zet dan "Beeld 180 graden draaien" aan op de webpagina
+(Instellingen → Scherm); de helderheid staat daar ook. Lukt het starten van het scherm niet, dan draait de meterbrug gewoon door
+en staat de fout in de log.
+
+## WiFi instellen (SoftAP)
+
+WiFi-gegevens staan niet in de firmware of in `sdkconfig`, maar in NVS (zelfde aanpak als SessyPilot).
+
+1. Zijn er geen gegevens opgeslagen, dan start de meterbrug een open WiFi-netwerk **`Meterbrug-Setup`**.
+   Het scherm toont "WiFi instellen".
+2. Verbind met `Meterbrug-Setup` en open **http://192.168.4.1**.
+3. Vul SSID en wachtwoord in en kies "Opslaan en verbinden". De meterbrug herstart en verbindt.
+   Het IP-adres staat daarna rechtsboven op het scherm.
+
+Ander netwerk of verkeerd wachtwoord: **houd de rechterknop (GPIO14) 5 s ingedrukt**. De gegevens
+worden gewist en de meterbrug herstart in setup-modus. Een kort druk wisselt alleen het scherm.
+Zolang de setup-modus actief is, antwoordt de meterbrug de omvormer niet (er komt geen P1-data binnen).
+
+## P1-data via de CC1101-radio (primair)
+
+De P1-zender stuurt elke seconde een klein radiopakket (44 bytes) met de P1-waarden. Dat is de
+hoofdverbinding; WiFi/UDP is reserve. Zolang er de laatste 3 s een geldig radiopakket binnenkwam,
+negeert de meterbrug de UDP-telegrammen (`RADIO_PRIMARY_HOLD_MS`). Valt de radio weg, dan neemt
+UDP het binnen 3 s over. Met ESP-NOW als WiFi-methode is er geen voorrang nodig: beide routes dragen
+hetzelfde pakket en het eerste exemplaar telt. De radio werkt ook zonder WiFi, dus ook in setup-modus.
+
+Module: E07-M1101D-SMA (CC1101, 433 MHz) met antenne.
+
+| CC1101 (E07) | T-Display S3 | `radio_config.h` |
+|--------------|--------------|------------------|
+| 1 GND        | GND          |                  |
+| 2 VCC        | 3V3          |                  |
+| 3 GDO0       | GPIO16       | `RADIO_GDO0_GPIO` (pakket ontvangen) |
+| 4 CSN        | GPIO21       | `RADIO_CSN_GPIO`  |
+| 5 SCK        | GPIO12       | `RADIO_SCK_GPIO`  |
+| 6 MOSI       | GPIO11       | `RADIO_MOSI_GPIO` |
+| 7 MISO       | GPIO13       | `RADIO_MISO_GPIO` |
+| 8 GDO2       | niet aansluiten |               |
+
+Instellingen (in `main/radio_config.h`, **in beide projecten gelijk houden**):
+
+| | |
+|---|---|
+| Frequentie | 434,420 MHz (SRD-band 433,05-434,79 MHz: max. 10 mW, max. 10 % zendtijd; gebruikt ~1 %) |
+| Modulatie | 2-GFSK, 38,4 / 19,2 / 9,6 kbps (menuconfig) met passende deviatie en bandbreedte (101 / 81 / 68 kHz) |
+| Ontvangst | 6 preamble-bytes, sync 30/32 alleen na een herkende preamble (PQT 3); ontvanger blijft in RX, ook na een CRC-fout; elke 4 min herkalibratie |
+| Pakket | 57 bytes, AES-128-CCM (zie hieronder); CRC, adres (0x5A) en sync-woord (0xC57A) in de CC1101 |
+| Zendvermogen | ~10 dBm (maximum van de E07-M1101D-SMA) |
+
+Pinnen en RF-instellingen staan bewust in een header en niet in menuconfig: een wijziging hercompileert
+dan alleen `main` en niet het hele project. Radio aan/uit en de datasnelheid staan op de webpagina
+(**in beide projecten gelijk**). Lagere snelheid = gevoeliger ontvanger, maar langere zendtijd:
+bij 1 pakket per seconde ~1,5 % (38,4k), ~3 % (19,2k) of ~6 % (9,6k); de limiet in deze band is 10 %.
+Lager dan 9,6 kbps kan daardoor niet bij 1 pakket per seconde.
+
+### Versleuteling (AES-128-CCM)
+
+Elk radiopakket is versleuteld én geauthenticeerd met AES-128-CCM (hardware-AES van de ESP via
+mbedTLS, `main/radio_crypt.c`). Over de lucht gaan 57 bytes: type, opstartteller en pakketteller
+van de zender (leesbaar maar beschermd), 40 bytes versleutelde P1-waarden en een MIC van 8 bytes.
+- **Sleutel**: `main/radio_key.h`, in beide projecten gelijk. Aangemaakt met
+  `python tools/make_radio_key.py` (in de p1-zender); dat schrijft beide bestanden en toont de
+  sleutel niet. Nieuwe sleutel: `--force`, daarna **beide** apparaten opnieuw bouwen en flashen.
+  Houd het bestand privé.
+- **Nonce**: opstartteller (in NVS, +1 bij elke start) + pakketteller, dus nooit herhaald.
+- **Replay**: de meterbrug accepteert alleen een hogere (opstartteller, pakketteller) dan de laatst
+  geaccepteerde en bewaart de opstartteller in NVS. Na een herstart van de meterbrug zelf kan een
+  opgenomen pakket uit de huidige zenderrun nog één keer geaccepteerd worden.
+- Verliest de zender zijn NVS (volledig wissen), dan begint de opstartteller opnieuw; de meterbrug
+  accepteert dat na 30 geldige pakketten op rij.
+- Afgekeurde pakketten (verkeerde sleutel, gemanipuleerd, oude onversleutelde firmware) tellen als
+  "fout" en staan in de log. ESP-NOW gebruikt precies hetzelfde versleutelde pakket. UDP via WiFi is
+  niet versleuteld (alleen binnen het eigen netwerk).
+
+Op het scherm staat onderaan de bron: "P1 radio -61 dBm, 0.4 s", "P1 ESP-NOW -55 dBm, 0.4 s" of
+"P1 wifi, 0.4 s" (UDP). Het
+diagnosescherm toont ontvangen, gemiste (volgnummer) en foute radiopakketten, de RSSI van het
+laatste pakket en de **ruisvloer** (mediaan van de RSSI tussen de pakketten over 10 s). Ligt de
+ruis hoog (bv. boven -95 dBm), dan is storing het probleem en niet de afstand: zet de antenne
+dan verder van de T-Display en de USB-kabel. In de log staat elke
+10 s een regel `radio aan: ok ...`. Bij het opstarten staat er `CC1101 gevonden (PARTNUM ... VERSION
+0x14)`; staat er `Geen CC1101 gevonden`, controleer dan de bedrading.
+
+## P1-data aanleveren (UDP, reserve)
+
+De meterbrug luistert op UDP-poort 5005 (instelbaar) naar **ruwe DSMR-telegrammen**, precies
+zoals ze uit de P1-poort komen (`/` ... `!CRC`). De P1-ESP in de meterkast hoeft dus alleen
+elk telegram door te sturen; parsen en de CRC-controle doet de meterbrug.
+
+- Eén telegram per datagram werkt het eenvoudigst; opgeknipt over meerdere datagrammen mag ook.
+- De meterbrug kondigt zich via **mDNS** aan als service `_p1udp._udp` (host `p1-meterbrug.local`).
+  De P1-zender vindt hem daardoor automatisch; je hoeft geen vast IP-adres in te stellen.
+  Let op: mDNS werkt alleen binnen één VLAN, tenzij je een mDNS-reflector gebruikt.
+- Testen zonder P1-ESP: `python tools/p1_udp_test.py <ip-meterbrug> --net -800`
+  (of `--sweep` om het vermogen op en neer te laten lopen).
+
+## Bouwen (ESP-IDF v5.3 of nieuwer)
+
+```
+idf.py set-target esp32s3
+idf.py menuconfig        # optioneel: "P1-meterbrug": GPIO's en de standaardwaarden
+# mDNS, LVGL en esp_lvgl_port worden bij de eerste build automatisch gedownload
+idf.py build flash monitor
+```
+
+Daarna kan een nieuwe versie ook via de webpagina (zie "Webpagina"). Belangrijkste instellingen
+(webpagina, standaard uit menuconfig):
+
+| Optie | Standaard | Toelichting |
+|---|---|---|
+| Na te bootsen meter | 1-fase (SDM120/230) | netto totaal L1+L2+L3 in de L1-registers (0x000C) en totaal (0x0034) |
+| Slave-adres / baudrate | 1 / 9600 | aanpassen als de omvormer iets anders vraagt (zie log) |
+| Teken omkeren | uit | SDM-conventie: + = afname van het net |
+| Offset (W) | 0 | bv. +30 W: de omvormer houdt een kleine afnamemarge aan |
+| Max. leeftijd P1-data | 5000 ms | daarna antwoordt de meterbrug niet meer (meter "uitgevallen") |
+
+## In bedrijf nemen
+
+1. Meterbrug flashen en WiFi instellen via `Meterbrug-Setup` (zie hierboven); in de monitor verschijnen
+   het IP-adres en elke 10 s een status-regel. Dezelfde gegevens staan op http://p1-meterbrug.local.
+2. `tools/p1_udp_test.py` of de echte P1-ESP laten zenden; controleer `telegrammen ok` en `net`.
+3. Optioneel: zonder omvormer testen met een USB-RS485-dongle:
+   `python tools/modbus_poll.py COM5` (pip install pyserial).
+4. Aansluiten op de omvormer. In het menu: Advanced → Export Limit → **Enable meter 1**,
+   limiet **0 %**.
+5. In de log kijken:
+   - `polls` loopt op → de omvormer vraagt de meter uit.
+   - `beantwoord` gelijk aan `polls` → goed.
+   - `ander adres` loopt op → slave-adres aanpassen.
+   - `CRC-fout` loopt op → baudrate/pariteit of A/B omgedraaid.
+   - Regel "Omvormer vraagt onbekend register" → doorgeven; dan voegen we dat register toe.
+6. Teken controleren: bij teruglevering moet de omvormer afknijpen. Gebeurt het omgekeerde,
+   zet "Teken omkeren" aan.
+7. **Failsafe testen**: zet de P1-zender uit en kijk wat de omvormer doet als de meter na
+   5 s niet meer antwoordt. Dat gedrag hangt af van de omvormer en heb ik niet kunnen nagaan.
+
+## Bestanden
+
+- `main/dsmr.c/.h`: DSMR 4/5-parser met CRC-16/ARC
+- `main/sdm_core.c/.h`: SDM-registermap (float, big-endian) en Modbus RTU-slave (fn 03/04)
+- `main/main.c`: wifi, ontvangst via UDP, ESP-NOW en radio (gedeelde replay-controle), RS485 half-duplex (RTS = DE), status-log, snapshot voor het scherm
+- `main/display.c/.h`: ST7789 via i80-bus, LVGL-schermen, knop GPIO14
+- `main/wifi_setup.c/.h`: WiFi-gegevens in NVS, setup-portaal (SoftAP + webformulier)
+- `main/cc1101.c/.h`, `main/p1_radio.c/.h`: CC1101-driver en radiopakket (zelfde bestanden als in de
+  p1-zender; samen wijzigen)
+- `main/radio_config.h`: radiopinnen en -instellingen
+- `main/radio_crypt.c/.h`: AES-128-CCM van het radiopakket (zelfde bestanden in beide projecten)
+- `main/radio_key.h`: gedeelde sleutel (gegenereerd, privé houden)
+- `main/settings.c/.h`: tabel met alle instellingen (standaard uit menuconfig, opgeslagen in NVS)
+- `main/cfg_store.c/.h`, `main/webui.c/.h/.html`, `main/maint_ap.c/.h`: instellingen-opslag,
+  webpagina met OTA en onderhouds-AP (zelfde bestanden in beide projecten; samen wijzigen)
+- `partitions.csv`: nvs, 2x app van 4 MB (OTA), otadata
+- `test/test_core.c`: tests op de pc: `gcc -Imain test/test_core.c main/dsmr.c main/sdm_core.c -lm`
+- `tools/`: testzender voor P1 via UDP en een Modbus-poller
