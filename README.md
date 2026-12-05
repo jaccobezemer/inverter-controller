@@ -1,8 +1,11 @@
 # P1-meterbrug voor Growatt-exportbegrenzing (ESP-IDF)
 
 Een ESP32 bij de omvormer doet zich op RS485 voor als Eastron SDM-kWh-meter op het
-aansluitpunt. Het netto vermogen komt uit de slimme meter (P1) en wordt via wifi (UDP)
-aangeleverd. De Growatt MIN 3600TL-XH2 regelt daarmee zelf naar 0 W teruglevering.
+aansluitpunt. Het netto vermogen komt uit de slimme meter (P1) en wordt door de P1-zender in de
+meterkast aangeleverd: primair via de **CC1101-radio (434 MHz, versleuteld)**, met WiFi als
+reserve (UDP of ESP-NOW). Zolang er radiopakketten binnenkomen heeft de radio **voorrang**; valt
+hij weg, dan neemt WiFi het binnen 3 s over (zie "P1-data via de CC1101-radio").
+De Growatt MIN 3600TL-XH2 regelt daarmee zelf naar 0 W teruglevering.
 Er wordt niets naar de omvormer geschreven; die leest alleen de "meter" uit.
 
 ```
