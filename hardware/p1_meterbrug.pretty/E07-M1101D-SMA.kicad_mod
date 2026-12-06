@@ -1,0 +1,217 @@
+(footprint "E07-M1101D-SMA"
+	(version 20260206)
+	(generator "pcbnew")
+	(generator_version "10.0")
+	(layer "F.Cu")
+	(descr "Ebyte E07-M1101D-SMA (CC1101 433 MHz), 2x4 header 2.54 mm, module 15x30 mm, SMA over the board edge")
+	(tags "CC1101 E07 Ebyte 433MHz")
+	(property "Reference" "REF**"
+		(at 7.5 16 0)
+		(layer "F.SilkS")
+		(uuid "3fcf32c6-7ad5-44d9-a0cf-dd3fc7cef0b9")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Value" "E07-M1101D-SMA"
+		(at 7.5 20 0)
+		(layer "F.Fab")
+		(uuid "f68401c0-19c5-470d-bddd-51c88fb554c4")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(property "Datasheet" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "ebf2e892-cc4f-46e4-8d7f-15ed063f204d")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" ""
+		(at 0 0 0)
+		(layer "F.Fab")
+		(hide yes)
+		(uuid "5c7d2377-6321-42a4-a33f-858756a836e7")
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(attr through_hole)
+	(duplicate_pad_numbers_are_jumpers no)
+	(fp_line
+		(start 12.9 0.6)
+		(end 12.9 2.6)
+		(stroke
+			(width 0.2)
+			(type solid)
+		)
+		(layer "F.SilkS")
+		(uuid "ece25eeb-6e4b-44d5-9fe5-a85599c4560d")
+	)
+	(fp_rect
+		(start 2.5 0.4)
+		(end 12.52 5.34)
+		(stroke
+			(width 0.12)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.SilkS")
+		(uuid "c274d6e9-3537-4e71-ab9d-45e4a61c9df2")
+	)
+	(fp_rect
+		(start 2.35 0.25)
+		(end 12.67 5.49)
+		(stroke
+			(width 0.05)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.CrtYd")
+		(uuid "9c6ea0dd-6267-4437-8f90-83f5e8577780")
+	)
+	(fp_rect
+		(start 0 0)
+		(end 15 30)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "4746003a-a301-40c5-b850-23c9f9706b44")
+	)
+	(fp_rect
+		(start 4.4 30)
+		(end 10.6 39.6)
+		(stroke
+			(width 0.1)
+			(type solid)
+		)
+		(fill no)
+		(layer "F.Fab")
+		(uuid "8a5cc946-66fa-44fb-856a-337703bc5aec")
+	)
+	(fp_text user "CC1101 E07"
+		(at 7.5 12 0)
+		(layer "F.SilkS")
+		(uuid "c08dfeea-bf73-461a-8fcc-f87c03aa2300")
+		(effects
+			(font
+				(size 1.2 1.2)
+				(thickness 0.18)
+			)
+		)
+	)
+	(fp_text user "SMA"
+		(at 7.5 27.5 0)
+		(layer "F.SilkS")
+		(uuid "2e89b26f-cc2e-4a42-8e7b-e78b555b8d74")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(fp_text user "${REFERENCE}"
+		(at 7.5 8 0)
+		(layer "F.Fab")
+		(uuid "e5f5b885-1451-4baf-b806-1ab007aed12e")
+		(effects
+			(font
+				(size 1 1)
+				(thickness 0.15)
+			)
+		)
+	)
+	(fp_text user "SMA"
+		(at 7.5 34.5 0)
+		(layer "F.Fab")
+		(uuid "9a19789b-83c6-412e-abd0-3ee38d107a42")
+		(effects
+			(font
+				(size 0.8 0.8)
+				(thickness 0.12)
+			)
+		)
+	)
+	(pad "1" thru_hole rect
+		(at 11.32 1.6)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "7d4354a1-0371-44a3-8c79-6ebbc39eaf34")
+	)
+	(pad "2" thru_hole circle
+		(at 11.32 4.14)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "28296c4d-a1ef-40c5-b021-fd2e933edacb")
+	)
+	(pad "3" thru_hole circle
+		(at 8.78 1.6)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "25a94ea3-716d-4e3c-8989-5f39808f624e")
+	)
+	(pad "4" thru_hole circle
+		(at 8.78 4.14)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "ee23da20-96e6-4e30-ae81-38393ae7559b")
+	)
+	(pad "5" thru_hole circle
+		(at 6.24 1.6)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "bc36fd2a-361a-4786-ae6f-b8e2d821c008")
+	)
+	(pad "6" thru_hole circle
+		(at 6.24 4.14)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "c04abd2a-0008-4c8d-9c0e-686265c0af96")
+	)
+	(pad "7" thru_hole circle
+		(at 3.7 1.6)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "a74cc61c-72fa-4562-afbd-1d3366aeeaa1")
+	)
+	(pad "8" thru_hole circle
+		(at 3.7 4.14)
+		(size 1.7 1.7)
+		(drill 1)
+		(layers "*.Cu" "*.Mask")
+		(remove_unused_layers no)
+		(uuid "f2f17d58-7aee-4f45-a845-31e791594081")
+	)
+	(embedded_fonts no)
+)

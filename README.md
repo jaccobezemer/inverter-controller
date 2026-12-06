@@ -105,17 +105,24 @@ Dit is een volledige herbouw; de bestaande `sdkconfig` is al bijgewerkt.
 ## Hardware
 
 - LilyGO T-Display S3 (ESP32-S3R8, 16 MB flash, 8 MB PSRAM, 1,9" scherm 170x320; USB-C-voeding bij de omvormer)
-- RS485-module met **MAX3485 (3,3 V)** met DE- en /RE-pinnen
-  (een "auto direction"-module kan ook; dan DE niet aansluiten)
-- 10 kΩ pull-down van DE naar GND (zodat de zender uit staat tijdens het opstarten)
+- RS485-module met **MAX485CSA (5 V)**, 44,5 × 14 mm, met DE- en /RE-pinnen
+  ([AliExpress 1005009455421711](https://nl.aliexpress.com/item/1005009455421711.html))
+- Eigen print: schema en print (KiCad) staan in [`hardware/`](hardware/README.md)
 
-| T-Display S3 | MAX3485  | Kconfig-optie     |
-|--------------|----------|-------------------|
-| GPIO2        | DI       | `RS485_TX_GPIO`   |
-| GPIO1        | RO       | `RS485_RX_GPIO`   |
-| GPIO10       | DE + /RE | `RS485_DE_GPIO`   |
-| 3V3          | VCC      |                   |
-| GND          | GND      |                   |
+| T-Display S3 | MAX485-module | Kconfig-optie     |
+|--------------|---------------|-------------------|
+| GPIO2        | DI            | `RS485_TX_GPIO`   |
+| GPIO1        | RO, via deler 10k/20k | `RS485_RX_GPIO` |
+| GPIO10       | DE + /RE, 680 Ω naar GND | `RS485_DE_GPIO` |
+| 5V           | VCC           |                   |
+| GND          | GND           |                   |
+
+- De module draait op 5 V (uit de 5V-pin van de T-Display, dus van de USB-C). RO is dan een
+  5V-signaal: een deler van 10 kΩ / 20 kΩ maakt er 3,3 V van voor GPIO1. DI en DE/RE krijgen
+  3,3 V van de ESP; dat is genoeg voor de MAX485 (hoog ≥ 2 V).
+- De module heeft zelf 10 kΩ-pull-ups naar VCC op RO, RE, DE en DI. De pull-down van 680 Ω op
+  DE/RE houdt de zender daardoor toch uit tijdens het opstarten (een 10 kΩ pull-down kan dat
+  niet tegen die pull-ups in).
 
 Niet gebruiken voor RS485: GPIO4 (accuspanning), GPIO5-9 en 38-48 (scherm), GPIO15 (voeding scherm),
 GPIO0/14 (knoppen).
