@@ -2,7 +2,7 @@
 	(version 20260306)
 	(generator "eeschema")
 	(generator_version "10.0")
-	(uuid "abc7f048-1e63-4d24-a4d1-6a6480975825")
+	(uuid "c9562d02-beec-4f78-a422-50512e58cc3c")
 	(paper "A4")
 	(title_block
 		(title "P1-meterbrug")
@@ -1749,18 +1749,7 @@
 			)
 			(justify left top)
 		)
-		(uuid "1b785118-2414-4026-b286-1716ac455768")
-	)
-	(text "RS485-module MAX485CSA (5 V), voeding uit de 5V-pin van de T-Display (USB-C).\nRO is 5 V: deler R2 10k / R3 20k naar GPIO1 (3,3 V). DI en DE/RE: 3,3 V-logica is genoeg.\nR1 680 houdt DE laag tijdens het opstarten, ook tegen de 10k-pull-ups op de module.\nA/B: schroefklem op de module zelf, naar SYS COM pin 5 (A) en 6 (B) van de Growatt.\nDe A/B-pinnen van de module zitten alleen mechanisch in de busstrip."
-		(exclude_from_sim no)
-		(at 25.4 38.1 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left top)
-		)
-		(uuid "e885efe4-dde2-4c8c-8c42-b907fc99f31e")
+		(uuid "353e84aa-2509-4c7a-9faf-5042fe6a1b72")
 	)
 	(text "LilyGO T-Display S3 op 2x12 busstrips, scherm boven.\nRS485: RX=GPIO1, TX=GPIO2, DE=GPIO10.\nCC1101: SCK=GPIO12, MOSI=GPIO11, MISO=GPIO13, CSN=GPIO21, GDO0=GPIO16."
 		(exclude_from_sim no)
@@ -1771,283 +1760,84 @@
 			)
 			(justify left top)
 		)
-		(uuid "f27bfd08-a030-4847-9b83-1a12f052e51b")
+		(uuid "7e3c0540-30d8-49c0-ac8e-04e2e73bf285")
 	)
-	(junction
-		(at 88.9 88.9)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "5953301a-22bd-431b-ad32-e42bd67b2db6")
-	)
-	(junction
-		(at 96.52 93.98)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "e6e55c86-25c3-43f1-8a88-de8a1221f51d")
+	(text "RS485-module MAX485CSA (5 V), voeding uit de 5V-pin van de T-Display (USB-C).\nRO is 5 V: deler R2 10k / R3 20k naar GPIO1 (3,3 V). DI en DE/RE: 3,3 V-logica is genoeg.\nR1 680 houdt DE laag tijdens het opstarten, ook tegen de 10k-pull-ups op de module.\nA/B: schroefklem op de module zelf, naar SYS COM pin 5 (A) en 6 (B) van de Growatt.\nDe A/B-pinnen van de module zitten alleen mechanisch in de busstrip."
+		(exclude_from_sim no)
+		(at 25.4 38.1 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "d2c565cc-b9ff-4194-868c-23519c0525cd")
 	)
 	(junction
 		(at 58.42 93.98)
 		(diameter 0)
 		(color 0 0 0 0)
-		(uuid "f23883ed-9ef6-4878-a626-b8e82303a836")
+		(uuid "bf40434c-b88b-4f57-968b-c5d996b19bf2")
 	)
-	(no_connect
-		(at 144.78 111.76)
-		(uuid "07cbf3cd-2db9-45ad-a337-3e7f16e75b0d")
+	(junction
+		(at 88.9 88.9)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "e76d8cc2-513c-41f9-8e61-f903823a8669")
 	)
-	(no_connect
-		(at 144.78 109.22)
-		(uuid "2d1cdc79-3e82-4598-866a-2a60b544c4cf")
-	)
-	(no_connect
-		(at 109.22 109.22)
-		(uuid "37fc08b3-734c-486f-bce0-1b9cc94c88cc")
-	)
-	(no_connect
-		(at 144.78 104.14)
-		(uuid "4f76a9e9-861c-41ce-b4da-09de7bf42dff")
-	)
-	(no_connect
-		(at 109.22 106.68)
-		(uuid "531fa91c-ab4c-4e67-a485-8515205eefe8")
-	)
-	(no_connect
-		(at 109.22 99.06)
-		(uuid "58f1c353-e914-4750-8558-449eb43842c6")
-	)
-	(no_connect
-		(at 35.56 93.98)
-		(uuid "68d9074a-3cb5-45f6-83f1-8c6d00107db7")
-	)
-	(no_connect
-		(at 35.56 91.44)
-		(uuid "9e9c4400-3d29-4c9c-b3e0-9d11dfc61666")
-	)
-	(no_connect
-		(at 177.8 86.36)
-		(uuid "cc04d6d4-e3b0-4fe6-9d50-d91b298474cb")
+	(junction
+		(at 96.52 93.98)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "eec1b366-1e66-49ba-8426-c561d9750d04")
 	)
 	(no_connect
 		(at 144.78 106.68)
-		(uuid "db928e93-6fc7-4e26-b99d-67949e27f3ba")
+		(uuid "16d92f71-cbab-4014-8a4b-ea662abfa2e1")
 	)
 	(no_connect
-		(at 109.22 104.14)
-		(uuid "eaa4b8d4-2241-411f-8e95-96198f519a5b")
+		(at 144.78 109.22)
+		(uuid "37617473-6bd5-4d66-9260-6a12a0a2a03f")
+	)
+	(no_connect
+		(at 109.22 109.22)
+		(uuid "553be050-f288-4237-8f17-2996998fd997")
 	)
 	(no_connect
 		(at 124.46 78.74)
-		(uuid "ebd2d8b3-b549-49ec-8297-9b1b15f10720")
+		(uuid "59d70bea-5e38-439b-be79-4608cbd864f5")
 	)
-	(wire
-		(pts
-			(xy 96.52 93.98) (xy 109.22 93.98)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "076550a2-b636-490c-8b6b-9fff0b55c693")
+	(no_connect
+		(at 144.78 104.14)
+		(uuid "5b36da20-2a5f-4ad4-bdbe-15ee56f9f157")
 	)
-	(wire
-		(pts
-			(xy 55.88 93.98) (xy 58.42 93.98)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "09071b55-73a5-47f4-beec-aac70560c6b0")
+	(no_connect
+		(at 35.56 93.98)
+		(uuid "5b5e8ea7-7b43-418d-b657-7071a935ea17")
 	)
-	(wire
-		(pts
-			(xy 144.78 96.52) (xy 177.8 96.52)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "0cef65ec-080d-41c9-8440-d402feb12044")
+	(no_connect
+		(at 109.22 99.06)
+		(uuid "5e69c04b-b6a9-4fbc-98b6-0627da1a0f7a")
 	)
-	(wire
-		(pts
-			(xy 144.78 88.9) (xy 177.8 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "177e07e3-e88b-419e-b990-b502baebfb98")
+	(no_connect
+		(at 35.56 91.44)
+		(uuid "69687e55-f69b-40aa-93bc-be22cc118840")
 	)
-	(wire
-		(pts
-			(xy 38.1 147.32) (xy 38.1 149.86)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "32646ab4-1c43-4517-96b3-a773710de3b2")
+	(no_connect
+		(at 109.22 104.14)
+		(uuid "7aff81f4-7921-4751-9016-760ccf56d142")
 	)
-	(wire
-		(pts
-			(xy 124.46 124.46) (xy 127 124.46)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "3fc23698-7a24-4a00-b45a-4060f19c6cb4")
+	(no_connect
+		(at 109.22 106.68)
+		(uuid "8ebff6c2-727d-4948-9b16-8c68e1c5978a")
 	)
-	(wire
-		(pts
-			(xy 144.78 91.44) (xy 177.8 91.44)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7344c8cb-2ea2-417f-8f5f-d34927ba3311")
+	(no_connect
+		(at 144.78 111.76)
+		(uuid "995e7a21-ba82-4ca4-96d2-0d465fed512b")
 	)
-	(wire
-		(pts
-			(xy 127 124.46) (xy 127 127)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "77e3aca2-94e0-4bed-b950-c5cbd26128e5")
-	)
-	(wire
-		(pts
-			(xy 144.78 93.98) (xy 177.8 93.98)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "79797673-5136-4e7e-8218-373c095f2c1e")
-	)
-	(wire
-		(pts
-			(xy 121.92 124.46) (xy 124.46 124.46)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7d7e74c9-82e3-4d8a-b003-c77fb3cb4966")
-	)
-	(wire
-		(pts
-			(xy 58.42 96.52) (xy 58.42 93.98)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "7e53323d-5e80-4080-9076-b2f3e7b1f0a9")
-	)
-	(wire
-		(pts
-			(xy 144.78 99.06) (xy 177.8 99.06)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "85345d24-4598-469e-bbb6-781a791c56c3")
-	)
-	(wire
-		(pts
-			(xy 88.9 86.36) (xy 88.9 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "8e890530-be30-4e87-918e-ad658a7c2d83")
-	)
-	(wire
-		(pts
-			(xy 55.88 96.52) (xy 58.42 96.52)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "99083cb2-e6e8-4e1c-872a-aa2300f3c83b")
-	)
-	(wire
-		(pts
-			(xy 96.52 93.98) (xy 96.52 93.98)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "a19302d4-840c-4a96-ada8-248a31275310")
-	)
-	(wire
-		(pts
-			(xy 58.42 93.98) (xy 96.52 93.98)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "ae8fca22-f934-4ae0-8b91-bcae730cd199")
-	)
-	(wire
-		(pts
-			(xy 129.54 124.46) (xy 132.08 124.46)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c202f4be-e4bc-4ffa-8635-5fb619a8a243")
-	)
-	(wire
-		(pts
-			(xy 127 124.46) (xy 129.54 124.46)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c6a3ff20-d66e-49b1-bce1-c3b6a04a0d1a")
-	)
-	(wire
-		(pts
-			(xy 55.88 88.9) (xy 72.39 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "c6d6ced8-d532-4483-856f-4d14afcebdeb")
-	)
-	(wire
-		(pts
-			(xy 80.01 88.9) (xy 88.9 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "dc626f1a-51f6-4080-b568-3f45f0261c8d")
-	)
-	(wire
-		(pts
-			(xy 88.9 88.9) (xy 109.22 88.9)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "f198c6a2-8870-4e38-ade1-4506531f41b2")
+	(no_connect
+		(at 177.8 86.36)
+		(uuid "c93309e9-ca47-4801-8b9a-749c1efdecdd")
 	)
 	(wire
 		(pts
@@ -2057,57 +1847,217 @@
 			(width 0)
 			(type default)
 		)
-		(uuid "f493cd92-7965-4717-87cb-e6812244a39a")
+		(uuid "04699764-9f17-4a18-a98b-98181c83cadc")
 	)
-	(label "MOSI"
-		(at 154.94 96.52 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
+	(wire
+		(pts
+			(xy 55.88 96.52) (xy 58.42 96.52)
 		)
-		(uuid "3713174a-ec91-4a4c-9d45-607aaf40e10c")
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "09384643-dd7b-4901-a92f-059d36ac5258")
 	)
-	(label "RS485_RX"
-		(at 91.44 88.9 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
+	(wire
+		(pts
+			(xy 58.42 96.52) (xy 58.42 93.98)
 		)
-		(uuid "3d37fa7a-8365-4f3d-8b2d-7ec825df6336")
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0e3ef629-c9a5-4ecf-a00e-5da544332aa0")
 	)
-	(label "MISO"
-		(at 154.94 91.44 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
+	(wire
+		(pts
+			(xy 127 124.46) (xy 129.54 124.46)
 		)
-		(uuid "6bea6589-eedb-4248-9478-46abbbe89745")
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "17f5ed71-9d45-4134-a628-6be91a4e36e6")
 	)
-	(label "RS485_DE"
-		(at 63.5 93.98 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
+	(wire
+		(pts
+			(xy 129.54 124.46) (xy 132.08 124.46)
 		)
-		(uuid "8adfbf50-24ac-48e0-8fa8-b5ba3e01306f")
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "2c88a852-1723-461e-a3ae-b801903727f9")
 	)
-	(label "RS485_TX"
-		(at 63.5 91.44 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
+	(wire
+		(pts
+			(xy 144.78 91.44) (xy 177.8 91.44)
 		)
-		(uuid "b3797c88-7234-4183-9150-fdaaa1f95b48")
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4879108b-ea7a-4815-a18a-68199bcf6aed")
+	)
+	(wire
+		(pts
+			(xy 55.88 88.9) (xy 72.39 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "55ecdf11-70ca-4e80-b07a-9408e5c0f3c6")
+	)
+	(wire
+		(pts
+			(xy 38.1 147.32) (xy 38.1 149.86)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "59e4718a-5117-47df-a447-5c8353600dd8")
+	)
+	(wire
+		(pts
+			(xy 96.52 93.98) (xy 96.52 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5d5d3cce-dd0d-475d-a4fa-65405d7b332a")
+	)
+	(wire
+		(pts
+			(xy 80.01 88.9) (xy 88.9 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5f429df0-f3c0-482e-8eb5-610035916440")
+	)
+	(wire
+		(pts
+			(xy 144.78 88.9) (xy 177.8 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "66359651-3322-4cd4-aa7e-28e512f574b1")
+	)
+	(wire
+		(pts
+			(xy 55.88 93.98) (xy 58.42 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6870c6db-463a-455d-ab66-cbe212ce7ac0")
+	)
+	(wire
+		(pts
+			(xy 127 124.46) (xy 127 127)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8c045e9f-7f47-4724-b8ba-952749548d7b")
+	)
+	(wire
+		(pts
+			(xy 124.46 124.46) (xy 127 124.46)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "92a65eef-f56e-4484-9e9b-07e3f67db76a")
+	)
+	(wire
+		(pts
+			(xy 121.92 124.46) (xy 124.46 124.46)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "a8e7364f-2d04-46b1-a905-536ad9883766")
+	)
+	(wire
+		(pts
+			(xy 144.78 93.98) (xy 177.8 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "aa9ff4b0-64d1-4ece-b74b-41d39078644f")
+	)
+	(wire
+		(pts
+			(xy 58.42 93.98) (xy 96.52 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "acab3ef0-4298-4edf-9fa6-1df6a63bf125")
+	)
+	(wire
+		(pts
+			(xy 88.9 88.9) (xy 109.22 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b1a7eb2d-0c81-4b47-9bf5-7488b9effb2f")
+	)
+	(wire
+		(pts
+			(xy 144.78 96.52) (xy 177.8 96.52)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c0395cfc-2cf2-439f-9559-ef461d74a103")
+	)
+	(wire
+		(pts
+			(xy 144.78 99.06) (xy 177.8 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c83541f2-534d-41cf-bac2-382612c75311")
+	)
+	(wire
+		(pts
+			(xy 88.9 86.36) (xy 88.9 88.9)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d13204e1-7f62-43fc-a396-162f0eb008c7")
+	)
+	(wire
+		(pts
+			(xy 96.52 93.98) (xy 109.22 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e3555161-79b7-4066-8ffd-2d4e8c67a7f1")
 	)
 	(label "GDO0"
 		(at 154.94 88.9 0)
@@ -2117,17 +2067,7 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "b39e734a-143e-4931-b858-5f39985db380")
-	)
-	(label "SCK"
-		(at 154.94 93.98 0)
-		(effects
-			(font
-				(size 1.27 1.27)
-			)
-			(justify left bottom)
-		)
-		(uuid "c8a18250-9f36-4210-a7b7-e810ee575e79")
+		(uuid "0641fa64-84b1-4d35-b965-f5a0cd436803")
 	)
 	(label "CSN"
 		(at 154.94 99.06 0)
@@ -2137,7 +2077,27 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "dde2b361-7219-4a70-86e9-9bc7b3fb3eb3")
+		(uuid "1045d74e-36ff-4fa8-8d91-3e58b23d4f09")
+	)
+	(label "SCK"
+		(at 154.94 93.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "3855bcf1-f3ff-4d07-9059-94234bf5d6b9")
+	)
+	(label "MISO"
+		(at 154.94 91.44 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "5a91eabf-4649-49cc-b93c-deb953e51117")
 	)
 	(label "RS485_RO"
 		(at 57.15 88.9 0)
@@ -2147,22 +2107,61 @@
 			)
 			(justify left bottom)
 		)
-		(uuid "fd130ed7-b07c-4bf3-b736-5b30cd1da3f2")
+		(uuid "8c597751-fb57-4298-968e-3fd49fc0e392")
+	)
+	(label "RS485_DE"
+		(at 63.5 93.98 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "9a577cc5-8a72-415f-b5e1-71bb1c122482")
+	)
+	(label "RS485_TX"
+		(at 63.5 91.44 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a349c284-3680-4259-b12f-2d6372d786ca")
+	)
+	(label "MOSI"
+		(at 154.94 96.52 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "a5703a48-9dd8-4c8c-a8e3-4c582a6b906f")
+	)
+	(label "RS485_RX"
+		(at 91.44 88.9 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ad98680c-e523-4615-a0b7-58760a30a264")
 	)
 	(symbol
-		(lib_id "power:+3V3")
-		(at 190.5 80.01 0)
+		(lib_id "Mechanical:MountingHole")
+		(at 76.2 139.7 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
-		(in_bom yes)
+		(in_bom no)
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "18d9bbd4-47d2-4670-b967-9f15febab13d")
-		(property "Reference" "#PWR08"
-			(at 190.5 80.01 0)
-			(hide yes)
+		(uuid "0df37f2c-96dd-4eae-a052-983f5d510516")
+		(property "Reference" "H4"
+			(at 76.2 135.89 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2171,8 +2170,8 @@
 				)
 			)
 		)
-		(property "Value" "+3V3"
-			(at 190.5 76.2 0)
+		(property "Value" "M2.6"
+			(at 76.2 143.51 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2181,8 +2180,8 @@
 				)
 			)
 		)
-		(property "Footprint" ""
-			(at 190.5 80.01 0)
+		(property "Footprint" "p1_meterbrug:MountingHole_2.9mm_M2.6"
+			(at 76.2 139.7 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2193,7 +2192,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 190.5 80.01 0)
+			(at 76.2 139.7 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2204,7 +2203,81 @@
 			)
 		)
 		(property "Description" ""
-			(at 190.5 80.01 0)
+			(at 76.2 139.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "H4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 96.52 97.79 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "22abc604-138b-4117-a7b1-af59ec573c9c")
+		(property "Reference" "R1"
+			(at 99.06 96.52 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "680"
+			(at 99.06 99.06 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 96.52 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 96.52 97.79 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 96.52 97.79 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2214,12 +2287,15 @@
 			)
 		)
 		(pin "1"
-			(uuid "09187cd8-6528-4476-8132-ff68d84b935c")
+			(uuid "88e68aea-3171-4d2a-9f12-0fbf36885a5c")
+		)
+		(pin "2"
+			(uuid "172a6947-f40a-4d27-b338-0bbf4d712d7c")
 		)
 		(instances
 			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
-					(reference "#PWR08")
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "R1")
 					(unit 1)
 				)
 			)
@@ -2235,7 +2311,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "2629fb26-f4d3-465e-be90-daebbaa8f67f")
+		(uuid "4a131c39-4b82-484a-89c7-30181942f7f6")
 		(property "Reference" "H2"
 			(at 50.8 135.89 0)
 			(show_name no)
@@ -2246,7 +2322,7 @@
 				)
 			)
 		)
-		(property "Value" "M3"
+		(property "Value" "M2.6"
 			(at 50.8 143.51 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2256,7 +2332,7 @@
 				)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+		(property "Footprint" "p1_meterbrug:MountingHole_2.9mm_M2.6"
 			(at 50.8 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -2290,182 +2366,8 @@
 		)
 		(instances
 			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "H2")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 38.1 149.86 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "45d1a55e-8950-4577-92e4-3167b88d3710")
-		(property "Reference" "#PWR11"
-			(at 38.1 149.86 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 38.1 153.67 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 38.1 149.86 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 38.1 149.86 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 38.1 149.86 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "e0d8e100-a1e6-41ef-903d-01cafdad9bc3")
-		)
-		(instances
-			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
-					(reference "#PWR11")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "p1_meterbrug:E07-M1101D-SMA")
-		(at 190.5 92.71 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "4c9fc46d-aef5-4d42-af45-666af2d000a7")
-		(property "Reference" "U2"
-			(at 194.31 77.47 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "E07-M1101D-SMA"
-			(at 194.31 109.22 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "p1_meterbrug:E07-M1101D-SMA"
-			(at 190.5 92.71 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 190.5 92.71 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 190.5 92.71 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "3fdbb7f6-04b7-4fec-b61c-083291b3ff05")
-		)
-		(pin "1"
-			(uuid "4a0159bc-474a-4841-b2db-551ad4b1293d")
-		)
-		(pin "8"
-			(uuid "a03117a9-9f30-49f2-b120-5b2ef80a3c70")
-		)
-		(pin "3"
-			(uuid "181e3a3b-b425-48d5-8df9-df46d7375404")
-		)
-		(pin "7"
-			(uuid "377c7041-ed85-45d2-8109-5e1f166e1d6d")
-		)
-		(pin "5"
-			(uuid "60d1ff15-0a71-4e35-b752-6e011d56c26a")
-		)
-		(pin "6"
-			(uuid "d0c5dc91-3843-47f7-b75c-9243843325b0")
-		)
-		(pin "4"
-			(uuid "e096ed63-b740-4083-968b-c0e5aeb72275")
-		)
-		(instances
-			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
-					(reference "U2")
 					(unit 1)
 				)
 			)
@@ -2481,7 +2383,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "6c15b121-ff4b-4f5d-b3f5-a5395b2bb16d")
+		(uuid "528818c3-ded0-4bb2-ace1-de6307fbe892")
 		(property "Reference" "#PWR09"
 			(at 190.5 105.41 0)
 			(hide yes)
@@ -2536,88 +2438,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b263a2ca-0d8b-4fd5-9bf3-1de55687d51b")
+			(uuid "3adf9c0f-ebd4-450e-af44-6fb83dfe6894")
 		)
 		(instances
 			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#PWR09")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:+5V")
-		(at 45.72 82.55 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "86ceea23-fabe-47ee-82d0-c5ae8f768298")
-		(property "Reference" "#PWR03"
-			(at 45.72 82.55 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "+5V"
-			(at 45.72 78.74 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 45.72 82.55 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 45.72 82.55 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 45.72 82.55 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "ed30b26d-53b5-4425-9608-5b9e47a88b6d")
-		)
-		(instances
-			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
-					(reference "#PWR03")
 					(unit 1)
 				)
 			)
@@ -2633,7 +2459,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "95cc9480-6937-4fe2-a6b9-d1f590c58d05")
+		(uuid "5f6348d5-a23f-4168-8c3c-60cc0609b5d7")
 		(property "Reference" "H3"
 			(at 63.5 135.89 0)
 			(show_name no)
@@ -2644,7 +2470,7 @@
 				)
 			)
 		)
-		(property "Value" "M3"
+		(property "Value" "M2.6"
 			(at 63.5 143.51 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2654,7 +2480,7 @@
 				)
 			)
 		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
+		(property "Footprint" "p1_meterbrug:MountingHole_2.9mm_M2.6"
 			(at 63.5 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -2688,7 +2514,7 @@
 		)
 		(instances
 			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "H3")
 					(unit 1)
 				)
@@ -2705,7 +2531,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "99ad1a86-364c-4f20-a7e6-85fe12df466a")
+		(uuid "675fe476-9513-46f4-a13f-e8b2abbcfc4d")
 		(property "Reference" "#FLG10"
 			(at 38.1 147.32 0)
 			(hide yes)
@@ -2760,11 +2586,11 @@
 			)
 		)
 		(pin "1"
-			(uuid "c9c2ca1a-579c-43bf-ad27-a3cb4ccefd8d")
+			(uuid "010b1747-a7a0-4e5f-903a-f3751d822fdc")
 		)
 		(instances
 			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#FLG10")
 					(unit 1)
 				)
@@ -2773,7 +2599,7 @@
 	)
 	(symbol
 		(lib_id "power:GND")
-		(at 96.52 101.6 0)
+		(at 88.9 78.74 180)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -2781,9 +2607,9 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "a4f7b72e-5b8e-4c63-a13a-ef59a1fd9001")
-		(property "Reference" "#PWR02"
-			(at 96.52 101.6 0)
+		(uuid "68d159a9-bfb0-44ff-84a8-3282f02f002d")
+		(property "Reference" "#PWR01"
+			(at 88.9 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2794,7 +2620,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 96.52 105.41 0)
+			(at 88.9 74.93 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2804,7 +2630,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 96.52 101.6 0)
+			(at 88.9 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2815,7 +2641,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 96.52 101.6 0)
+			(at 88.9 78.74 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -2826,7 +2652,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 96.52 101.6 0)
+			(at 88.9 78.74 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -2836,316 +2662,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "6a8c3f30-4ff6-4154-a057-75ceabc830b4")
+			(uuid "579ad1a8-4fca-4e19-b94f-8559793fbfdb")
 		)
 		(instances
 			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
-					(reference "#PWR02")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 96.52 97.79 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "b1925e5e-b5c6-4f29-895b-f829b1d12c7f")
-		(property "Reference" "R1"
-			(at 99.06 96.52 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "680"
-			(at 99.06 99.06 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
-			(at 96.52 97.79 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 96.52 97.79 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 96.52 97.79 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "1b30253c-f642-4201-85c8-e1df6d7fb7bd")
-		)
-		(pin "2"
-			(uuid "acd1927a-828b-4e10-a5e6-c39b10266b53")
-		)
-		(instances
-			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
-					(reference "R1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 88.9 82.55 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "b1e6bb1b-ce4e-4d39-a8f6-a7caea550286")
-		(property "Reference" "R3"
-			(at 91.44 81.28 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Value" "20k"
-			(at 91.44 83.82 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-				(justify left)
-			)
-		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
-			(at 88.9 82.55 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 88.9 82.55 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 88.9 82.55 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "d286688c-846a-4613-9398-7503d5de8621")
-		)
-		(pin "2"
-			(uuid "f166099c-0ea1-488c-bbcb-f4b7f1730ff0")
-		)
-		(instances
-			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
-					(reference "R3")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "p1_meterbrug:T_Display_S3")
-		(at 127 101.6 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "b5c0a9ed-2439-4ebc-ad9a-cad772fd2a32")
-		(property "Reference" "U1"
-			(at 127 72.39 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "LilyGO T-Display S3"
-			(at 127 132.08 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "p1_meterbrug:T_Display_S3"
-			(at 127 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 127 101.6 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 127 101.6 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "2"
-			(uuid "1fa4c6b0-5ed6-4033-9877-b53cd3468bf9")
-		)
-		(pin "3"
-			(uuid "bb85b4df-6d2c-4cf7-8ab0-99716c8d8073")
-		)
-		(pin "5"
-			(uuid "4fda2aae-bfa2-464c-bad7-819b8ea135a3")
-		)
-		(pin "4"
-			(uuid "9fe3d823-615e-4275-b82b-47134b60a1e9")
-		)
-		(pin "9"
-			(uuid "020a9760-fca9-44c5-96a0-ab7ed3bf6f0f")
-		)
-		(pin "10"
-			(uuid "85201d5c-cd1c-4ff3-8988-05849a1d83df")
-		)
-		(pin "21"
-			(uuid "5d97e67a-9395-47c1-86cb-3697dfbc6f8c")
-		)
-		(pin "20"
-			(uuid "d8825b4e-3640-4fd1-9c6d-7b9e009282fa")
-		)
-		(pin "8"
-			(uuid "9f786091-d95e-40da-b2a8-c56a4614a55f")
-		)
-		(pin "7"
-			(uuid "4507b53c-e498-44c6-951b-423add37d487")
-		)
-		(pin "6"
-			(uuid "4a529b53-6fbe-4c51-b8f2-fbf06d402a73")
-		)
-		(pin "19"
-			(uuid "cdecffb6-ac25-4399-9402-af5a79dce493")
-		)
-		(pin "18"
-			(uuid "daced199-579a-4fe3-9630-237fbe39a318")
-		)
-		(pin "17"
-			(uuid "f35b6633-c2e5-4652-8b41-b8f122d775f8")
-		)
-		(pin "15"
-			(uuid "47073dd3-80ff-4573-a68a-3c93b0fbd174")
-		)
-		(pin "16"
-			(uuid "18f68f46-f1fb-4f7f-b7fe-05e047ccece8")
-		)
-		(pin "1"
-			(uuid "6e95bd1f-4477-4579-9aee-e0df047125d1")
-		)
-		(pin "24"
-			(uuid "77391d68-0c93-48a1-a844-cd8782f7ac8e")
-		)
-		(pin "12"
-			(uuid "df793dd5-aa84-4b00-aebf-3d5b10c9534c")
-		)
-		(pin "11"
-			(uuid "57054659-a293-4c5d-b6ba-27feb4e39699")
-		)
-		(pin "13"
-			(uuid "ed5c0c7b-2b86-4cff-a7aa-e30fda818b33")
-		)
-		(pin "14"
-			(uuid "97e4cefd-afe8-47d6-b1c9-ec2f17c08477")
-		)
-		(pin "22"
-			(uuid "e853549a-5de3-4f54-95d9-034afcb10a5d")
-		)
-		(pin "23"
-			(uuid "a080e6ff-6d13-4ee1-98ca-e2bb39dafb6e")
-		)
-		(instances
-			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
-					(reference "U1")
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "#PWR01")
 					(unit 1)
 				)
 			)
@@ -3161,7 +2683,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "bd2b8d99-af33-4e3f-9a94-7944bfc3be1e")
+		(uuid "6e96cc7f-d85b-421a-a49a-fbab7258659a")
 		(property "Reference" "U3"
 			(at 49.53 80.01 0)
 			(show_name no)
@@ -3217,32 +2739,32 @@
 			)
 		)
 		(pin "1"
-			(uuid "63d455fd-075c-49d6-9cb0-e175e6041f2d")
+			(uuid "a38e0c95-fc86-409f-927a-e20f149e531b")
 		)
 		(pin "4"
-			(uuid "2e658bb0-8432-4ef5-b5c1-a3c50234ae6d")
+			(uuid "c91faae0-b867-4009-91c1-eeba59a91e9f")
 		)
 		(pin "2"
-			(uuid "36147e08-2dab-4c81-bb14-5c465a05b0cc")
+			(uuid "11ef7a04-5e94-4922-8f70-42a99c5b5206")
 		)
 		(pin "3"
-			(uuid "e43132d7-ddde-4ced-81cf-f6f254813ba3")
+			(uuid "76fb8d64-10b6-4471-8710-0f9b59293b80")
 		)
 		(pin "5"
-			(uuid "a2dfa16f-7795-4a63-8f2b-a0b83b927de0")
+			(uuid "3d9fe182-724c-4ce3-97bf-79a347a8523a")
 		)
 		(pin "8"
-			(uuid "27f5921e-378c-4305-95e1-c07b56d453ac")
+			(uuid "c85530e5-c664-44e1-a572-127cbaa32999")
 		)
 		(pin "6"
-			(uuid "765ad6e5-3c67-4dc8-9f42-2532d7338b71")
+			(uuid "285c0649-598c-4beb-9d97-2b1b5a8b7351")
 		)
 		(pin "7"
-			(uuid "3e84fc4f-a509-4d82-89b0-458c0ca5b496")
+			(uuid "9dec7238-e6df-4b48-a40c-07ed8321ac6f")
 		)
 		(instances
 			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "U3")
 					(unit 1)
 				)
@@ -3250,8 +2772,8 @@
 		)
 	)
 	(symbol
-		(lib_id "power:GND")
-		(at 88.9 78.74 180)
+		(lib_id "p1_meterbrug:T_Display_S3")
+		(at 127 101.6 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3259,9 +2781,153 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c0dc2d49-eb53-4b6a-8d5a-9257886a79b8")
-		(property "Reference" "#PWR01"
-			(at 88.9 78.74 0)
+		(uuid "90176cbe-946e-4b30-a510-5fdbc0fc0321")
+		(property "Reference" "U1"
+			(at 127 72.39 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "LilyGO T-Display S3"
+			(at 127 132.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "p1_meterbrug:T_Display_S3"
+			(at 127 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 127 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 127 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "8cf4dc1d-ba59-4768-a632-d8043f4613a7")
+		)
+		(pin "3"
+			(uuid "b3c94419-793a-431c-964e-e483803def49")
+		)
+		(pin "5"
+			(uuid "d85eb097-b75b-4795-aeab-b90a57386d22")
+		)
+		(pin "4"
+			(uuid "f0199740-641b-40fa-a325-2a482b43fcca")
+		)
+		(pin "9"
+			(uuid "8ae3c32e-7aef-4a6d-9714-3f24b66d6d62")
+		)
+		(pin "10"
+			(uuid "5c3bb9e0-1449-4d62-83ae-cf93174cdf8d")
+		)
+		(pin "21"
+			(uuid "4b90b28c-90c0-49b9-97fc-254eaf5acb62")
+		)
+		(pin "20"
+			(uuid "a29e7d68-92e8-44a0-bdd5-56d2b4c588f7")
+		)
+		(pin "8"
+			(uuid "433a1252-3b49-4bb0-913f-a1b28075bc72")
+		)
+		(pin "7"
+			(uuid "cdf1f7d4-74e3-452e-a06d-7853b425cbc2")
+		)
+		(pin "6"
+			(uuid "a2e357a2-b33e-42d1-87f3-313003280297")
+		)
+		(pin "19"
+			(uuid "6922db5f-e5b3-4142-99ea-a23b4ce7b222")
+		)
+		(pin "18"
+			(uuid "1ba907d0-5818-425a-ae72-dd8daf7a1ae2")
+		)
+		(pin "17"
+			(uuid "d1e6afea-94fe-47ef-9248-558196563068")
+		)
+		(pin "15"
+			(uuid "9185f69c-85bd-47fc-8af6-4d8e1a420634")
+		)
+		(pin "16"
+			(uuid "61066690-ba05-4082-903c-851503e58a76")
+		)
+		(pin "1"
+			(uuid "28f56d62-8b41-4466-965b-94f69dff9aa3")
+		)
+		(pin "24"
+			(uuid "bd301fa5-1900-46df-bf16-622e3e3d325d")
+		)
+		(pin "12"
+			(uuid "197efcfd-b94b-4118-9b02-2f870dae61b9")
+		)
+		(pin "11"
+			(uuid "75c0b0cb-8f29-40a4-9086-a93d25ec2788")
+		)
+		(pin "13"
+			(uuid "27086864-f1be-4734-a19d-7ce1275adba7")
+		)
+		(pin "14"
+			(uuid "f58bb7d5-1d52-4f31-8ffe-1178c8ee015d")
+		)
+		(pin "22"
+			(uuid "c69b6887-9e31-4790-86b7-efebfeb79d52")
+		)
+		(pin "23"
+			(uuid "87f1859e-72cd-4cf4-84ed-4a403334850d")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "U1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 38.1 149.86 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "90fe2f30-cd15-4744-9d50-4636c07e5fe3")
+		(property "Reference" "#PWR11"
+			(at 38.1 149.86 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3272,7 +2938,7 @@
 			)
 		)
 		(property "Value" "GND"
-			(at 88.9 74.93 0)
+			(at 38.1 153.67 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3282,7 +2948,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 88.9 78.74 0)
+			(at 38.1 149.86 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3293,7 +2959,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 88.9 78.74 0)
+			(at 38.1 149.86 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3304,7 +2970,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 88.9 78.74 0)
+			(at 38.1 149.86 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3314,20 +2980,20 @@
 			)
 		)
 		(pin "1"
-			(uuid "99e74202-19c0-43f0-811c-f92f4a2b54b5")
+			(uuid "19599aeb-8fa3-4110-8dbc-dfee941b9352")
 		)
 		(instances
 			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
-					(reference "#PWR01")
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "#PWR11")
 					(unit 1)
 				)
 			)
 		)
 	)
 	(symbol
-		(lib_id "power:+3V3")
-		(at 127 78.74 0)
+		(lib_id "p1_meterbrug:E07-M1101D-SMA")
+		(at 190.5 92.71 0)
 		(unit 1)
 		(body_style 1)
 		(exclude_from_sim no)
@@ -3335,9 +3001,417 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c338450d-c017-4bd1-87b5-f9014459d519")
-		(property "Reference" "#PWR05"
-			(at 127 78.74 0)
+		(uuid "9f8ca990-4769-455c-ae33-0007eb08dfe1")
+		(property "Reference" "U2"
+			(at 194.31 77.47 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "E07-M1101D-SMA"
+			(at 194.31 109.22 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "p1_meterbrug:E07-M1101D-SMA"
+			(at 190.5 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 190.5 92.71 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 190.5 92.71 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "2"
+			(uuid "dcc3efeb-5ee8-48ee-8241-5b3db18ea2c9")
+		)
+		(pin "1"
+			(uuid "654430f0-e4ee-49af-a76d-49ff59290a22")
+		)
+		(pin "8"
+			(uuid "c2027b30-480e-491c-97d3-8ac31fa3c440")
+		)
+		(pin "3"
+			(uuid "e1e6d020-732a-4694-b14b-d1277bf1ca6d")
+		)
+		(pin "7"
+			(uuid "1c725bf6-b070-4def-9a68-84c304b02c6b")
+		)
+		(pin "5"
+			(uuid "5a5fd57a-ffc5-4ae3-ab0d-e3cb1692702e")
+		)
+		(pin "6"
+			(uuid "9cae58d1-878b-48ff-91cf-6a02dd3acc7e")
+		)
+		(pin "4"
+			(uuid "707013da-e3fd-4d33-9dc0-08d69a84ab4c")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "U2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 45.72 82.55 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "a1f2115b-4e28-4d0c-a4b3-203b337236f2")
+		(property "Reference" "#PWR03"
+			(at 45.72 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 45.72 78.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 45.72 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 45.72 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 45.72 82.55 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "243d8542-39d1-48bf-80bc-e15a696a9921")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "#PWR03")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 96.52 101.6 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c0e89bd8-e5eb-4b5e-9cf8-8f3a4c9eb540")
+		(property "Reference" "#PWR02"
+			(at 96.52 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 96.52 105.41 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 96.52 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 96.52 101.6 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 96.52 101.6 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "5b35e5e9-6e01-4654-a7bf-128a1868ec4f")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "#PWR02")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 76.2 88.9 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c129e834-e4c0-4cff-87c0-db73f14ad48a")
+		(property "Reference" "R2"
+			(at 73.66 86.36 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 78.74 86.36 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 76.2 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 76.2 88.9 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 76.2 88.9 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d815730f-65a6-4830-8656-7791dd75167e")
+		)
+		(pin "2"
+			(uuid "3c3ff8c4-3255-4799-9f90-89c564152d44")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "R2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 88.9 82.55 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "c9c6471c-e924-493f-9a6e-c157541aff31")
+		(property "Reference" "R3"
+			(at 91.44 81.28 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "20k"
+			(at 91.44 83.82 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 88.9 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 88.9 82.55 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 88.9 82.55 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "e4b5f384-a193-4f3d-ae9f-721ebab1bf24")
+		)
+		(pin "2"
+			(uuid "70d0751f-5412-4f11-9711-ddf8c5da33fe")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "R3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 190.5 80.01 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "ccb00588-db03-418e-aca6-4b7ebed15fe1")
+		(property "Reference" "#PWR08"
+			(at 190.5 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3348,7 +3422,7 @@
 			)
 		)
 		(property "Value" "+3V3"
-			(at 127 74.93 0)
+			(at 190.5 76.2 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3358,7 +3432,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 127 78.74 0)
+			(at 190.5 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3369,7 +3443,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 127 78.74 0)
+			(at 190.5 80.01 0)
 			(hide yes)
 			(show_name no)
 			(do_not_autoplace no)
@@ -3380,7 +3454,7 @@
 			)
 		)
 		(property "Description" ""
-			(at 127 78.74 0)
+			(at 190.5 80.01 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
@@ -3390,12 +3464,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "b4c6d1e0-d6a3-408a-b483-c6789ab3748b")
+			(uuid "2e9e8370-af60-4e8e-8e94-55fc0501212b")
 		)
 		(instances
 			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
-					(reference "#PWR05")
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "#PWR08")
 					(unit 1)
 				)
 			)
@@ -3411,7 +3485,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "c787fade-99c9-49f7-802a-d2c2c4b529c1")
+		(uuid "e1665f85-5a49-4300-933c-ff038886f604")
 		(property "Reference" "#PWR07"
 			(at 127 127 0)
 			(hide yes)
@@ -3466,310 +3540,12 @@
 			)
 		)
 		(pin "1"
-			(uuid "bc4947a2-3227-47e9-b1ed-deff28ddb125")
+			(uuid "e3884f86-c04c-4262-9a00-c08a08fba78e")
 		)
 		(instances
 			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#PWR07")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 38.1 139.7 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "e4b7a6c1-2592-4697-8775-d8ada79c0cb0")
-		(property "Reference" "H1"
-			(at 38.1 135.89 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "M3"
-			(at 38.1 143.51 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-			(at 38.1 139.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 38.1 139.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 38.1 139.7 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
-					(reference "H1")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "power:GND")
-		(at 45.72 102.87 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "eadd659c-e595-4de5-ae77-bb93527abcfb")
-		(property "Reference" "#PWR04"
-			(at 45.72 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "GND"
-			(at 45.72 106.68 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" ""
-			(at 45.72 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 45.72 102.87 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 45.72 102.87 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "9673de33-df26-4041-b5e6-9975ccfabb00")
-		)
-		(instances
-			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
-					(reference "#PWR04")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Mechanical:MountingHole")
-		(at 76.2 139.7 0)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom no)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "f347ba43-6d7a-4584-97e7-fa5f5f8f7986")
-		(property "Reference" "H4"
-			(at 76.2 135.89 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "M3"
-			(at 76.2 143.51 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "MountingHole:MountingHole_3.2mm_M3"
-			(at 76.2 139.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 76.2 139.7 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 76.2 139.7 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(instances
-			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
-					(reference "H4")
-					(unit 1)
-				)
-			)
-		)
-	)
-	(symbol
-		(lib_id "Device:R")
-		(at 76.2 88.9 90)
-		(unit 1)
-		(body_style 1)
-		(exclude_from_sim no)
-		(in_bom yes)
-		(on_board yes)
-		(in_pos_files yes)
-		(dnp no)
-		(uuid "f6383441-7513-432e-9e19-a0a569759c57")
-		(property "Reference" "R2"
-			(at 73.66 86.36 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Value" "10k"
-			(at 78.74 86.36 90)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Footprint" "Resistor_THT:R_Axial_DIN0207_L6.3mm_D2.5mm_P7.62mm_Horizontal"
-			(at 76.2 88.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Datasheet" ""
-			(at 76.2 88.9 0)
-			(hide yes)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(property "Description" ""
-			(at 76.2 88.9 0)
-			(show_name no)
-			(do_not_autoplace no)
-			(effects
-				(font
-					(size 1.27 1.27)
-				)
-			)
-		)
-		(pin "1"
-			(uuid "887ee4c5-2a21-478e-97c2-481b6c16a03c")
-		)
-		(pin "2"
-			(uuid "aa66a542-05e4-4b71-8a5a-c8ac314c5620")
-		)
-		(instances
-			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
-					(reference "R2")
 					(unit 1)
 				)
 			)
@@ -3785,7 +3561,7 @@
 		(on_board yes)
 		(in_pos_files yes)
 		(dnp no)
-		(uuid "fc638c00-1ac6-4eab-9145-e19e237a0f7c")
+		(uuid "e5442bcd-d87a-447d-a94e-a44c70b70353")
 		(property "Reference" "#PWR06"
 			(at 129.54 78.74 0)
 			(hide yes)
@@ -3840,12 +3616,236 @@
 			)
 		)
 		(pin "1"
-			(uuid "e345168a-9d81-4bc8-8fb6-256187a6736b")
+			(uuid "6e5e264f-f920-4a17-ab52-58956c35f7eb")
 		)
 		(instances
 			(project "p1_meterbrug"
-				(path "/abc7f048-1e63-4d24-a4d1-6a6480975825"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#PWR06")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 45.72 102.87 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "e909f4e8-9e19-4e20-8e7b-84d6ce4b4573")
+		(property "Reference" "#PWR04"
+			(at 45.72 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 45.72 106.68 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 45.72 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 45.72 102.87 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 45.72 102.87 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "05182045-5e12-45a2-9d08-aeaf246cb49c")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "#PWR04")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+3V3")
+		(at 127 78.74 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f3e76b1a-0e9d-45cd-ba9b-47aab51f5467")
+		(property "Reference" "#PWR05"
+			(at 127 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3"
+			(at 127 74.93 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 127 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 127 78.74 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 127 78.74 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b719d2b5-e4bc-453d-84f1-3ce7345922e9")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "#PWR05")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Mechanical:MountingHole")
+		(at 38.1 139.7 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "f5e8045b-7fb1-4b7f-8c09-478322527ef8")
+		(property "Reference" "H1"
+			(at 38.1 135.89 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "M2.6"
+			(at 38.1 143.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "p1_meterbrug:MountingHole_2.9mm_M2.6"
+			(at 38.1 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 38.1 139.7 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 38.1 139.7 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "H1")
 					(unit 1)
 				)
 			)

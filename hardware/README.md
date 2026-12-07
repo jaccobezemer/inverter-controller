@@ -4,9 +4,11 @@ Open `p1_meterbrug.kicad_pro` in KiCad 10. De eigen symbolen (T-Display S3, E07-
 MAX485-module) en footprints staan in `p1_meterbrug.kicad_sym` en `p1_meterbrug.pretty`; de
 bibliotheektabellen in deze map verwijzen daar al naar.
 
-- Print 64 × 43,5 mm, 2 lagen, alles through-hole, GND-vlak op beide lagen.
+- Print 64 × 43,5 mm, 2 lagen, GND-vlak op beide lagen. R1–R3 zijn 0805 (handsoldeer-pads) aan de
+  bovenkant, de rest is through-hole.
 - De CC1101 zit aan de **onderkant**, in het midden van de print (onder de T-Display); al het andere zit boven.
-- Vier bevestigingsgaten M3 (3,2 mm), 3,5 mm uit de hoeken: 57 × 36,5 mm hart-op-hart.
+- Vier bevestigingsgaten voor M2,6 (gat 2,9 mm, kop 4,0 mm), 3 mm uit de hoeken: 58 × 37,5 mm
+  hart-op-hart. Rond elk gat blijft het koper 2,3 mm van het midden.
 - ERC 0, DRC 0 fouten, 0 onverbonden, schema en print gelijk (KiCad 10.0.8).
 - Gerbers v1: `gerber/` en ingepakt in `p1_meterbrug_gerbers_v1.zip` (koper, soldeermasker en opdruk
   van beide zijden, printrand, boorbestanden PTH en NPTH apart). Upload de zip bij de printfabrikant.
@@ -18,10 +20,10 @@ bibliotheektabellen in deze map verwijzen daar al naar.
 | U1 | LilyGO T-Display S3 | op 2 busstrips 1×12, scherm boven, USB-C aan de linkerrand |
 | U2 | Ebyte E07-M1101D-SMA | CC1101 433 MHz, in een 2×4 bus-header aan de **onderkant**; SMA bij de onderrand |
 | U3 | MAX485-module (MAX485CSA, 5 V) | [AliExpress 1005009455421711](https://nl.aliexpress.com/item/1005009455421711.html), op 2 busstrips 1×4 |
-| R1 | 680 Ω | pull-down DE/RE (zender uit tijdens het opstarten) |
-| R2 | 10 kΩ | deler RO (5 V) → GPIO1 |
-| R3 | 20 kΩ | deler RO, naar GND |
-| H1–H4 | M3-gat 3,2 mm | geen koper; de bovenste twee liggen onder de T-Display |
+| R1 | 680 Ω, 0805 | pull-down DE/RE (zender uit tijdens het opstarten) |
+| R2 | 10 kΩ, 0805 | deler RO (5 V) → GPIO1 |
+| R3 | 20 kΩ, 0805 | deler RO, naar GND |
+| H1–H4 | gat 2,9 mm voor M2,6 | geen koper; de bovenste twee liggen onder de T-Display |
 
 ## Voeding
 
@@ -70,7 +72,7 @@ Dit zijn de bestaande pinnen uit de firmware; daar verandert niets. GDO2 is niet
   Growatt (zie de hoofd-README). De A/B-pinnen van de module zitten alleen mechanisch in de
   busstrip; op de print zijn ze niet aangesloten.
 - Schroef de print eerst vast en zet daarna de T-Display erop: de twee bovenste gaten zitten onder
-  de T-Display. Een M3-schroefkop past eronder op busstrips van ± 8,5 mm.
+  de T-Display. Een M2,6-schroefkop past eronder op busstrips van ± 8,5 mm.
 
 ## Na te meten vóór je de print bestelt
 
