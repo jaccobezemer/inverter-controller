@@ -8,8 +8,8 @@
 #include <string.h>
 
 #include "driver/gpio.h"
-#include "driver/ledc.h"
 #include "esp_check.h"
+#include "esp_rom_sys.h"
 #include "esp_lcd_panel_io.h"
 #include "esp_lcd_panel_ops.h"
 #include "esp_lcd_panel_st7789.h"
@@ -60,32 +60,46 @@ static lv_obj_t *s_lbl_diag;
 static lv_obj_t *s_lbl_setup;
 
 // ------------------------------------------------------------------ hardware
+// Backlight driver AW9364 (U4): not PWM, but 16 fixed steps set by pulses on its EN pin (GPIO38).
+// EN going high starts at the brightest step (16); every short low pulse (0.5..500 us) goes one
+// step down, from step 1 back to 16. EN low for more than 2.5 ms switches it off. PWM on EN keeps
+// stepping it around, which gives uneven, hardly adjustable brightness.
+#define BL_STEPS 16
+
+static int s_bl_level = 0;                  // 0 = off (EN low), 1..BL_STEPS
+static portMUX_TYPE s_bl_mux = portMUX_INITIALIZER_UNLOCKED;
+
 static esp_err_t backlight_init(void)
 {
-    ledc_timer_config_t t = {
-        .speed_mode = LEDC_LOW_SPEED_MODE,
-        .duty_resolution = LEDC_TIMER_10_BIT,
-        .timer_num = LEDC_TIMER_0,
-        .freq_hz = 5000,
-        .clk_cfg = LEDC_AUTO_CLK,
-    };
-    ESP_RETURN_ON_ERROR(ledc_timer_config(&t), TAG, "ledc timer");
-    ledc_channel_config_t c = {
-        .gpio_num = PIN_LCD_BL,
-        .speed_mode = LEDC_LOW_SPEED_MODE,
-        .channel = LEDC_CHANNEL_0,
-        .timer_sel = LEDC_TIMER_0,
-        .duty = 0,                 // off until the panel shows something
-        .hpoint = 0,
-    };
-    return ledc_channel_config(&c);
+    gpio_config_t c = {.pin_bit_mask = 1ULL << PIN_LCD_BL, .mode = GPIO_MODE_OUTPUT};
+    ESP_RETURN_ON_ERROR(gpio_config(&c), TAG, "backlight gpio");
+    gpio_set_level(PIN_LCD_BL, 0);          // off until the panel shows something
+    esp_rom_delay_us(3000);
+    s_bl_level = 0;
+    return ESP_OK;
 }
 
+// 1..100 % -> step 1..16 (50 % = step 8).
 static void backlight_set(int pct)
 {
-    uint32_t duty = (uint32_t)(1023 * pct / 100);
-    ledc_set_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0, duty);
-    ledc_update_duty(LEDC_LOW_SPEED_MODE, LEDC_CHANNEL_0);
+    if (pct < 1) pct = 1;
+    if (pct > 100) pct = 100;
+    int level = (pct * BL_STEPS + 99) / 100;
+    portENTER_CRITICAL(&s_bl_mux);          // pulses must stay short: no interrupt in between
+    if (s_bl_level == 0) {
+        gpio_set_level(PIN_LCD_BL, 1);      // on, at the brightest step
+        esp_rom_delay_us(50);
+        s_bl_level = BL_STEPS;
+    }
+    int pulses = (s_bl_level - level + BL_STEPS) % BL_STEPS;
+    for (int i = 0; i < pulses; i++) {
+        gpio_set_level(PIN_LCD_BL, 0);
+        esp_rom_delay_us(2);
+        gpio_set_level(PIN_LCD_BL, 1);
+        esp_rom_delay_us(2);
+    }
+    s_bl_level = level;
+    portEXIT_CRITICAL(&s_bl_mux);
 }
 
 static esp_err_t lcd_init(esp_lcd_panel_io_handle_t *io_out, esp_lcd_panel_handle_t *panel_out)
@@ -297,6 +311,12 @@ esp_err_t display_init(int backlight_pct, bool rotate_180)
     s_ok = true;
     ESP_LOGI(TAG, "Display gestart (%dx%d)", LCD_H_RES, LCD_V_RES);
     return ESP_OK;
+}
+
+void display_set_backlight(int pct)
+{
+    if (!s_ok) return;
+    backlight_set(pct);
 }
 
 // ------------------------------------------------------------------ update

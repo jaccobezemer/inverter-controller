@@ -177,7 +177,9 @@ De **rechterknop (GPIO14)** wisselt tussen twee schermen (5 s vasthouden: WiFi w
   die aan de omvormer wordt gemeld (met offset en teken) en alle tellers.
 
 Staat het beeld op zijn kop, zet dan "Beeld 180 graden draaien" aan op de webpagina
-(Instellingen → Scherm); de helderheid staat daar ook. Lukt het starten van het scherm niet, dan draait de meterbrug gewoon door
+(Instellingen → Scherm). De helderheid staat daar ook, als schuifregelaar: die werkt direct en wordt
+bewaard bij het loslaten, zonder herstart. De verlichtingschip (AW9364) kent 16 vaste standen, dus de
+helderheid verspringt per ~6 %. Lukt het starten van het scherm niet, dan draait de meterbrug gewoon door
 en staat de fout in de log.
 
 ## WiFi instellen (SoftAP)

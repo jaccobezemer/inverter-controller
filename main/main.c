@@ -680,6 +680,12 @@ static const char *fnum(char *b, size_t n, float v, const char *fmt)
     return b;
 }
 
+// Settings marked CFG_F_LIVE (the running g_set value is already updated).
+static void web_live(const cfg_field_t *f)
+{
+    if (f->ptr == &g_set.backlight) display_set_backlight((int)g_set.backlight);
+}
+
 static void web_status(cJSON *groups)
 {
     static display_snapshot_t s;          // called from the single httpd task only
@@ -795,7 +801,8 @@ void app_main(void)
     radio_setup();       // works without WiFi (also in setup mode)
     s_setup_mode = !wifi_init();
     if (!s_setup_mode) {
-        static const webui_cfg_t web = {.title = "P1-meterbrug", .cfg = &g_set_table, .status = web_status};
+        static const webui_cfg_t web = {.title = "P1-meterbrug", .cfg = &g_set_table, .status = web_status,
+                                        .live = web_live};
         webui_start(&web);   // also on the maintenance AP (standalone)
         if (!set_standalone()) mdns_setup();
         if (g_set.link == LINK_UDP) xTaskCreate(udp_task, "p1udp", 6144, NULL, 8, NULL);

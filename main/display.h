@@ -50,6 +50,9 @@ typedef struct {
 // without a display (display_update() then does nothing).
 esp_err_t display_init(int backlight_pct, bool rotate_180);
 
+// Change the backlight brightness (%) while running. Does nothing without a working display.
+void display_set_backlight(int pct);
+
 // Refresh the labels from a snapshot. Safe to call from any task.
 void display_update(const display_snapshot_t *s);
 

@@ -105,8 +105,9 @@ static const cfg_field_t FIELDS[] = {
     {.key = "offset", .type = CFG_INT, .ptr = &g_set.offset_w, .def = CONFIG_SDM_OFFSET_W, .min = -500, .max = 500,
      .group = G_METER, .label = "Offset op netto vermogen (W)",
      .help = "Positief = de omvormer knijpt iets meer af (kleine afnamemarge)."},
-    {.key = "bl", .type = CFG_INT, .ptr = &g_set.backlight, .def = CONFIG_DISPLAY_BACKLIGHT_PCT, .min = 10, .max = 100,
-     .group = G_DISP, .label = "Helderheid (%)"},
+    {.key = "bl", .type = CFG_INT, .ptr = &g_set.backlight, .def = CONFIG_DISPLAY_BACKLIGHT_PCT, .min = 1, .max = 100,
+     .flags = CFG_F_SLIDER | CFG_F_LIVE, .group = G_DISP, .label = "Helderheid (%)",
+     .help = "Werkt direct, zonder herstart. Het scherm kent 16 standen: elke ~6 % is een stap."},
     {.key = "rot", .type = CFG_BOOL, .ptr = &g_set.rotate, .def = DEF_ROTATE, .group = G_DISP,
      .label = "Beeld 180 graden draaien"},
 };
