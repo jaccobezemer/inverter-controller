@@ -70,6 +70,11 @@ static struct {
     int64_t last_poll_us;               // 0 = never polled
     int radio_rssi, espnow_rssi;
     int radio_noise;                    // median RSSI between packets over 10 s (0 = unknown)
+    // Receiver diagnostics, over all packets with a valid CRC (also those the decryption rejects)
+    int radio_lqi;                      // LQI of the last packet (0..127, lower = cleaner)
+    int radio_foff_hz, radio_foff_min, radio_foff_max;   // frequency offset: last, lowest, highest
+    uint32_t radio_silences;            // gaps of more than RADIO_SILENCE_MS between packets
+    int64_t radio_silence_last_ms, radio_silence_max_ms, radio_silence_end_us;
     float last_net_w;
 } s_stats;
 
@@ -372,10 +377,14 @@ static int cmp_int(const void *a, const void *b)
     return *(const int *)a - *(const int *)b;
 }
 
+// Gap between two packets that counts as a silence (packets come every second).
+#define RADIO_SILENCE_MS 10000
+
 static void radio_task(void *arg)
 {
     (void)arg;
     uint8_t buf[64];
+    int64_t last_pkt_us = 0;                        // last packet with a valid CRC
     // Noise floor: RSSI sampled whenever no packet arrived for 200 ms. The median over 10 s
     // ignores the few samples that fall inside a packet.
     static int noise[NOISE_SAMPLES];
@@ -399,6 +408,29 @@ static void radio_task(void *arg)
             int r = cc1101_rssi_now();
             if (r != 0 && n_noise < NOISE_SAMPLES) noise[n_noise++] = r;
             continue;
+        }
+        if (n > 0) {                                // valid CRC: the RF side worked
+            int foff = cc1101_freq_offset_hz();
+            bool first = last_pkt_us == 0;
+            s_stats.radio_lqi = lqi;
+            s_stats.radio_foff_hz = foff;
+            if (first || foff < s_stats.radio_foff_min) s_stats.radio_foff_min = foff;
+            if (first || foff > s_stats.radio_foff_max) s_stats.radio_foff_max = foff;
+            int64_t t = esp_timer_get_time();
+            int64_t gap_ms = first ? 0 : (t - last_pkt_us) / 1000;
+            if (gap_ms > RADIO_SILENCE_MS) {
+                s_stats.radio_silences++;
+                s_stats.radio_silence_last_ms = gap_ms;
+                s_stats.radio_silence_end_us = t;
+                if (gap_ms > s_stats.radio_silence_max_ms) s_stats.radio_silence_max_ms = gap_ms;
+                ESP_LOGW(TAG, "Radio weer ontvangen na %.1f s stilte: RSSI %d dBm, frequentiefout %+.1f kHz, "
+                         "LQI %u, herkalibraties bij stilte %" PRIu32, (double)gap_ms / 1000.0, rssi,
+                         (double)foff / 1000.0, (unsigned)lqi, cc1101_silence_recals());
+            } else if (first) {
+                ESP_LOGI(TAG, "Radio: eerste pakket, RSSI %d dBm, frequentiefout %+.1f kHz, LQI %u", rssi,
+                         (double)foff / 1000.0, (unsigned)lqi);
+            }
+            last_pkt_us = t;
         }
         if (n < 0 || frame_handle(buf, (size_t)n, SRC_RADIO) == FRAME_BAD) {
             s_stats.radio_bad++;
@@ -730,6 +762,21 @@ static void web_status(cJSON *groups)
         webui_item(g, "RSSI laatste pakket", "%d dBm", s.radio_rssi);
         if (s.radio_noise) webui_item(g, "Ruisvloer", "%d dBm", s.radio_noise);
         else webui_item(g, "Ruisvloer", "--");
+        if (s.radio_ok > 0) {
+            webui_item(g, "Frequentiefout laatste / laagste / hoogste", "%+.1f / %+.1f / %+.1f kHz",
+                       (double)s_stats.radio_foff_hz / 1000.0, (double)s_stats.radio_foff_min / 1000.0,
+                       (double)s_stats.radio_foff_max / 1000.0);
+            webui_item(g, "LQI laatste pakket", "%d (lager = schoner)", s_stats.radio_lqi);
+        }
+        if (s_stats.radio_silences == 0) {
+            webui_item(g, "Stiltes > 10 s", "0");
+        } else {
+            webui_item(g, "Stiltes > 10 s", "%lu, laatste %.0f s (%.0f min geleden), langste %.0f s",
+                       (unsigned long)s_stats.radio_silences, (double)s_stats.radio_silence_last_ms / 1000.0,
+                       (double)(esp_timer_get_time() - s_stats.radio_silence_end_us) / 60e6,
+                       (double)s_stats.radio_silence_max_ms / 1000.0);
+        }
+        webui_item(g, "Herkalibraties bij stilte", "%lu", (unsigned long)cc1101_silence_recals());
     }
     webui_item(g, "Gemist (alle routes)", "%lu", (unsigned long)s.radio_lost);
 

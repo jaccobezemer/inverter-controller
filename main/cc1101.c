@@ -59,6 +59,7 @@ static const char *TAG = "cc1101";
 // status registers (read with burst bit)
 #define S_PARTNUM   0x30
 #define S_VERSION   0x31
+#define S_FREQEST   0x32
 #define S_RSSI      0x34
 #define S_MARCSTATE 0x35
 #define S_TXBYTES   0x3A
@@ -87,7 +88,13 @@ static SemaphoreHandle_t s_lock;
 static SemaphoreHandle_t s_rx_sem;
 static int64_t s_last_cal_us;           // last synthesizer calibration (receiver)
 
-#define RECAL_INTERVAL_US (240LL * 1000 * 1000)   // stay calibrated over temperature drift
+// No packet for this long: recalibrate and restart RX anyway. Normally every packet ends in IDLE
+// and the restart of RX recalibrates; without packets that never happens, and a calibration that
+// came out badly would stay.
+#define SILENCE_RECAL_US (10LL * 1000 * 1000)
+static int64_t s_last_pkt_us;           // last good packet (receiver)
+static int s_freq_offset_hz;            // FREQEST of the last good packet
+static uint32_t s_silence_recals;
 
 // Modem settings per data rate (26 MHz crystal). Signal bandwidth ~ 2 x deviation + data rate,
 // plus ~17 kHz for two +-20 ppm crystals at 434 MHz: all fit their RX filter.
@@ -205,7 +212,9 @@ static void configure(void)
         {R_MDMCFG0, 0xF8},
         {R_DEVIATN, dr->deviatn},
         {R_MCSM2, 0x07},
-        {R_MCSM1, 0x0C},     // no CCA; after RX -> stay in RX, after TX -> IDLE
+        {R_MCSM1, 0x00},     // no CCA; after RX -> IDLE (freezes FREQEST, fresh calibration on
+                             // the restart of RX), after TX -> IDLE
+                             // (meterbrug only; p1-zender has 0x0C, it does not receive)
         {R_MCSM0, 0x18},     // autocal IDLE -> RX/TX
         {R_FOCCFG, 0x16},
         {R_BSCFG, 0x6C},
@@ -339,6 +348,16 @@ esp_err_t cc1101_start_rx(void)
     return ESP_OK;
 }
 
+int cc1101_freq_offset_hz(void)
+{
+    return s_freq_offset_hz;
+}
+
+uint32_t cc1101_silence_recals(void)
+{
+    return s_silence_recals;
+}
+
 int cc1101_rssi_now(void)
 {
     xSemaphoreTake(s_lock, portMAX_DELAY);
@@ -374,20 +393,28 @@ int cc1101_receive(uint8_t *buf, size_t cap, int *rssi_dbm, uint8_t *lqi, uint32
                 ret = -1;                           // CRC not OK (autoflush normally drops these)
             } else {
                 memcpy(buf, tmp + 1, (size_t)plen - 1);
+                // Frequency offset the demodulator measured on this packet. The chip went to
+                // IDLE at the end of the packet, so the frequency correction no longer follows
+                // the noise. 26 MHz / 2^14 per step.
+                s_freq_offset_hz = (int)((int8_t)read_status(S_FREQEST) * 26000000LL / 16384);
+                s_last_pkt_us = esp_timer_get_time();
                 if (rssi_dbm) *rssi_dbm = rssi_to_dbm(tmp[plen]);
                 if (lqi) *lqi = status_lqi & 0x7F;
                 ret = plen - 1;
             }
         }
     }
-    // RXOFF_MODE = RX: after a packet (and after a CRC error, which autoflush drops) the chip keeps
-    // listening by itself. Restart RX only after an error, when it fell out of RX, or to
-    // recalibrate: right after a packet, so the ~1 ms calibration does not hit the next one.
+    // RXOFF_MODE = IDLE: after every packet (also after a CRC error, which autoflush drops) the
+    // chip is IDLE. Restart RX after a packet, an error, when it is out of RX, or after 10 s of
+    // silence; SRX from IDLE recalibrates (~1 ms, right after a packet: no risk for the next one).
+    // After a CRC error nobody wakes us: up to timeout_ms deaf.
     // 0x08..0x0F = calibration / settling / RX / RX end: in RX.
     bool in_rx = (m >= 0x08 && m <= 0x0F);
     int64_t now = esp_timer_get_time();
-    bool recal = ret > 0 && now - s_last_cal_us > RECAL_INTERVAL_US;
-    if (ret < 0 || !in_rx || recal) {
+    int64_t quiet_since = s_last_pkt_us > s_last_cal_us ? s_last_pkt_us : s_last_cal_us;
+    bool silence = ret == 0 && in_rx && now - quiet_since > SILENCE_RECAL_US;
+    if (silence) s_silence_recals++;
+    if (ret != 0 || !in_rx || silence) {
         strobe(C_SIDLE);
         strobe(C_SFRX);
         strobe(C_SRX);

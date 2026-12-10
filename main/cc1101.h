@@ -1,10 +1,14 @@
 // Minimal CC1101 driver (ESP-IDF, SPI) for short fixed packets.
-// Identical copy in p1-zender/main and p1-meterbrug/main: change both together.
+// Copy in p1-zender/main and p1-meterbrug/main. The radio settings (configure) must stay equal on
+// both sides; this copy also has receiver diagnostics (frequency offset, silence recalibration)
+// that only the meterbrug uses.
 //
 // Radio settings (both sides must match): 2-GFSK at the chosen data rate (deviation and RX
 // bandwidth follow from it), 6 preamble bytes, 30/32 sync word with preamble-quality gate, data
 // whitening, hardware CRC with autoflush, variable length, address filter.
-// The receiver stays in RX after a packet (also after a CRC error) and recalibrates periodically.
+// p1-zender: the receiver stays in RX after a packet and recalibrates every 4 min.
+// p1-meterbrug: the receiver goes to IDLE after every packet and restarts RX (which recalibrates),
+// and also recalibrates after 10 s without any packet.
 #pragma once
 
 #include <stdbool.h>
@@ -46,6 +50,14 @@ esp_err_t cc1101_start_rx(void);
 // Wait up to timeout_ms for a packet with valid CRC. Returns the payload length (address byte
 // stripped), 0 on timeout, -1 on error/garbage. Keeps the radio in RX itself.
 int cc1101_receive(uint8_t *buf, size_t cap, int *rssi_dbm, uint8_t *lqi, uint32_t timeout_ms);
+
+// Frequency offset of the last good packet as the receiver measured it (FREQEST), in Hz, steps of
+// ~1.6 kHz, sign as the chip gives it (TI: adding FREQEST to FSCTRL0 compensates it). Relative:
+// it does not tell which of the two is off.
+int cc1101_freq_offset_hz(void);
+
+// How often the receiver recalibrated because nothing arrived for 10 s.
+uint32_t cc1101_silence_recals(void);
 
 // Current RSSI in dBm while in RX (between packets: the noise floor). 0 when not in RX.
 int cc1101_rssi_now(void);

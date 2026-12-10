@@ -223,7 +223,7 @@ Instellingen (in `main/radio_config.h`, **in beide projecten gelijk houden**):
 |---|---|
 | Frequentie | 434,420 MHz (SRD-band 433,05-434,79 MHz: max. 10 mW, max. 10 % zendtijd; gebruikt ~1 %) |
 | Modulatie | 2-GFSK, 38,4 / 19,2 / 9,6 kbps (menuconfig) met passende deviatie en bandbreedte (101 / 81 / 68 kHz) |
-| Ontvangst | 6 preamble-bytes, sync 30/32 alleen na een herkende preamble (PQT 3); ontvanger blijft in RX, ook na een CRC-fout; elke 4 min herkalibratie |
+| Ontvangst | 6 preamble-bytes, sync 30/32 alleen na een herkende preamble (PQT 3); ontvanger gaat na elk pakket naar IDLE en start RX opnieuw (met herkalibratie), en herkalibreert ook na 10 s zonder pakket |
 | Pakket | 57 bytes, AES-128-CCM (zie hieronder); CRC, adres (0x5A) en sync-woord (0xC57A) in de CC1101 |
 | Zendvermogen | ~10 dBm (maximum van de E07-M1101D-SMA) |
 
@@ -257,7 +257,20 @@ Op het scherm staat onderaan de bron: "P1 radio -61 dBm, 0.4 s", "P1 ESP-NOW -55
 diagnosescherm toont ontvangen, gemiste (volgnummer) en foute radiopakketten, de RSSI van het
 laatste pakket en de **ruisvloer** (mediaan van de RSSI tussen de pakketten over 10 s). Ligt de
 ruis hoog (bv. boven -95 dBm), dan is storing het probleem en niet de afstand: zet de antenne
-dan verder van de T-Display en de USB-kabel. In de log staat elke
+dan verder van de T-Display en de USB-kabel.
+
+De statuspagina (groep Radio) toont daarnaast:
+- **Frequentiefout** (laatste / laagste / hoogste): het verschil tussen de frequentie van de zender en
+  die van de ontvanger, zoals de CC1101 het per pakket meet (FREQEST, stappen van ~1,6 kHz). Het is
+  een verschil: het zegt niet welke van de twee afwijkt. De ontvanger corrigeert tot ~25 kHz (38.4k).
+  Bij een gezonde verbinding verschilt de waarde per pakket hooguit een paar stappen.
+- **LQI** van het laatste pakket: kwaliteit van de demodulatie, lager is schoner.
+- **Stiltes > 10 s**: hoe vaak er meer dan 10 s tussen twee pakketten zat, de laatste en de langste.
+- **Herkalibraties bij stilte**: komt er 10 s niets binnen, dan kalibreert de ontvanger opnieuw en
+  start RX opnieuw. Een kalibratie die bij het opstarten slecht uitviel (gezien: na een herstart de
+  helft of niets ontvangen) herstelt zich zo vanzelf.
+
+In de log staat elke
 10 s een regel `radio aan: ok ...`. Bij het opstarten staat er `CC1101 gevonden (PARTNUM ... VERSION
 0x14)`; staat er `Geen CC1101 gevonden`, controleer dan de bedrading.
 
