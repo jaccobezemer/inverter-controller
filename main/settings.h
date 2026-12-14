@@ -17,6 +17,7 @@ typedef struct {
     int32_t maint_ap;          // standalone: maintenance AP always on (otherwise via button GPIO0)
     int32_t radio;             // CC1101 on
     int32_t drate;             // cc1101_drate_t
+    int32_t radio_diag;        // extra radio diagnostics (status page), off by default
     int32_t udp_port;
     char mdns_service[24];
     int32_t require_crc;

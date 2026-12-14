@@ -79,19 +79,23 @@ static struct {
 } s_stats;
 
 // ------------------------------------------------------------------ WiFi
+// Station wanted: stored credentials and not standalone (also true after a join from the page).
+static volatile bool s_sta_on = false;
+
 static void wifi_event(void *arg, esp_event_base_t base, int32_t id, void *data)
 {
     (void)arg;
     if (base == WIFI_EVENT && id == WIFI_EVENT_STA_START) {
-        esp_wifi_connect();
+        if (s_sta_on) esp_wifi_connect();
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_STA_DISCONNECTED) {
-        ESP_LOGW(TAG, "WiFi verbroken, opnieuw verbinden");
         xSemaphoreTake(s_lock, portMAX_DELAY);
         s_wifi_up = false;
         s_ip[0] = '\0';
         xSemaphoreGive(s_lock);
+        if (!s_sta_on || wifi_join_busy()) return;   // setup / standalone, or the page is joining
+        ESP_LOGW(TAG, "WiFi verbroken, opnieuw verbinden");
         vTaskDelay(pdMS_TO_TICKS(1000));
-        esp_wifi_connect();
+        if (!wifi_join_busy()) esp_wifi_connect();
     } else if (base == IP_EVENT && id == IP_EVENT_STA_GOT_IP) {
         ip_event_got_ip_t *e = (ip_event_got_ip_t *)data;
         if (g_set.link == LINK_UDP)
@@ -113,11 +117,14 @@ static bool wifi_init(void)
     ESP_ERROR_CHECK(esp_netif_init());
     ESP_ERROR_CHECK(esp_event_loop_create_default());
     wifi_init_config_t cfg = WIFI_INIT_CONFIG_DEFAULT();
+    // In every mode: a network picked on the web page can be joined without a restart.
+    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, wifi_event, NULL));
+    ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, wifi_event, NULL));
 
     if (set_standalone()) {
         // No access point and no stored credentials needed: listen for ESP-NOW on a fixed channel.
         // The maintenance AP (button GPIO0, or always) makes the web page reachable at 192.168.4.1.
-        esp_netif_create_default_wifi_sta();
+        esp_netif_set_hostname(esp_netif_create_default_wifi_sta(), g_set.hostname);
         ESP_ERROR_CHECK(esp_wifi_init(&cfg));
         ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_STA));
         ESP_ERROR_CHECK(esp_wifi_start());
@@ -130,8 +137,10 @@ static bool wifi_init(void)
 
     char ssid[33], pass[65];
     if (!wifi_creds_load(ssid, sizeof(ssid), pass, sizeof(pass))) {
-        // No credentials stored: open SoftAP with a web form (see wifi_setup.c).
+        // No credentials stored: open SoftAP with the web page on it (see wifi_setup.h). The station
+        // interface exists already so the page can scan and join.
         esp_netif_create_default_wifi_ap();
+        esp_netif_set_hostname(esp_netif_create_default_wifi_sta(), g_set.hostname);
         ESP_ERROR_CHECK(esp_wifi_init(&cfg));
         wifi_config_t ap = {
             .ap = {
@@ -145,17 +154,16 @@ static bool wifi_init(void)
         ESP_ERROR_CHECK(esp_wifi_set_mode(WIFI_MODE_AP));
         ESP_ERROR_CHECK(esp_wifi_set_config(WIFI_IF_AP, &ap));
         ESP_ERROR_CHECK(esp_wifi_start());
-        ESP_LOGW(TAG, "Geen WiFi-gegevens: verbind met '%s' en open http://%s", WIFI_SETUP_AP_SSID,
-                 WIFI_SETUP_AP_IP);
-        wifi_portal_start();
+        esp_wifi_set_ps(WIFI_PS_NONE);
+        ESP_LOGW(TAG, "Geen WiFi-gegevens");
+        wifi_setup_ap_started();
         return false;
     }
 
     esp_netif_t *netif = esp_netif_create_default_wifi_sta();
     esp_netif_set_hostname(netif, g_set.hostname);
     ESP_ERROR_CHECK(esp_wifi_init(&cfg));
-    ESP_ERROR_CHECK(esp_event_handler_register(WIFI_EVENT, ESP_EVENT_ANY_ID, wifi_event, NULL));
-    ESP_ERROR_CHECK(esp_event_handler_register(IP_EVENT, IP_EVENT_STA_GOT_IP, wifi_event, NULL));
+    s_sta_on = true;
     wifi_config_t wc = {0};
     strlcpy((char *)wc.sta.ssid, ssid, sizeof(wc.sta.ssid));
     strlcpy((char *)wc.sta.password, pass, sizeof(wc.sta.password));
@@ -174,6 +182,9 @@ static bool wifi_init(void)
 // receiver without a fixed IP address.
 static void mdns_setup(void)
 {
+    static bool done = false;
+    if (done) return;
+    done = true;
     ESP_ERROR_CHECK(mdns_init());
     mdns_hostname_set(g_set.hostname);
     mdns_instance_name_set("P1-meterbrug");
@@ -390,9 +401,22 @@ static void radio_task(void *arg)
     static int noise[NOISE_SAMPLES];
     int n_noise = 0;
     int64_t noise_start = esp_timer_get_time();
+    int64_t next_cfg_check = 0;
+    uint32_t recals_seen = 0;
     cc1101_start_rx();
     for (;;) {
         int64_t now = esp_timer_get_time();
+        // Radio-diagnose (setting, live): count dropped packets; every minute and after each
+        // recalibration on silence check whether the chip still has its configuration.
+        cc1101_set_diag(g_set.radio_diag);
+        if (g_set.radio_diag) {
+            uint32_t rc = cc1101_silence_recals();
+            if (now >= next_cfg_check || rc != recals_seen) {
+                cc1101_check_config();
+                next_cfg_check = now + 60LL * 1000 * 1000;
+                recals_seen = rc;
+            }
+        }
         if (now - noise_start >= NOISE_WINDOW_US) {
             if (n_noise > 0) {
                 qsort(noise, (size_t)n_noise, sizeof(noise[0]), cmp_int);
@@ -502,7 +526,7 @@ static void espnow_task(void *arg)
 
 static void espnow_setup(void)
 {
-    if (!s_crypt_ok) return;
+    if (!s_crypt_ok || s_espnow_on) return;
     s_espnow_q = xQueueCreate(4, sizeof(espnow_pkt_t));
     esp_err_t err = esp_now_init();
     if (err == ESP_OK) err = esp_now_register_recv_cb(espnow_recv_cb);
@@ -550,6 +574,10 @@ static void modbus_task(void *arg)
     ESP_ERROR_CHECK(uart_set_pin(port, CONFIG_RS485_TX_GPIO, CONFIG_RS485_RX_GPIO, CONFIG_RS485_DE_GPIO,
                                  UART_PIN_NO_CHANGE));
     ESP_ERROR_CHECK(uart_set_mode(port, UART_MODE_RS485_HALF_DUPLEX));
+    // Without a transceiver the RX pin floats and picks up mains hum (seen on a board with a pin
+    // header: 50 byte fragments per second). The pull-up keeps it idle; a connected RO output
+    // drives it anyway.
+    gpio_pullup_en((gpio_num_t)CONFIG_RS485_RX_GPIO);
     // Hand every received byte to the driver immediately; otherwise the driver only flushes the
     // FIFO after its RX timeout and our frame-gap detection would split frames.
     ESP_ERROR_CHECK(uart_set_rx_full_threshold(port, 1));
@@ -575,8 +603,8 @@ static void modbus_task(void *arg)
             if (r <= 0) break;
             n++;
         }
-        s_stats.polls++;
-        s_stats.last_poll_us = esp_timer_get_time();
+        // Shorter than any Modbus request: noise or a fragment, not a poll.
+        if (n < 4) { s_stats.crc_err++; continue; }
 
         sdm_values_t v;
         bool fresh = false;
@@ -592,6 +620,9 @@ static void modbus_task(void *arg)
         mb_action_t act = mb_handle_request(req, n, &s_cfg, fresh ? &v : NULL, resp, sizeof(resp), &rl, &info);
         if (info.crc_error) { s_stats.crc_err++; continue; }
         if (info.wrong_addr) { s_stats.other_addr++; continue; }
+        // Only a valid frame for our address counts as a poll (and as "inverter is polling").
+        s_stats.polls++;
+        s_stats.last_poll_us = esp_timer_get_time();
         if (act == MB_IGNORE) {
             if (!fresh) s_stats.ignored_stale++;
             continue;
@@ -623,7 +654,7 @@ static void status_task(void *arg)
                  (unsigned long)s_stats.radio_bad, s_stats.radio_rssi, s_stats.radio_noise,
                  (unsigned long)s_stats.radio_lost, wifi);
         ESP_LOGI(TAG, "net %.0f W | telegrammen ok %lu fout %lu | polls %lu beantwoord %lu "
-                      "(stil wegens oude data %lu, CRC-fout %lu, ander adres %lu, exceptions %lu) | data %" PRId64 " ms oud",
+                      "(stil wegens oude data %lu, CRC-fout/ruis %lu, ander adres %lu, exceptions %lu) | data %" PRId64 " ms oud",
                  s_stats.last_net_w, (unsigned long)s_stats.telegrams_ok, (unsigned long)s_stats.telegrams_bad,
                  (unsigned long)s_stats.polls, (unsigned long)s_stats.answered,
                  (unsigned long)s_stats.ignored_stale, (unsigned long)s_stats.crc_err,
@@ -748,7 +779,7 @@ static void web_status(cJSON *groups)
     webui_item(g, "Omvormer pollt", "%s", s.inverter_polling ? "ja" : "nee (10 s niets)");
     webui_item(g, "Polls / beantwoord", "%lu / %lu", (unsigned long)s.polls, (unsigned long)s.answered);
     webui_item(g, "Stil wegens oude data", "%lu", (unsigned long)s.ignored_stale);
-    webui_item(g, "CRC-fout / ander adres / exceptions", "%lu / %lu / %lu", (unsigned long)s.crc_err,
+    webui_item(g, "CRC-fout of ruis / ander adres / exceptions", "%lu / %lu / %lu", (unsigned long)s.crc_err,
                (unsigned long)s.other_addr, (unsigned long)s.exceptions);
 
     g = webui_group(groups, "Radio (CC1101)");
@@ -758,10 +789,25 @@ static void web_status(cJSON *groups)
         webui_item(g, "Status", "NIET GEVONDEN");
     } else {
         webui_item(g, "Status", "ontvangt, %s", cc1101_drate_name((cc1101_drate_t)g_set.drate));
+        // Wrong registers at start: always shown, the radio cannot work.
+        if (cc1101_reg_errors() > 0)
+            webui_item(g, "Registers bij opstarten", "%d WIJKEN AF, %s", cc1101_reg_errors(), cc1101_reg_report());
         webui_item(g, "Ontvangen / fout", "%lu / %lu", (unsigned long)s.radio_ok, (unsigned long)s.radio_bad);
         webui_item(g, "RSSI laatste pakket", "%d dBm", s.radio_rssi);
         if (s.radio_noise) webui_item(g, "Ruisvloer", "%d dBm", s.radio_noise);
         else webui_item(g, "Ruisvloer", "--");
+    }
+    webui_item(g, "Gemist (alle routes)", "%lu", (unsigned long)s.radio_lost);
+    if (s.radio_enabled && s.radio_present && g_set.radio_diag) {
+        g = webui_group(groups, "Radio-diagnose");
+        if (cc1101_reg_errors() == 0) webui_item(g, "Registers bij opstarten", "alle goed teruggelezen");
+        int64_t lost_us = 0;
+        const char *lost_rep = "";
+        uint32_t lost = cc1101_cfg_lost(&lost_us, &lost_rep);
+        if (lost == 0) webui_item(g, "Instellingen kwijt (elke minuut gecontroleerd)", "0");
+        else webui_item(g, "Instellingen kwijt (elke minuut gecontroleerd)", "%lu, laatste %.0f min geleden (%s), opnieuw ingesteld",
+                        (unsigned long)lost, (double)(esp_timer_get_time() - lost_us) / 60e6, lost_rep);
+        webui_item(g, "Door de chip weggegooid (CRC/adres)", "%lu", (unsigned long)cc1101_drops());
         if (s.radio_ok > 0) {
             webui_item(g, "Frequentiefout laatste / laagste / hoogste", "%+.1f / %+.1f / %+.1f kHz",
                        (double)s_stats.radio_foff_hz / 1000.0, (double)s_stats.radio_foff_min / 1000.0,
@@ -778,7 +824,6 @@ static void web_status(cJSON *groups)
         }
         webui_item(g, "Herkalibraties bij stilte", "%lu", (unsigned long)cc1101_silence_recals());
     }
-    webui_item(g, "Gemist (alle routes)", "%lu", (unsigned long)s.radio_lost);
 
     g = webui_group(groups, "WiFi");
     if (s.espnow_channel > 0) {
@@ -823,6 +868,40 @@ static void button_task(void *arg)
     }
 }
 
+// Network side of the P1 link: mDNS (not standalone), UDP receiver or ESP-NOW. Idempotent: also
+// called when the page joined a network in setup or standalone mode.
+static void net_services_start(void)
+{
+    static bool udp_started = false;
+    if (!set_standalone()) mdns_setup();
+    if (g_set.link == LINK_UDP) {
+        if (!udp_started) xTaskCreate(udp_task, "p1udp", 6144, NULL, 8, NULL);
+        udp_started = true;
+    } else {
+        espnow_setup();
+    }
+}
+
+// The web page joined a network (credentials already stored by wifi_setup.c).
+static void wifi_joined(void)
+{
+    if (set_standalone()) {
+        cfg_set_int(&g_set_table, "sa", 0);    // a WiFi network was picked: no longer standalone
+        ESP_LOGI(TAG, "\"ESP-NOW zonder WiFi-verbinding\" uit: verbonden met een netwerk");
+    }
+    s_sta_on = true;
+    s_setup_mode = false;
+    esp_wifi_set_ps(WIFI_PS_NONE);
+    net_services_start();
+    wifi_setup_aps_off_later(60);              // the page shows the new address meanwhile
+}
+
+// Joining failed: in standalone mode ESP-NOW listens on the fixed channel again.
+static void wifi_join_failed(void)
+{
+    if (set_standalone()) esp_wifi_set_channel((uint8_t)g_set.channel, WIFI_SECOND_CHAN_NONE);
+}
+
 void app_main(void)
 {
     esp_err_t err = nvs_flash_init();
@@ -847,14 +926,11 @@ void app_main(void)
     crypt_setup();       // AES + replay state, for the radio and ESP-NOW
     radio_setup();       // works without WiFi (also in setup mode)
     s_setup_mode = !wifi_init();
-    if (!s_setup_mode) {
-        static const webui_cfg_t web = {.title = "P1-meterbrug", .cfg = &g_set_table, .status = web_status,
-                                        .live = web_live};
-        webui_start(&web);   // also on the maintenance AP (standalone)
-        if (!set_standalone()) mdns_setup();
-        if (g_set.link == LINK_UDP) xTaskCreate(udp_task, "p1udp", 6144, NULL, 8, NULL);
-        else espnow_setup();
-    }
+    wifi_join_init(wifi_joined, wifi_join_failed);
+    static const webui_cfg_t web = {.title = "P1-meterbrug", .cfg = &g_set_table, .status = web_status,
+                                    .live = web_live};
+    webui_start(&web);   // also on the setup AP and the maintenance AP (standalone)
+    if (!s_setup_mode) net_services_start();
     xTaskCreate(modbus_task, "modbus", 4096, NULL, 10, NULL);
     xTaskCreate(status_task, "status", 3072, NULL, 2, NULL);
     xTaskCreate(display_task, "display", 4096, NULL, 3, NULL);

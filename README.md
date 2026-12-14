@@ -83,7 +83,7 @@ vanzelf uit. Herstart je vanaf de webpagina (ook na een update), dan komt het AP
 eenmalig terug, zodat de pagina het apparaat terugvindt.
 
 De pagina heeft geen wachtwoord: iedereen in je netwerk (of op het onderhouds-AP) kan instellingen
-wijzigen en firmware uploaden. In setup-modus (`Meterbrug-Setup`) is alleen het WiFi-formulier beschikbaar.
+wijzigen en firmware uploaden. In setup-modus (`Meterbrug-Setup`) draait dezelfde pagina; hij opent dan op het WiFi-blok.
 
 ### Eenmalig via USB
 
@@ -187,13 +187,21 @@ en staat de fout in de log.
 WiFi-gegevens staan niet in de firmware of in `sdkconfig`, maar in NVS (zelfde aanpak als SessyPilot).
 
 1. Zijn er geen gegevens opgeslagen, dan start de meterbrug een open WiFi-netwerk **`Meterbrug-Setup`**.
-   Het scherm toont "WiFi instellen".
-2. Verbind met `Meterbrug-Setup` en open **http://192.168.4.1**.
-3. Vul SSID en wachtwoord in en kies "Opslaan en verbinden". De meterbrug herstart en verbindt.
-   Het IP-adres staat daarna rechtsboven op het scherm.
+   Het scherm toont "Verbind met Meterbrug-Setup".
+2. Verbind met `Meterbrug-Setup`. De webpagina opent vanzelf (anders: **http://192.168.4.1**), op het
+   blok WiFi-netwerk, en zoekt de netwerken in de buurt.
+3. Kies je netwerk, vul het wachtwoord in en kies **Verbinden**. De meterbrug verbindt meteen, zonder
+   herstart, en bewaart de gegevens pas als dat gelukt is. Lukt het niet (verkeerd wachtwoord, netwerk
+   niet gevonden), dan staat de reden op de pagina en blijft alles zoals het was.
+4. Na het verbinden staat het nieuwe adres op de pagina en rechtsboven op het scherm. Het netwerk
+   `Meterbrug-Setup` gaat een minuut later uit. Je telefoon kan het al eerder kwijtraken: bij het
+   verbinden gaat het naar het kanaal van je thuisnetwerk.
 
-Ander netwerk of verkeerd wachtwoord: **houd de rechterknop (GPIO14) 5 s ingedrukt**. De gegevens
-worden gewist en de meterbrug herstart in setup-modus. Een kort druk wisselt alleen het scherm.
+Een ander netwerk kiezen kan ook later, op de pagina (tab Systeem, blok WiFi-netwerk), op dezelfde
+manier. Staat "ESP-NOW zonder WiFi-verbinding" aan, dan zet verbinden die vanzelf uit.
+
+Geen toegang meer tot de pagina (bv. ander netwerk): **houd de rechterknop (GPIO14) 5 s ingedrukt**.
+De gegevens worden gewist en de meterbrug herstart in setup-modus. Een kort druk wisselt alleen het scherm.
 Zolang de setup-modus actief is, antwoordt de meterbrug de omvormer niet (er komt geen P1-data binnen).
 
 ## P1-data via de CC1101-radio (primair)
@@ -259,7 +267,21 @@ laatste pakket en de **ruisvloer** (mediaan van de RSSI tussen de pakketten over
 ruis hoog (bv. boven -95 dBm), dan is storing het probleem en niet de afstand: zet de antenne
 dan verder van de T-Display en de USB-kabel.
 
-De statuspagina (groep Radio) toont daarnaast:
+Bij het opstarten leest de meterbrug alle CC1101-registers terug. Wijken ze af, dan staat in de groep
+Radio "Registers bij opstarten: N WIJKEN AF" met het eerste verschil: de instellingen komen dan niet in
+de chip aan (bedrading, SPI).
+
+Met de instelling **Radio-diagnose** (P1-ontvangst, standaard uit, werkt direct) toont de statuspagina
+een groep Radio-diagnose:
+- **Registers bij opstarten**: alle goed teruggelezen.
+- **Instellingen kwijt**: elke minuut, en na elke herkalibratie bij stilte, vergelijkt de meterbrug
+  de registers met wat hij schreef (behalve de kalibratieregisters). Valt de CC1101 even zonder
+  voeding (los contact op 3V3/GND, spanningsdip), dan start hij met fabrieksinstellingen maar reageert
+  hij nog gewoon. De meterbrug telt dat, toont het eerste verschil en stelt de chip opnieuw in.
+- **Door de chip weggegooid**: ontvangsten die de CC1101 zelf afbrak (CRC of adres fout, autoflush).
+  Die tellen niet als "fout". Loopt dit op terwijl er niets ontvangen wordt, dan komt er wel signaal
+  binnen maar verminkt; blijft het 0, dan komt er niets binnen.
+en verder:
 - **Frequentiefout** (laatste / laagste / hoogste): het verschil tussen de frequentie van de zender en
   die van de ontvanger, zoals de CC1101 het per pakket meet (FREQEST, stappen van ~1,6 kHz). Het is
   een verschil: het zegt niet welke van de twee afwijkt. De ontvanger corrigeert tot ~25 kHz (38.4k).
@@ -317,10 +339,13 @@ Daarna kan een nieuwe versie ook via de webpagina (zie "Webpagina"). Belangrijks
 4. Aansluiten op de omvormer. In het menu: Advanced → Export Limit → **Enable meter 1**,
    limiet **0 %**.
 5. In de log kijken:
-   - `polls` loopt op → de omvormer vraagt de meter uit.
+   - `polls` loopt op → de omvormer vraagt de meter uit. Alleen geldige frames (CRC goed) voor ons
+     slave-adres tellen als poll; ook "Omvormer pollt" kijkt daarnaar.
    - `beantwoord` gelijk aan `polls` → goed.
    - `ander adres` loopt op → slave-adres aanpassen.
-   - `CRC-fout` loopt op → baudrate/pariteit of A/B omgedraaid.
+   - `CRC-fout/ruis` loopt op → baudrate/pariteit of A/B omgedraaid. Brokjes korter dan een
+     Modbus-frame tellen hier ook (storing op de lijn). De RX-pin heeft een interne pull-up, zodat
+     hij zonder transceiver stil blijft.
    - Regel "Omvormer vraagt onbekend register" → doorgeven; dan voegen we dat register toe.
 6. Teken controleren: bij teruglevering moet de omvormer afknijpen. Gebeurt het omgekeerde,
    zet "Teken omkeren" aan.
@@ -333,7 +358,7 @@ Daarna kan een nieuwe versie ook via de webpagina (zie "Webpagina"). Belangrijks
 - `main/sdm_core.c/.h`: SDM-registermap (float, big-endian) en Modbus RTU-slave (fn 03/04)
 - `main/main.c`: wifi, ontvangst via UDP, ESP-NOW en radio (gedeelde replay-controle), RS485 half-duplex (RTS = DE), status-log, snapshot voor het scherm
 - `main/display.c/.h`: ST7789 via i80-bus, LVGL-schermen, knop GPIO14
-- `main/wifi_setup.c/.h`: WiFi-gegevens in NVS, setup-portaal (SoftAP + webformulier)
+- `main/wifi_setup.c/.h`: WiFi-gegevens in NVS, setup-AP met DNS-omleiding, netwerken zoeken en verbinden zonder herstart (gedeeld met p1-zender, alleen de AP-naam verschilt)
 - `main/cc1101.c/.h`, `main/p1_radio.c/.h`: CC1101-driver en radiopakket (zelfde bestanden als in de
   p1-zender; samen wijzigen)
 - `main/radio_config.h`: radiopinnen en -instellingen

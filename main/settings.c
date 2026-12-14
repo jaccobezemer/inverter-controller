@@ -85,6 +85,11 @@ static const cfg_field_t FIELDS[] = {
     {.key = "drate", .type = CFG_SEL, .ptr = &g_set.drate, .def = DEF_DRATE, .opts = OPT_DRATE, .group = G_P1,
      .label = "CC1101-datasnelheid (gelijk aan de P1-zender)", .show = "radio=1",
      .help = "Lager = meer bereik, langere zendtijd per pakket (limiet 10 % in de 433 MHz-band)."},
+    {.key = "rdiag", .type = CFG_BOOL, .ptr = &g_set.radio_diag, .def = 0, .group = G_P1, .flags = CFG_F_LIVE,
+     .label = "Radio-diagnose", .show = "radio=1",
+     .help = "Werkt direct. Extra metingen op de statuspagina: frequentiefout, LQI, stiltes, door de chip "
+             "weggegooide pakketten, en elke minuut een controle of de CC1101 zijn instellingen nog heeft "
+             "(zo niet: opnieuw instellen en tellen). Alleen aanzetten om een probleem te zoeken."},
     {.key = "udp_port", .type = CFG_INT, .ptr = &g_set.udp_port, .def = CONFIG_P1_UDP_PORT, .min = 1, .max = 65535,
      .group = G_P1, .label = "UDP-poort", .show = "link=0"},
     {.key = "mdns", .type = CFG_STR, .ptr = g_set.mdns_service, .def_s = CONFIG_P1_MDNS_SERVICE, .max = 23,

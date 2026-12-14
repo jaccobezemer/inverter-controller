@@ -41,6 +41,11 @@ const char *cc1101_drate_name(cc1101_drate_t r);
 // Reset and configure the chip. ESP_ERR_NOT_FOUND when no CC1101 answers on SPI.
 esp_err_t cc1101_init(const cc1101_cfg_t *cfg);
 
+// Result of the register read-back after configuring: -1 not checked (no chip), 0 all equal,
+// otherwise the number of registers that differ; the report names the first one.
+int cc1101_reg_errors(void);
+const char *cc1101_reg_report(void);
+
 // Send one packet (len <= 60) and wait until it is out (15-60 ms). The radio is IDLE afterwards.
 esp_err_t cc1101_send(const uint8_t *payload, size_t len);
 
@@ -58,6 +63,17 @@ int cc1101_freq_offset_hz(void);
 
 // How often the receiver recalibrated because nothing arrived for 10 s.
 uint32_t cc1101_silence_recals(void);
+
+// Diagnostics, off by default. With it on, cc1101_receive counts receptions the chip ended
+// without a packet (dropped on CRC or address, or the chip restarted): cc1101_drops().
+void cc1101_set_diag(bool on);
+uint32_t cc1101_drops(void);
+
+// Compare the registers with what was written (calibration registers skipped). If they differ,
+// e.g. after a supply dip that reset the chip, configure it again and restart RX. Returns the
+// number that differed. cc1101_cfg_lost: how often that happened, when last, first difference.
+int cc1101_check_config(void);
+uint32_t cc1101_cfg_lost(int64_t *last_us, const char **report);
 
 // Current RSSI in dBm while in RX (between packets: the noise floor). 0 when not in RX.
 int cc1101_rssi_now(void);

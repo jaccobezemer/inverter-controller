@@ -1,6 +1,8 @@
 // Identical copy in p1-zender/main and p1-meterbrug/main: change both together.
 #include "cc1101.h"
 
+#include <stdio.h>
+
 #include <string.h>
 
 #include "driver/gpio.h"
@@ -95,6 +97,12 @@ static int64_t s_last_cal_us;           // last synthesizer calibration (receive
 static int64_t s_last_pkt_us;           // last good packet (receiver)
 static int s_freq_offset_hz;            // FREQEST of the last good packet
 static uint32_t s_silence_recals;
+// Diagnostics (only with cc1101_set_diag): packets the chip dropped itself, lost configuration.
+static bool s_diag;
+static uint32_t s_drops;
+static uint32_t s_cfg_lost;
+static int64_t s_cfg_lost_us;
+static char s_cfg_lost_report[96];    // "<n> weg, " + verify_regs report (72)
 
 // Modem settings per data rate (26 MHz crystal). Signal bandwidth ~ 2 x deviation + data rate,
 // plus ~17 kHz for two +-20 ppm crystals at 434 MHz: all fit their RX filter.
@@ -184,6 +192,31 @@ static void IRAM_ATTR gdo0_isr(void *arg)
 }
 
 // ---- configuration
+static int s_reg_errors = -1;           // -1 = not checked yet
+static char s_reg_report[72];
+static uint8_t s_regs[48][2];           // what configure() wrote, for the read-back
+static size_t s_nregs;
+
+// Compare the registers with what configure() wrote. Calibration overwrites FSCAL3..FSCAL1, so a
+// check while running (cal_done) skips those. Returns the number that differ; report names the first.
+static int verify_regs(bool cal_done, char *report, size_t len)
+{
+    int bad = 0;
+    report[0] = '\0';
+    for (size_t i = 0; i < s_nregs; i++) {
+        if (cal_done && s_regs[i][0] >= R_FSCAL3 && s_regs[i][0] <= R_FSCAL1) continue;
+        uint8_t got = 0;
+        xfer(s_regs[i][0] | F_READ, NULL, &got, 1);
+        if (got == s_regs[i][1]) continue;
+        if (bad == 0)
+            snprintf(report, len, "eerste: register 0x%02X geschreven 0x%02X, gelezen 0x%02X", s_regs[i][0],
+                     s_regs[i][1], got);
+        bad++;
+        ESP_LOGE(TAG, "Register 0x%02X: geschreven 0x%02X, gelezen 0x%02X", s_regs[i][0], s_regs[i][1], got);
+    }
+    return bad;
+}
+
 static void configure(void)
 {
     uint32_t freq = (uint32_t)(((uint64_t)s_cfg.freq_khz * 1000ULL * 65536ULL + 13000000ULL) / 26000000ULL);
@@ -233,8 +266,67 @@ static void configure(void)
         {R_TEST1, 0x35},
         {R_TEST0, 0x09},
     };
-    for (size_t i = 0; i < sizeof(regs) / sizeof(regs[0]); i++) write_reg(regs[i][0], regs[i][1]);
+    _Static_assert(sizeof(regs) <= sizeof(s_regs), "s_regs too small");
+    memcpy(s_regs, regs, sizeof(regs));
+    s_nregs = sizeof(regs) / sizeof(regs[0]);
+    for (size_t i = 0; i < s_nregs; i++) write_reg(regs[i][0], regs[i][1]);
     write_reg(A_PATABLE, s_cfg.patable);
+
+    // Read every register back: finding the chip only proves that reading works. A register that
+    // did not take the value (wiring, timing) leaves the chip on another frequency or packet format.
+    int bad = verify_regs(false, s_reg_report, sizeof(s_reg_report));
+    s_reg_errors = bad;
+    if (bad) ESP_LOGE(TAG, "%d van %u registers wijken af: de radio staat niet goed ingesteld", bad, (unsigned)s_nregs);
+    else ESP_LOGI(TAG, "Alle %u registers goed teruggelezen", (unsigned)s_nregs);
+}
+
+void cc1101_set_diag(bool on)
+{
+    s_diag = on;
+}
+
+int cc1101_check_config(void)
+{
+    if (!s_lock || s_nregs == 0) return 0;
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    char rep[72];
+    int bad = verify_regs(true, rep, sizeof(rep));
+    if (bad) {
+        // E.g. a short supply dip: the chip restarted with its defaults but still answers on SPI.
+        s_cfg_lost++;
+        s_cfg_lost_us = esp_timer_get_time();
+        snprintf(s_cfg_lost_report, sizeof(s_cfg_lost_report), "%d weg, %s", bad, rep);
+        ESP_LOGE(TAG, "CC1101 had zijn instellingen niet meer (%d registers): opnieuw ingesteld", bad);
+        strobe(C_SIDLE);
+        configure();
+        strobe(C_SFRX);
+        strobe(C_SRX);
+        s_last_cal_us = esp_timer_get_time();
+    }
+    xSemaphoreGive(s_lock);
+    return bad;
+}
+
+uint32_t cc1101_drops(void)
+{
+    return s_drops;
+}
+
+uint32_t cc1101_cfg_lost(int64_t *last_us, const char **report)
+{
+    if (last_us) *last_us = s_cfg_lost_us;
+    if (report) *report = s_cfg_lost_report;
+    return s_cfg_lost;
+}
+
+int cc1101_reg_errors(void)
+{
+    return s_reg_errors;
+}
+
+const char *cc1101_reg_report(void)
+{
+    return s_reg_report;
 }
 
 esp_err_t cc1101_init(const cc1101_cfg_t *cfg)
@@ -410,6 +502,9 @@ int cc1101_receive(uint8_t *buf, size_t cap, int *rssi_dbm, uint8_t *lqi, uint32
     // After a CRC error nobody wakes us: up to timeout_ms deaf.
     // 0x08..0x0F = calibration / settling / RX / RX end: in RX.
     bool in_rx = (m >= 0x08 && m <= 0x0F);
+    // IDLE with an empty FIFO and no packet: the chip ended a reception and flushed it itself
+    // (CRC or address wrong, autoflush), or it restarted.
+    if (s_diag && ret == 0 && m == MS_IDLE && (rxb & 0x7F) == 0) s_drops++;
     int64_t now = esp_timer_get_time();
     int64_t quiet_since = s_last_pkt_us > s_last_cal_us ? s_last_pkt_us : s_last_cal_us;
     bool silence = ret == 0 && in_rx && now - quiet_since > SILENCE_RECAL_US;
