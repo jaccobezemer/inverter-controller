@@ -5,7 +5,7 @@ aansluitpunt. Het netto vermogen komt uit de slimme meter (P1) en wordt door de 
 meterkast aangeleverd: primair via de **CC1101-radio (434 MHz, versleuteld)**, met WiFi als
 reserve (UDP of ESP-NOW). Zolang er radiopakketten binnenkomen heeft de radio **voorrang**; valt
 hij weg, dan neemt WiFi het binnen 3 s over (zie "P1-data via de CC1101-radio").
-De Growatt MIN 3600TL-XH2 regelt daarmee zelf naar 0 W teruglevering.
+De Growatt MIN 4200TL-XH2 regelt daarmee zelf naar 0 W teruglevering.
 Er wordt niets naar de omvormer geschreven; die leest alleen de "meter" uit.
 
 ```
@@ -129,7 +129,7 @@ GPIO0/14 (knoppen).
 
 GPIO43/44 (UART0) worden bewust niet gebruikt: daar komt bij het opstarten de bootloader-log op.
 
-### Aansluiten op de Growatt MIN 3600TL-XH2
+### Aansluiten op de Growatt MIN 4200TL-XH2
 
 De meterbrug komt op de **16-polige SYS COM-poort**, op de plek van de Growatt-meter (SPM/SDM).
 De passende 16-polige stekker zit bij de omvormer in de doos.
@@ -346,7 +346,7 @@ Daarna kan een nieuwe versie ook via de webpagina (zie "Webpagina"). Belangrijks
    USB-TTL-adapter (FTDI, CP2102, CH340) en een RS485-module die zelf de richting schakelt
    (pinnen GND, RXD, TXD, VCC; geen DE/RE): FTDI-TX op RXD, FTDI-RX op TXD (geen antwoord:
    verwisselen), GND en VCC. Een MAX485-module met DE/RE werkt hier niet, het script stuurt geen
-   DE aan. Let op A/B: zie "Aansluiten op de Growatt MIN 3600TL-XH2".
+   DE aan. Let op A/B: zie "Aansluiten op de Growatt MIN 4200TL-XH2".
 4. Aansluiten op de omvormer. In het menu: Advanced → Export Limit → **Enable meter 1**,
    limiet **0 %**.
 5. In de log kijken:
