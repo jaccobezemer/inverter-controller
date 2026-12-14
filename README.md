@@ -144,7 +144,14 @@ De passende 16-polige stekker zit bij de omvormer in de doos.
 - Gebruik twisted pair (bv. één paar uit een UTP-kabel), A en B in hetzelfde paar. Bij korte
   afstand is een GND-draad niet nodig.
 - De 8-polige COM-poort is voor DRM/RRCR, niet voor de meter.
-- A en B verwisseld: "CRC-fout" loopt op en er komt geen antwoord. Draai ze dan om.
+- **Ga niet blind af op de letters A en B.** De MAX485-datasheet noemt A de niet-inverterende
+  lijn (+) en B de inverterende (−); de Modbus-specificatie juist andersom (A = D0 = −,
+  B = D1 = +). Goedkope modules volgen de ene of de andere conventie, of hebben een foute opdruk.
+  Gezien bij de test met een tweede RS485-module (auto-richting, opdruk "A+" en "B-"): het werkte
+  pas met A van de ene op B van de andere.
+- Sluit eerst aan volgens de opdruk. Komen er geen polls (of alleen "CRC-fout of ruis"), verwissel
+  dan A en B. Verkeerd om aansluiten maakt niets kapot. Verwisseld kan het er ook zo uitzien dat
+  er helemaal niets binnenkomt (polls en CRC-fout blijven 0).
 
 **Instellingen op de XH2** (display of ShinePhone-app):
 
@@ -335,7 +342,11 @@ Daarna kan een nieuwe versie ook via de webpagina (zie "Webpagina"). Belangrijks
    het IP-adres en elke 10 s een status-regel. Dezelfde gegevens staan op http://p1-meterbrug.local.
 2. `tools/p1_udp_test.py` of de echte P1-ESP laten zenden; controleer `telegrammen ok` en `net`.
 3. Optioneel: zonder omvormer testen met een USB-RS485-dongle:
-   `python tools/modbus_poll.py COM5` (pip install pyserial).
+   `python tools/modbus_poll.py COM5` (pip install pyserial). Zonder dongle kan het ook met een
+   USB-TTL-adapter (FTDI, CP2102, CH340) en een RS485-module die zelf de richting schakelt
+   (pinnen GND, RXD, TXD, VCC; geen DE/RE): FTDI-TX op RXD, FTDI-RX op TXD (geen antwoord:
+   verwisselen), GND en VCC. Een MAX485-module met DE/RE werkt hier niet, het script stuurt geen
+   DE aan. Let op A/B: zie "Aansluiten op de Growatt MIN 3600TL-XH2".
 4. Aansluiten op de omvormer. In het menu: Advanced → Export Limit → **Enable meter 1**,
    limiet **0 %**.
 5. In de log kijken:
