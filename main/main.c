@@ -832,6 +832,11 @@ static void web_status(cJSON *groups)
         else webui_item(g, "Onderhouds-AP", "uit (BOOT-knop zet het aan)");
     } else {
         webui_item(g, "IP-adres", "%s (%s.local)", s.wifi_up ? s.ip : "--", s.hostname);
+        wifi_ap_record_t ap;
+        if (s.wifi_up && esp_wifi_sta_get_ap_info(&ap) == ESP_OK)
+            webui_item(g, "Accesspoint", "%s, kanaal %d, %d dBm, BSSID %02x:%02x:%02x:%02x:%02x:%02x",
+                       (const char *)ap.ssid, ap.primary, ap.rssi, ap.bssid[0], ap.bssid[1], ap.bssid[2],
+                       ap.bssid[3], ap.bssid[4], ap.bssid[5]);
     }
     if (s.wifi_link == 2) {
         webui_item(g, "ESP-NOW", "%s, ok %lu, fout %lu", s.espnow_on ? "aan" : "UIT", (unsigned long)s.espnow_ok,

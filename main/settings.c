@@ -56,8 +56,8 @@ emu_settings_t g_set;
 static const char *const OPT_LINK[] = {"UDP: volledig telegram (via mDNS)", "ESP-NOW: versleuteld pakket (broadcast)", NULL};
 static const char *const OPT_DRATE[] = {"38,4 kbps (bandbreedte 101 kHz)", "19,2 kbps (~2 dB gevoeliger)",
                                         "9,6 kbps (~4 dB gevoeliger)", NULL};
-static const char *const OPT_MODEL[] = {"1-fase (SDM120/SDM230/Growatt SPM): netto totaal in L1",
-                                        "3-fase (SDM630): per fase + totaal", NULL};
+static const char *const OPT_MODEL[] = {"1-fase meter (SDM120/SDM230): totaal van alle fasen als één waarde",
+                                        "3-fase meter (SDM630): elke fase apart", NULL};
 
 #define G_NET   "Netwerk"
 #define G_P1    "P1-ontvangst"

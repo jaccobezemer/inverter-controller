@@ -164,7 +164,7 @@ De passende 16-polige stekker zit bij de omvormer in de doos.
 
 | Instelling | Waarde |
 |---|---|
-| Na te bootsen meter | 1-fase (SDM120/230) |
+| Na te bootsen meter | 1-fase meter (SDM120/SDM230): totaal van alle fasen als één waarde |
 | Slave-adres / baudrate | 1 / 9600 |
 | Teken omkeren | uit (aan als de omvormer bij teruglevering juist meer gaat leveren) |
 
