@@ -53,7 +53,7 @@ emu_settings_t g_set;
 #define DEF_ROTATE 0
 #endif
 
-static const char *const OPT_LINK[] = {"UDP: volledig telegram (via mDNS)", "ESP-NOW: versleuteld pakket (broadcast)", NULL};
+static const char *const OPT_LINK[] = {"WiFi-netwerk (UDP)", "ESP-NOW (versleuteld)", NULL};
 static const char *const OPT_DRATE[] = {"38,4 kbps (bandbreedte 101 kHz)", "19,2 kbps (~2 dB gevoeliger)",
                                         "9,6 kbps (~4 dB gevoeliger)", NULL};
 static const char *const OPT_MODEL[] = {"1-fase meter (SDM120/SDM230): totaal van alle fasen als één waarde",
@@ -68,34 +68,37 @@ static const cfg_field_t FIELDS[] = {
     {.key = "host", .type = CFG_STR, .ptr = g_set.hostname, .def_s = CONFIG_EMU_HOSTNAME, .max = 31,
      .flags = CFG_F_HOSTNAME, .group = G_NET, .label = "Hostnaam",
      .help = "Bereikbaar als <hostnaam>.local; ook de naam van het onderhouds-AP."},
-    {.key = "link", .type = CFG_SEL, .ptr = &g_set.link, .def = DEF_LINK, .opts = OPT_LINK, .group = G_P1,
-     .label = "WiFi-route van de P1-zender", .help = "Moet gelijk zijn aan de keuze in de P1-zender."},
-    {.key = "sa", .type = CFG_BOOL, .ptr = &g_set.standalone, .def = DEF_STANDALONE, .group = G_P1,
-     .label = "ESP-NOW zonder WiFi-verbinding (vast kanaal)", .show = "link=1",
-     .help = "Niet met het accesspoint verbinden. Zender en meterbrug op hetzelfde vaste kanaal. "
-             "De webpagina is dan alleen bereikbaar via het onderhouds-AP."},
-    {.key = "chan", .type = CFG_INT, .ptr = &g_set.channel, .def = CONFIG_EMU_ESPNOW_CHANNEL, .min = 1, .max = 13,
-     .group = G_P1, .label = "ESP-NOW-kanaal (gelijk aan de P1-zender)", .show = "link=1&sa=1"},
-    {.key = "ap", .type = CFG_BOOL, .ptr = &g_set.maint_ap, .def = DEF_MAINT_AP, .group = G_P1,
-     .label = "Onderhouds-AP altijd aan", .show = "link=1&sa=1",
-     .help = "Uit: de BOOT-knop (GPIO0) zet het open netwerk <hostnaam> aan, 30 minuten lang. "
-             "Webpagina dan op http://192.168.4.1."},
     {.key = "radio", .type = CFG_BOOL, .ptr = &g_set.radio, .def = DEF_RADIO, .group = G_P1,
-     .label = "CC1101-radio (434 MHz) gebruiken"},
+     .label = "Radio (CC1101, 434 MHz)",
+     .help = "Heeft voorrang. Levert de radio 3 s niets, dan neemt de WiFi-route het over."},
     {.key = "drate", .type = CFG_SEL, .ptr = &g_set.drate, .def = DEF_DRATE, .opts = OPT_DRATE, .group = G_P1,
-     .label = "CC1101-datasnelheid (gelijk aan de P1-zender)", .show = "radio=1",
+     .flags = CFG_F_SUB, .label = "Datasnelheid (gelijk aan de P1-zender)", .show = "radio=1",
      .help = "Lager = meer bereik, langere zendtijd per pakket (limiet 10 % in de 433 MHz-band)."},
-    {.key = "rdiag", .type = CFG_BOOL, .ptr = &g_set.radio_diag, .def = 0, .group = G_P1, .flags = CFG_F_LIVE,
-     .label = "Radio-diagnose", .show = "radio=1",
+    {.key = "rdiag", .type = CFG_BOOL, .ptr = &g_set.radio_diag, .def = 0, .group = G_P1,
+     .flags = CFG_F_LIVE | CFG_F_SUB, .label = "Radio-diagnose", .show = "radio=1",
      .help = "Werkt direct. Extra metingen op de statuspagina: frequentiefout, LQI, stiltes, door de chip "
              "weggegooide pakketten, en elke minuut een controle of de CC1101 zijn instellingen nog heeft "
              "(zo niet: opnieuw instellen en tellen). Alleen aanzetten om een probleem te zoeken."},
+    {.key = "link", .type = CFG_SEL, .ptr = &g_set.link, .def = DEF_LINK, .opts = OPT_LINK, .group = G_P1,
+     .flags = CFG_F_RADIO,
+     .label = "WiFi-route (gelijk aan de P1-zender): reserve, of de enige route als de radio uit staat"},
+    {.key = "sa", .type = CFG_BOOL, .ptr = &g_set.standalone, .def = DEF_STANDALONE, .group = G_P1,
+     .flags = CFG_F_SUB, .label = "Zonder WiFi-verbinding (vast kanaal)", .show = "link=1",
+     .help = "Niet met het accesspoint verbinden. Zender en meterbrug op hetzelfde vaste kanaal. "
+             "De webpagina is dan alleen bereikbaar via het onderhouds-AP."},
+    {.key = "chan", .type = CFG_INT, .ptr = &g_set.channel, .def = CONFIG_EMU_ESPNOW_CHANNEL, .min = 1, .max = 13,
+     .group = G_P1, .flags = CFG_F_SUB, .label = "ESP-NOW-kanaal (gelijk aan de P1-zender)", .show = "link=1&sa=1"},
+    {.key = "ap", .type = CFG_BOOL, .ptr = &g_set.maint_ap, .def = DEF_MAINT_AP, .group = G_P1,
+     .flags = CFG_F_SUB, .label = "Onderhouds-AP altijd aan", .show = "link=1&sa=1",
+     .help = "Uit: de BOOT-knop (GPIO0) zet het open netwerk <hostnaam> aan, 30 minuten lang. "
+             "Webpagina dan op http://192.168.4.1."},
     {.key = "udp_port", .type = CFG_INT, .ptr = &g_set.udp_port, .def = CONFIG_P1_UDP_PORT, .min = 1, .max = 65535,
-     .group = G_P1, .label = "UDP-poort", .show = "link=0"},
+     .group = G_P1, .flags = CFG_F_SUB, .label = "UDP-poort", .show = "link=0"},
     {.key = "mdns", .type = CFG_STR, .ptr = g_set.mdns_service, .def_s = CONFIG_P1_MDNS_SERVICE, .max = 23,
-     .flags = CFG_F_NONEMPTY, .group = G_P1, .label = "mDNS-servicetype (gelijk aan de P1-zender)", .show = "link=0"},
+     .flags = CFG_F_NONEMPTY | CFG_F_SUB, .group = G_P1, .label = "mDNS-servicetype (gelijk aan de P1-zender)",
+     .show = "link=0"},
     {.key = "crc", .type = CFG_BOOL, .ptr = &g_set.require_crc, .def = DEF_CRC, .group = G_P1,
-     .label = "Alleen telegrammen met geldige CRC (DSMR 4/5)", .show = "link=0"},
+     .flags = CFG_F_SUB, .label = "Alleen telegrammen met geldige CRC (DSMR 4/5)", .show = "link=0"},
     {.key = "stale", .type = CFG_INT, .ptr = &g_set.stale_ms, .def = CONFIG_P1_STALE_MS, .min = 1000, .max = 60000,
      .group = G_P1, .label = "Max. leeftijd P1-data (ms)",
      .help = "Daarna antwoordt de meter niet meer; de omvormer valt terug op zijn failsafe."},

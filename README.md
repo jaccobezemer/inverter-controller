@@ -17,14 +17,17 @@ slimme meter --P1--> P1-zender (meterkast) --CC1101 434 MHz (aan/uit)-----------
 
 Op de webpagina (Instellingen) kies je; de standaard komt uit menuconfig (menu "P1-meterbrug"):
 
-- **"CC1101-radio (434 MHz) gebruiken"**: aan of uit. Pinnen en frequentie staan in `main/radio_config.h`.
-- **"WiFi-methode van de P1-zender"**: precies één van
+- **"Radio (CC1101, 434 MHz)"**: aan of uit (vinkje). Pinnen en frequentie staan in `main/radio_config.h`.
+- **"WiFi-route"**: precies één van (keuzerondjes)
   - **UDP**: het volledige DSMR-telegram, onversleuteld, naar de ontvangers die via mDNS gevonden
     worden. Andere ontvangers (bv. een zonneboiler-controller) kunnen dit ook gebruiken.
   - **ESP-NOW**: hetzelfde versleutelde pakket van 57 bytes als de radio (AES-128-CCM, zelfde
     sleutel), als broadcast. Er is geen router-verkeer, geen IP-adres en geen mDNS nodig.
 
-Kies in de P1-zender en de P1-meterbrug **dezelfde** WiFi-methode.
+Kies in de P1-zender en de P1-meterbrug **dezelfde** WiFi-route.
+
+De radio heeft voorrang. Levert de radio 3 s niets, dan neemt de WiFi-route het over; zodra de
+radio weer levert, heeft die weer voorrang.
 
 Gaan radio en ESP-NOW allebei aan, dan verstuurt de zender elk pakket één keer versleuteld over
 beide routes. De meterbrug gebruikt het exemplaar dat het eerst binnenkomt en ziet het tweede als
@@ -35,7 +38,7 @@ ESP-NOW-aandachtspunten:
 - ESP-NOW zendt op het WiFi-kanaal van het accesspoint waarmee het apparaat verbonden is. Zender en
   meterbrug moeten dus met **hetzelfde accesspoint** (of in elk geval hetzelfde kanaal) verbonden
   zijn. Bij een mesh met verschillende kanalen per accesspoint werkt het niet betrouwbaar.
-- **Zonder WiFi** ("ESP-NOW zonder WiFi-verbinding (vast kanaal)"): het apparaat verbindt met geen
+- **Zonder WiFi** ("Zonder WiFi-verbinding (vast kanaal)", onder ESP-NOW): het apparaat verbindt met geen
   enkel accesspoint en ESP-NOW gebruikt het ingestelde kanaal (1-13). Zet dit **aan beide kanten**
   aan, met **hetzelfde kanaal**. Een mengvorm (één kant op WiFi, de andere op een vast kanaal) werkt
   alleen zolang de router op dat kanaal blijft, en veel routers wisselen automatisch van kanaal.
@@ -59,7 +62,8 @@ IP-adres, dat ook rechtsboven op het scherm staat). Drie tabbladen:
 - **Instellingen**: alle keuzes die geen pin zijn (route, radio, datasnelheid, kanaal, ...). "Opslaan
   en herstarten" bewaart ze in NVS en herstart; ongeldige waarden worden geweigerd en er wordt dan
   niets opgeslagen. Velden die bij de huidige keuze niet gelden, zijn verborgen.
-- **Systeem**: firmware bijwerken, ander WiFi-netwerk instellen, herstarten, en "Instellingen naar
+  Onder Netwerk staat ook het blok WiFi-netwerk: zoeken en verbinden, dat werkt direct, zonder herstart.
+- **Systeem**: firmware bijwerken, herstarten, en "Instellingen naar
   standaard".
 
 **menuconfig levert alleen nog de standaardwaarden.** Wat op de webpagina is opgeslagen gaat voor;
@@ -131,19 +135,34 @@ GPIO43/44 (UART0) worden bewust niet gebruikt: daar komt bij het opstarten de bo
 
 ### Aansluiten op de Growatt MIN 4200TL-XH2
 
-De meterbrug komt op de **16-polige SYS COM-poort**, op de plek van de Growatt-meter (SPM/SDM).
-De passende 16-polige stekker zit bij de omvormer in de doos.
+Er bestaan twee uitvoeringen van de XH2, elk met een eigen handleiding:
+- **Met 16-polige SYS COM-poort** (ronde stekker met wartel): [handleiding EN 2024-12-17](https://nl.growatt.com/upload/file/MIN_2.5-6K_TL-XH2_User_Manual_EN.pdf).
+- **Met zes RJ45-poorten** DRMS, COM, BAT, Meter, SYN en RS485: [handleiding RJ45 EN 2025-10-27](https://en.growatt.com/upload/file/MIN_2.5-6K_TL-XH2_User_Manual_RJ45_EN.pdf).
+  Dit is de uitvoering hier (MIN 4200TL-XH2).
 
-| SYS COM-pin XH2 | Signaal            | RS485-module |
-|-----------------|--------------------|--------------|
-| 5               | RS485A1 (meter)    | A            |
-| 6               | RS485B1 (meter)    | B            |
+Growatt beveelt de **Eastron SDM120CT-M (40 mA)** aan, een 1-fase meter (§6.8). Op de meterbrug
+hoort daar "1-fase meter (SDM120/SDM230)" bij.
 
-- Eén tabel in de XH2-handleiding noemt pin 7/8 voor de meter; dat is een fout. De
-  aansluittekening en andere bronnen geven pin 5/6. Controleer de opdruk op de stekker.
+**RJ45-uitvoering: de meterbrug gaat op de poort "Meter".** RJ45-handleiding, hoofdstuk 16
+(aansluitschema's per meter, p. 59-60), voor zowel de SDM120CT-MA als de andere 1-fase meter:
+
+| RJ45-pin poort Meter | Kleur (T568B) | Signaal | RS485-module |
+|---|---|---|---|
+| 5 | wit-blauw | RS485A | A |
+| 4 | blauw | RS485B | B |
+
+Pin 4 en 5 zijn het blauwe paar van een gewone UTP-kabel (T568B, de kleuren die de handleiding
+ook bij de BAT-poort gebruikt). Een UTP-kabel met aan één kant een RJ45-stekker is dus genoeg; de
+kabel gaat door het waterdichte deksel met wartel van de poortgroep (§6.6). Na het aansluiten de
+meter inschakelen (zie hieronder).
+
+**SYS COM-uitvoering (niet hier).** Volgens de paklijst (hoofdstuk 4, onderdeel E) zit de
+SYS COM-stekker in de doos. De pinnen voor de meter spreken elkaar tegen: de metertabel (p. 29)
+noemt pin 7/8, de pindefinitie (p. 24) gebruikt 7/8 voor de accu, oudere MIN TL-XH-handleidingen
+noemen pin 5/6. Daar: proberen en kijken of "Omvormer pollt" ja wordt.
+
 - Gebruik twisted pair (bv. één paar uit een UTP-kabel), A en B in hetzelfde paar. Bij korte
   afstand is een GND-draad niet nodig.
-- De 8-polige COM-poort is voor DRM/RRCR, niet voor de meter.
 - **Ga niet blind af op de letters A en B.** De MAX485-datasheet noemt A de niet-inverterende
   lijn (+) en B de inverterende (−); de Modbus-specificatie juist andersom (A = D0 = −,
   B = D1 = +). Goedkope modules volgen de ene of de andere conventie, of hebben een foute opdruk.
@@ -204,8 +223,8 @@ WiFi-gegevens staan niet in de firmware of in `sdkconfig`, maar in NVS (zelfde a
    `Meterbrug-Setup` gaat een minuut later uit. Je telefoon kan het al eerder kwijtraken: bij het
    verbinden gaat het naar het kanaal van je thuisnetwerk.
 
-Een ander netwerk kiezen kan ook later, op de pagina (tab Systeem, blok WiFi-netwerk), op dezelfde
-manier. Staat "ESP-NOW zonder WiFi-verbinding" aan, dan zet verbinden die vanzelf uit.
+Een ander netwerk kiezen kan ook later, op de pagina (tab Instellingen, blok WiFi-netwerk onder Netwerk), op dezelfde
+manier. Staat bij ESP-NOW "Zonder WiFi-verbinding" aan, dan zet verbinden die vanzelf uit.
 
 Geen toegang meer tot de pagina (bv. ander netwerk): **houd de rechterknop (GPIO14) 5 s ingedrukt**.
 De gegevens worden gewist en de meterbrug herstart in setup-modus. Een kort druk wisselt alleen het scherm.
@@ -216,7 +235,7 @@ Zolang de setup-modus actief is, antwoordt de meterbrug de omvormer niet (er kom
 De P1-zender stuurt elke seconde een klein radiopakket met de P1-waarden (44 bytes,
 versleuteld 57 bytes over de lucht). Dat is de hoofdverbinding; WiFi/UDP is reserve. Zolang er de laatste 3 s een geldig radiopakket binnenkwam,
 negeert de meterbrug de UDP-telegrammen (`RADIO_PRIMARY_HOLD_MS`). Valt de radio weg, dan neemt
-UDP het binnen 3 s over. Met ESP-NOW als WiFi-methode is er geen voorrang nodig: beide routes dragen
+UDP het binnen 3 s over. Met ESP-NOW als WiFi-route is er geen voorrang nodig: beide routes dragen
 hetzelfde pakket en het eerste exemplaar telt. De radio werkt ook zonder WiFi, dus ook in setup-modus.
 
 Module: E07-M1101D-SMA (CC1101, 433 MHz) met antenne.
