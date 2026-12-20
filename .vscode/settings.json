@@ -13,7 +13,7 @@
       "--compile-commands-dir=c:\\Users\\jacco\\Documents\\ESP\\p1-meterbrug\\build"
     ],
     "idf.flashType": "UART",
-    "idf.port": "COM3",
-    "idf.monitorPort": "COM3",
+    "idf.port": "COM7",
+    "idf.monitorPort": "COM7",
     "idf.monitorNoReset": true
 }
