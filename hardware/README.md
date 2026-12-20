@@ -66,8 +66,8 @@ Dit zijn de bestaande pinnen uit de firmware; daar verandert niets. GDO2 is niet
   de bovenrand, de SMA naar de onderrand. De opdruk aan de onderkant (rechthoek om de header, pin 1
   gemarkeerd) laat de stand zien.
 - Door de module aan de onderkant kan de print niet plat liggen: gebruik afstandsbussen van
-  minstens 15 mm (bus-header ± 8,5 mm plus de module). De antenne steekt onder de print uit, voorbij
-  de onderrand.
+  minstens 15 mm (bus-header ± 8,5 mm plus de module). De SMA-connector eindigt in v1
+  gelijk met de onderrand en steekt er dus niet buiten (zie Wensen voor v2).
 - A en B gaan op de **schroefklem van de module zelf**, naar SYS COM pin 5 (A) en 6 (B) van de
   Growatt (zie de hoofd-README). De A/B-pinnen van de module zitten alleen mechanisch in de
   busstrip; op de print zijn ze niet aangesloten.
@@ -76,8 +76,34 @@ Dit zijn de bestaande pinnen uit de firmware; daar verandert niets. GDO2 is niet
 
 ## Na te meten vóór je de print bestelt
 
-- **Afstand tussen de twee headers van de MAX485-module.** De footprint gaat uit van 40,64 mm
-  (1,6 inch), de gangbare maat van deze module (44,5 × 14 mm). De productpagina geeft alleen de
-  buitenmaat.
+- **Afstand tussen de twee headers van de MAX485-module.** De 40,64 mm (1,6 inch) in de footprint
+  van v1 is te klein: gemeten is 42,0 mm (zie Wensen voor v2). Bestel v1 dus niet opnieuw zonder dit
+  aan te passen.
 - De pinafstand van de T-Display S3 (22,86 mm tussen de rijen) komt uit de LilyGO-pinout en
   winkelgegevens; de lengte van het bordje (± 62 mm) is gemeten op een foto.
+
+## Wensen voor v2
+
+Nog niet uitgevoerd; v1 is de huidige print.
+
+- **CC1101-module (U2) verder naar de onderrand**, zodat de SMA-schroefconnector buiten de print en
+  het display uitkomt en door de wand van de behuizing kan.
+  - Nu (v1): de SMA-connector is volgens de footprint ± 9,6 mm lang en eindigt op y = 143,6 mm; de
+    printrand ligt op y = 143,5 mm. Hij komt dus maar 0,1 mm buiten de print. Dat is lastig voor de
+    behuizing.
+  - Voorstel: U2 ± 9,5 mm omlaag (y 104,0 → 113,5). De modulerand ligt dan gelijk met de printrand
+    en de hele connector steekt uit. De module blijft horizontaal in het midden.
+  - Eerst meten: de echte lengte van de SMA-connector, de wanddikte van de behuizing en de ruimte
+    tussen print en wand. Daaruit volgt de precieze verschuiving.
+  - Gevolgen: de 2×4-header schuift mee (nieuwe plaats y ± 115,1 en 117,6 mm), dus de SPI-, CSN-,
+    GDO0- en 3V3-sporen en de via van MISO opnieuw leggen. De header komt dichter bij de
+    onderste pinrij van de T-Display (y 124,6 mm), maar blijft er ± 7 mm vandaan.
+  - De pinnen en de firmware hoeven niet te veranderen.
+- **Afstand tussen de headers van de MAX485-module (U3) corrigeren.**
+  - Nu (v1): 40,64 mm hart-op-hart. Dat was een aanname en die klopt niet: op de geleverde print
+    staan de pinnen van de module schuin naar binnen.
+  - Gemeten aan de module: **42,0 mm** hart-op-hart, dus 1,36 mm meer.
+  - Voorstel: beide rijen 0,68 mm naar buiten, het midden blijft op x = 134,0 mm. Linkerrij (GND/A/B/VCC)
+    x 113,68 → 113,00; rechterrij (DI/DE/RE/RO) x 154,32 → 155,00. Footprint én print aanpassen en de
+    sporen naar deze pinnen bijwerken.
+  - Meet ook of beide pinrijen recht tegenover elkaar zitten.
