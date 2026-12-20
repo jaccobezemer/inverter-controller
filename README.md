@@ -366,6 +366,17 @@ Daarna kan een nieuwe versie ook via de webpagina (zie "Webpagina"). Belangrijks
    (pinnen GND, RXD, TXD, VCC; geen DE/RE): FTDI-TX op RXD, FTDI-RX op TXD (geen antwoord:
    verwisselen), GND en VCC. Een MAX485-module met DE/RE werkt hier niet, het script stuurt geen
    DE aan. Let op A/B: zie "Aansluiten op de Growatt MIN 4200TL-XH2".
+
+   Hetzelfde script leest ook de omvormer zelf uit (Modbus-master, 9600 8N1, adres 1). Volgens
+   de RJ45-handleiding (§7.4.1) is poort **SYN pin 3 (A) / 6 (B)** voor monitoring door derden en
+   poort **RS485 pin 1 (A) / 2 (B)** voor het VPP-protocol:
+   - `--mode growatt`: input-registers 3000+ (RTU II, MIN TL-X/XH): PV per string, AC, net, opbrengst.
+   - `--mode vpp`: input-registers 31000+ (VPP-protocol).
+   - `--mode raw --start 3000 --count 60 [--fc 3]`: ruwe registers.
+
+   De registerkaarten komen uit overnames van Growatts protocol-documenten
+   ([V1.39](https://0xaha.github.io/Growatt_ModbusTCP/developer/protocol-v139/),
+   [VPP](https://0xaha.github.io/Growatt_ModbusTCP/developer/protocol-vpp/)), niet getest op de XH2.
 4. Aansluiten op de omvormer. In het menu: Advanced → Export Limit → **Enable meter 1**,
    limiet **0 %**.
 5. In de log kijken:
