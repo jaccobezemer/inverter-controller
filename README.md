@@ -190,6 +190,57 @@ noemen pin 5/6. Daar: proberen en kijken of "Omvormer pollt" ja wordt.
 Dit zijn de gebruikelijke Growatt-waarden; voor de XH2 nog niet bevestigd. Controleren en
 bijstellen: zie "In bedrijf nemen".
 
+## Omvormer uitlezen en naar Home Assistant sturen
+
+De meterbrug kan de omvormer ook zelf uitlezen, via een **tweede RS485-module** op een eigen UART. Dit
+staat los van de nagebootste meter en er wordt niets naar de omvormer geschreven. **Nog niet
+getest op de XH2.**
+
+| T-Display S3 | Tweede MAX485-module | menuconfig |
+|---|---|---|
+| GPIO17 | DI | `INV_TX_GPIO` |
+| GPIO18 | RO, via deler 10k/20k | `INV_RX_GPIO` |
+| GPIO3 | DE + /RE (samen), 680 Ω naar GND | `INV_DE_GPIO` |
+| 5V | VCC | |
+| GND | GND | |
+
+Deler: RO → 10 kΩ → GPIO18, en GPIO18 → 20 kΩ → GND.
+
+| Omvormer, poort **SYN** | Kleur (T568B) | Klem op de MAX485-module |
+|---|---|---|
+| pin 3 (RS485A2, +) | groen-wit | **B** |
+| pin 6 (RS485B2, −) | groen | **A** |
+
+- A en B lijken hier verwisseld, maar dat komt door de opdruk van de MAX485-module. Tegen een
+  module met gemeten juiste opdruk (A = plus) werkte hij alleen met A op B. Komt er geen
+  antwoord, wissel ze dan één keer.
+- Een module met automatische richting kan ook: RXD op GPIO17, TXD op GPIO18, GPIO3 los laten. Op
+  3,3 V is de deler niet nodig.
+- Op print v1 zijn GPIO3, 17 en 18 niet aangesloten: gebruik losse draadjes.
+- Poort SYN pin 3/6 is volgens de RJ45-handleiding (§7.4.1) voor "third party monitoring equipment".
+  Op een andere XH2 geeft die poort de registers 3000+ én 31000+, met de kWh-standen; de poort RS485
+  (pin 1/2) alleen het VPP-protocol (31000+), zonder opbrengst in kWh. De nagebootste meter blijft op
+  de poort Meter.
+
+Aanzetten: webpagina, tab Instellingen, blok **Omvormer uitlezen**. Daar staan ook de poort (bepaalt
+welke registers gelezen worden), het COM-adres, de baudrate en hoe vaak er gelezen wordt (standaard elke
+5 s). De waarden staan op de statuspagina. Tussen twee vragen aan de omvormer zit altijd 1 s rust.
+
+**Home Assistant:** zet "Naar Home Assistant sturen (MQTT)" aan en vul het IP-adres, de gebruikersnaam en
+het wachtwoord van de broker in. De sensoren verschijnen vanzelf onder het apparaat "Growatt omvormer"
+(MQTT discovery). Het wachtwoord staat onversleuteld in NVS en wordt niet teruggestuurd naar de
+webpagina; MQTT zelf gaat zonder TLS over het eigen netwerk.
+
+| Topic | Inhoud |
+|---|---|
+| `<hostnaam>/status` | `online` / `offline`: de meterbrug |
+| `<hostnaam>/omvormer/status` | `online` / `offline`: 60 s geen antwoord = offline (bv. 's nachts) |
+| `<hostnaam>/omvormer/state` | JSON met alle waarden, na elke gelukte uitlezing |
+
+- Met "Zonder WiFi-verbinding" aan is er geen MQTT; de waarden staan dan alleen op de statuspagina.
+- Het VPP-protocol heeft voor zover bekend geen "Opbrengst vandaag"; die sensor is er dan niet.
+- Uploaden naar PVOutput doet Home Assistant, niet de meterbrug.
+
 ## Scherm
 
 Het scherm draait met LVGL (via `espressif/esp_lvgl_port`) en ververst elke 0,5 s.
@@ -398,6 +449,8 @@ Daarna kan een nieuwe versie ook via de webpagina (zie "Webpagina"). Belangrijks
 - `main/dsmr.c/.h`: DSMR 4/5-parser met CRC-16/ARC
 - `main/sdm_core.c/.h`: SDM-registermap (float, big-endian) en Modbus RTU-slave (fn 03/04)
 - `main/main.c`: wifi, ontvangst via UDP, ESP-NOW en radio (gedeelde replay-controle), RS485 half-duplex (RTS = DE), status-log, snapshot voor het scherm
+- `main/growatt_core.c/.h`: registers van de omvormer decoderen; `main/growatt.c/.h`: uitlezen via de tweede UART
+- `main/ha_mqtt.c/.h`: waarden via MQTT naar Home Assistant, met automatische aanmelding
 - `main/display.c/.h`: ST7789 via i80-bus, LVGL-schermen, knop GPIO14
 - `main/wifi_setup.c/.h`: WiFi-gegevens in NVS, setup-AP met DNS-omleiding, netwerken zoeken en verbinden zonder herstart (gedeeld met p1-zender, alleen de AP-naam verschilt)
 - `main/cc1101.c/.h`, `main/p1_radio.c/.h`: CC1101-driver en radiopakket (zelfde bestanden als in de
@@ -410,4 +463,6 @@ Daarna kan een nieuwe versie ook via de webpagina (zie "Webpagina"). Belangrijks
   webpagina met OTA en onderhouds-AP (zelfde bestanden in beide projecten; samen wijzigen)
 - `partitions.csv`: nvs, 2x app van 4 MB (OTA), otadata
 - `test/test_core.c`: tests op de pc: `gcc -Imain test/test_core.c main/dsmr.c main/sdm_core.c -lm`
+- `test/test_growatt.c`: idem voor het uitlezen van de omvormer:
+  `gcc -Imain test/test_growatt.c main/growatt_core.c main/sdm_core.c main/dsmr.c -lm`
 - `tools/`: testzender voor P1 via UDP en een Modbus-poller

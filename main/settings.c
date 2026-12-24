@@ -59,9 +59,12 @@ static const char *const OPT_DRATE[] = {"38,4 kbps (bandbreedte 101 kHz)", "19,2
 static const char *const OPT_MODEL[] = {"1-fase meter (SDM120/SDM230): totaal van alle fasen als één waarde",
                                         "3-fase meter (SDM630): elke fase apart", NULL};
 
+static const char *const OPT_INV[] = {"Poort SYN, pin 3 (A) en 6 (B)", "Poort RS485, pin 1 (A) en 2 (B): VPP-protocol", NULL};
+
 #define G_NET   "Netwerk"
 #define G_P1    "P1-ontvangst"
 #define G_METER "Meter naar de omvormer"
+#define G_INV   "Omvormer uitlezen"
 #define G_DISP  "Scherm"
 
 static const cfg_field_t FIELDS[] = {
@@ -113,6 +116,32 @@ static const cfg_field_t FIELDS[] = {
     {.key = "offset", .type = CFG_INT, .ptr = &g_set.offset_w, .def = CONFIG_SDM_OFFSET_W, .min = -500, .max = 500,
      .group = G_METER, .label = "Offset op netto vermogen (W)",
      .help = "Positief = de omvormer knijpt iets meer af (kleine afnamemarge)."},
+    {.key = "inv", .type = CFG_BOOL, .ptr = &g_set.inv, .def = 0, .group = G_INV,
+     .label = "Omvormer uitlezen (tweede RS485-module)",
+     .help = "Alleen lezen, er wordt niets naar de omvormer geschreven. Staat los van de meter hierboven."},
+    {.key = "inv_proto", .type = CFG_SEL, .ptr = &g_set.inv_proto, .def = 0, .opts = OPT_INV, .group = G_INV,
+     .flags = CFG_F_SUB, .label = "Aangesloten op de omvormer", .show = "inv=1",
+     .help = "Bepaalt welke registers gelezen worden. SYN is de poort voor uitlezen door derden."},
+    {.key = "inv_addr", .type = CFG_INT, .ptr = &g_set.inv_addr, .def = 1, .min = 1, .max = 247, .group = G_INV,
+     .flags = CFG_F_SUB, .label = "COM-adres van de omvormer", .show = "inv=1",
+     .help = "Staat in het menu van de omvormer, standaard 1."},
+    {.key = "inv_baud", .type = CFG_INT, .ptr = &g_set.inv_baud, .def = 9600, .min = 1200, .max = 115200,
+     .group = G_INV, .flags = CFG_F_SUB, .label = "Baudrate", .show = "inv=1"},
+    {.key = "inv_int", .type = CFG_INT, .ptr = &g_set.inv_interval, .def = 5, .min = 3, .max = 300, .group = G_INV,
+     .flags = CFG_F_SUB, .label = "Uitlezen elke (s)", .show = "inv=1"},
+    {.key = "mqtt", .type = CFG_BOOL, .ptr = &g_set.mqtt, .def = 0, .group = G_INV,
+     .flags = CFG_F_SUB, .label = "Naar Home Assistant sturen (MQTT)", .show = "inv=1",
+     .help = "De sensoren verschijnen vanzelf in Home Assistant. Er is een WiFi-verbinding voor nodig."},
+    {.key = "mq_host", .type = CFG_STR, .ptr = g_set.mqtt_host, .def_s = "", .max = 63, .group = G_INV,
+     .flags = CFG_F_SUB, .label = "IP-adres van de MQTT-broker", .show = "mqtt=1",
+     .help = "Een naam die op .local eindigt werkt hier niet."},
+    {.key = "mq_port", .type = CFG_INT, .ptr = &g_set.mqtt_port, .def = 1883, .min = 1, .max = 65535,
+     .group = G_INV, .flags = CFG_F_SUB, .label = "MQTT-poort", .show = "mqtt=1"},
+    {.key = "mq_user", .type = CFG_STR, .ptr = g_set.mqtt_user, .def_s = "", .max = 32, .group = G_INV,
+     .flags = CFG_F_SUB, .label = "MQTT-gebruikersnaam", .show = "mqtt=1",
+     .help = "Leeg = zonder aanmelden."},
+    {.key = "mq_pass", .type = CFG_STR, .ptr = g_set.mqtt_pass, .def_s = "", .max = 64, .group = G_INV,
+     .flags = CFG_F_SUB | CFG_F_SECRET, .label = "MQTT-wachtwoord", .show = "mqtt=1"},
     {.key = "bl", .type = CFG_INT, .ptr = &g_set.backlight, .def = CONFIG_DISPLAY_BACKLIGHT_PCT, .min = 1, .max = 100,
      .flags = CFG_F_SLIDER | CFG_F_LIVE, .group = G_DISP, .label = "Helderheid (%)",
      .help = "Werkt direct, zonder herstart. Het scherm kent 16 standen: elke ~6 % is een stap."},

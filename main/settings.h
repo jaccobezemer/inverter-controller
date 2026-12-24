@@ -27,6 +27,16 @@ typedef struct {
     int32_t baud;
     int32_t invert_sign;
     int32_t offset_w;
+    int32_t inv;               // read the inverter over the second RS485 bus
+    int32_t inv_proto;         // gw_proto_t
+    int32_t inv_addr;
+    int32_t inv_baud;
+    int32_t inv_interval;      // s
+    int32_t mqtt;              // publish the inverter values (Home Assistant)
+    char mqtt_host[64];
+    int32_t mqtt_port;
+    char mqtt_user[33];
+    char mqtt_pass[65];
     int32_t backlight;         // %
     int32_t rotate;            // 180 degrees
 } emu_settings_t;

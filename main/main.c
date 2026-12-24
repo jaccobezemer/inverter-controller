@@ -4,6 +4,8 @@
 //   - CC1101 radio (on/off): encrypted value packet (AES-CCM, radio_crypt.h)
 //   - WiFi, one of: UDP (raw DSMR telegram, announced via mDNS) or ESP-NOW (the same encrypted
 //     value packet as the radio, broadcast)
+// Optional: reads the inverter over a second RS485 bus (growatt.h) and publishes the values to Home
+// Assistant (ha_mqtt.h).
 // Web page on port 80 (webui.h): status, settings, firmware update over WiFi.
 
 #include <inttypes.h>
@@ -32,6 +34,8 @@
 #include "cc1101.h"
 #include "display.h"
 #include "dsmr.h"
+#include "growatt.h"
+#include "ha_mqtt.h"
 #include "maint_ap.h"
 #include "p1_radio.h"
 #include "radio_config.h"
@@ -749,6 +753,42 @@ static void web_live(const cfg_field_t *f)
     if (f->ptr == &g_set.backlight) display_set_backlight((int)g_set.backlight);
 }
 
+// Values read from the inverter (second RS485 bus).
+static void web_inverter(cJSON *groups)
+{
+    static growatt_state_t s;             // called from the single httpd task only
+    growatt_get(&s);
+    char a[16], b[16], c[16];
+    cJSON *g = webui_group(groups, "Omvormer uitlezen");
+    if (!s.seen) {
+        webui_item(g, "Data", "nog niets ontvangen");
+    } else {
+        const gw_values_t *v = &s.v;
+        webui_item(g, "PV-vermogen", "%s W", fnum(a, sizeof(a), v->pv_w, "%.0f"));
+        for (int i = 0; i < 2; i++)
+            webui_item(g, i == 0 ? "PV1" : "PV2", "%s V, %s A, %s W", fnum(a, sizeof(a), v->pv_v[i], "%.1f"),
+                       fnum(b, sizeof(b), v->pv_a[i], "%.1f"), fnum(c, sizeof(c), v->pv_str_w[i], "%.0f"));
+        webui_item(g, "AC-vermogen", "%s W", fnum(a, sizeof(a), v->ac_w, "%.0f"));
+        webui_item(g, "Net", "%s V, %s A, %s Hz", fnum(a, sizeof(a), v->grid_v, "%.1f"),
+                   fnum(b, sizeof(b), v->grid_a, "%.1f"), fnum(c, sizeof(c), v->grid_hz, "%.2f"));
+        webui_item(g, "Afname / teruglevering volgens omvormer", "%s / %s W",
+                   fnum(a, sizeof(a), v->to_user_w, "%.0f"), fnum(b, sizeof(b), v->to_grid_w, "%.0f"));
+        webui_item(g, "Opbrengst vandaag / totaal", "%s / %s kWh", fnum(a, sizeof(a), v->e_today_kwh, "%.1f"),
+                   fnum(b, sizeof(b), v->e_total_kwh, "%.1f"));
+        webui_item(g, "Temperatuur", "%s °C", fnum(a, sizeof(a), v->temp_c, "%.1f"));
+        webui_item(g, "Status / fout / waarschuwing", "0x%04X / %d / %d", (unsigned)v->status, v->fault, v->warning);
+        webui_item(g, "Laatste data", "%.1f s geleden%s", (double)s.age_ms / 1000.0,
+                   s.online ? "" : " (omvormer antwoordt niet)");
+    }
+    webui_item(g, "Gelukt / mislukt", "%lu / %lu", (unsigned long)s.ok, (unsigned long)s.failed);
+    if (s.error[0]) webui_item(g, "Laatste fout", "%s", s.error);
+    if (g_set.mqtt) {
+        char m[112];
+        ha_mqtt_status(m, sizeof(m));
+        webui_item(g, "Home Assistant (MQTT)", "%s", m);
+    }
+}
+
 static void web_status(cJSON *groups)
 {
     static display_snapshot_t s;          // called from the single httpd task only
@@ -774,13 +814,15 @@ static void web_status(cJSON *groups)
                    SRC[s.p1_source & 3], s.p1_fresh ? "" : " (VERLOPEN)");
     }
 
-    g = webui_group(groups, "Omvormer (Modbus)");
+    g = webui_group(groups, "Meter naar de omvormer");
     webui_item(g, "Gemeld vermogen", "%s W", fnum(a, sizeof(a), s.reported_w, "%.0f"));
     webui_item(g, "Omvormer pollt", "%s", s.inverter_polling ? "ja" : "nee (10 s niets)");
     webui_item(g, "Polls / beantwoord", "%lu / %lu", (unsigned long)s.polls, (unsigned long)s.answered);
     webui_item(g, "Stil wegens oude data", "%lu", (unsigned long)s.ignored_stale);
     webui_item(g, "CRC-fout of ruis / ander adres / exceptions", "%lu / %lu / %lu", (unsigned long)s.crc_err,
                (unsigned long)s.other_addr, (unsigned long)s.exceptions);
+
+    if (g_set.inv) web_inverter(groups);
 
     g = webui_group(groups, "Radio (CC1101)");
     if (!s.radio_enabled) {
@@ -885,6 +927,10 @@ static void net_services_start(void)
     } else {
         espnow_setup();
     }
+    // Needs a WiFi connection; without one the inverter values are only on the status page.
+    if (g_set.inv && g_set.mqtt && !set_standalone())
+        ha_mqtt_start(g_set.mqtt_host, (int)g_set.mqtt_port, g_set.mqtt_user, g_set.mqtt_pass, g_set.hostname,
+                      (gw_proto_t)g_set.inv_proto);
 }
 
 // The web page joined a network (credentials already stored by wifi_setup.c).
@@ -937,6 +983,9 @@ void app_main(void)
     webui_start(&web);   // also on the setup AP and the maintenance AP (standalone)
     if (!s_setup_mode) net_services_start();
     xTaskCreate(modbus_task, "modbus", 4096, NULL, 10, NULL);
+    if (g_set.inv)
+        growatt_start((gw_proto_t)g_set.inv_proto, (int)g_set.inv_addr, (int)g_set.inv_baud, (int)g_set.inv_interval,
+                      g_set.mqtt ? ha_mqtt_publish : NULL);
     xTaskCreate(status_task, "status", 3072, NULL, 2, NULL);
     xTaskCreate(display_task, "display", 4096, NULL, 3, NULL);
     xTaskCreate(button_task, "button", 2560, NULL, 3, NULL);

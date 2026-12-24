@@ -142,6 +142,33 @@ menu "P1-meterbrug"
             T-Display S3: gebruik geen GPIO4 (accuspanning), 5-9 en 38-48 (scherm) of 0/14 (knoppen).
             Vrije header-pinnen: 1, 2, 3, 10, 11, 12, 13, 16, 17, 18, 21.
 
+    menu "Omvormer uitlezen (tweede RS485-module)"
+
+        comment "Aan- en uitzetten, adres, baudrate en MQTT: op de webpagina."
+
+        config INV_UART_NUM
+            int "UART-nummer (anders dan die van de meter)"
+            range 1 2
+            default 2
+
+        config INV_TX_GPIO
+            int "TX GPIO (naar RXD of DI van de module)"
+            default 17
+
+        config INV_RX_GPIO
+            int "RX GPIO (van TXD of RO van de module)"
+            default 18
+
+        config INV_DE_GPIO
+            int "DE/RE GPIO (-1 = module met automatische richting)"
+            range -1 48
+            default 3
+            help
+                Voor een MAX485-module, met 680 ohm naar GND. Een module met automatische richting
+                heeft deze pin niet: laat GPIO3 dan los, de instelling mag blijven staan.
+
+    endmenu
+
     menu "Display (LilyGO T-Display S3)"
 
         config DISPLAY_BACKLIGHT_PCT
