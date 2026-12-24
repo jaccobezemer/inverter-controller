@@ -1762,7 +1762,7 @@
 		)
 		(uuid "7e3c0540-30d8-49c0-ac8e-04e2e73bf285")
 	)
-	(text "RS485-module MAX485CSA (5 V), voeding uit de 5V-pin van de T-Display (USB-C).\nRO is 5 V: deler R2 10k / R3 20k naar GPIO1 (3,3 V). DI en DE/RE: 3,3 V-logica is genoeg.\nR1 680 houdt DE laag tijdens het opstarten, ook tegen de 10k-pull-ups op de module.\nA/B: schroefklem op de module zelf, naar SYS COM pin 5 (A) en 6 (B) van de Growatt.\nDe A/B-pinnen van de module zitten alleen mechanisch in de busstrip."
+	(text "RS485-module MAX485CSA (5 V), voeding uit de 5V-pin van de T-Display (USB-C).\nRO is 5 V: deler R2 10k / R3 20k naar GPIO1 (3,3 V). DI en DE/RE: 3,3 V-logica is genoeg.\nR1 680 houdt DE laag tijdens het opstarten, ook tegen de 10k-pull-ups op de module.\nA/B: schroefklem op de module zelf, naar RJ45-poort Meter pin 5 (A) en 4 (B) van de Growatt.\nDe A/B-pinnen van de module zitten alleen mechanisch in de busstrip."
 		(exclude_from_sim no)
 		(at 25.4 38.1 0)
 		(effects

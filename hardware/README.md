@@ -68,9 +68,10 @@ Dit zijn de bestaande pinnen uit de firmware; daar verandert niets. GDO2 is niet
 - Door de module aan de onderkant kan de print niet plat liggen: gebruik afstandsbussen van
   minstens 15 mm (bus-header ± 8,5 mm plus de module). De SMA-connector eindigt in v1
   gelijk met de onderrand en steekt er dus niet buiten (zie Wensen voor v2).
-- A en B gaan op de **schroefklem van de module zelf**, naar SYS COM pin 5 (A) en 6 (B) van de
-  Growatt (zie de hoofd-README). De A/B-pinnen van de module zitten alleen mechanisch in de
-  busstrip; op de print zijn ze niet aangesloten.
+- A en B gaan op de **schroefklem van de module zelf**, naar de RJ45-poort **Meter** van de Growatt:
+  pin 5 (A, wit-blauw) en pin 4 (B, blauw), kleuren volgens T568B (zie de hoofd-README).
+  De A/B-pinnen van de module zitten alleen mechanisch in de busstrip; op de print zijn ze niet
+  aangesloten.
 - Schroef de print eerst vast en zet daarna de T-Display erop: de twee bovenste gaten zitten onder
   de T-Display. Een M2,6-schroefkop past eronder op busstrips van ± 8,5 mm.
 
