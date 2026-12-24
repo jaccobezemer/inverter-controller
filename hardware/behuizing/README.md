@@ -48,7 +48,7 @@ De schroefkoppen zitten in de kast achter de print. Steek ze niet verder uit dan
 
 - Geen support nodig. Laaghoogte 0,2 mm, 3 wandlijnen, 15-20 % vulling, bij voorkeur PETG.
 - Onderbak met de achterkant op het bed, deksel met de voorkant op het bed, knopje 2x.
-- Sluit het deksel te strak of te los, verander dan `pas` (nu 0,15 mm per kant).
+- Sluit het deksel te strak of te los, verander dan `pas` (nu 0,10 mm per kant).
 
 ## In elkaar zetten
 

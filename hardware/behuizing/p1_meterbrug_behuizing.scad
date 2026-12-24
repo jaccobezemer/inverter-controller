@@ -19,7 +19,7 @@ dak       = 2.0;
 speling   = 0.5;     // tussen print en wand
 glas_vrij = 0.3;     // tussen glas en deksel
 schroef   = 2.2;     // voorboorgat voor zelftappende M2,6
-pas       = 0.15;    // passing tussen bak en deksel, per kant
+pas       = 0.10;    // passing tussen bak en deksel, per kant
 
 /* [Openingen] */
 usb_b     = 13;      // breed genoeg voor de kunststof stekkerbehuizing
@@ -46,10 +46,11 @@ naad = pz + 4;
 lip  = 3.0;  lip_t = 1.2;
 gaten = [[3, 3], [61, 3], [61, 40.5], [3, 40.5]];
 td   = [1.1, 30.3];                  // T-Display: USB-rand en hartlijn
-venster = [td[0] + 6.66 + 1, td[1] - 12, 47.9, 24];   // glas min 1 mm rondom
+rand    = 2.2;                       // rand van het glas aan de knoppenkant die niets toont
+venster = [td[0] + 6.66 + 1 + rand, td[1] - 12, 47.9 - rand, 24];   // glas min 1 mm rondom, min de rand
 knoppen = [[3.1, 21.0], [3.1, 39.1]];
 flens_d = 4.8;
-knop_z  = td_v + 1.5 + 0.2;          // net boven de knoppen van de T-Display
+knop_z  = td_v + 1.5 + 0.4;          // 0,4 mm boven de knoppen van de T-Display
 flens   = binnen - knop_z - 0.9;     // 0,9 mm slag
 sma_x   = 32;
 sma_z   = pb - sma_hart;
@@ -92,7 +93,7 @@ module onderbak() {
                 union() {
                     linear_extrude(naad) vlak(wand);
                     linear_extrude(naad + lip) vlak(lip_t);
-                    klik(0.55);
+                    klik(0.7);
                 }
                 translate([0, 0, vloer]) linear_extrude(100) vlak(0);
             }
@@ -122,7 +123,7 @@ module deksel() {
         translate([0, 0, naad]) linear_extrude(top - naad) vlak(wand);
         translate([0, 0, naad - 1]) linear_extrude(binnen - naad + 1) vlak(0);
         translate([0, 0, naad - 1]) linear_extrude(lip + 1.2) vlak(lip_t + pas);
-        klik(0.65);
+        klik(0.75);
         openingen();
         // schermvenster, schuin naar buiten
         translate([venster[0], venster[1], binnen - 1]) cube([venster[2], venster[3], 5]);
