@@ -6,6 +6,10 @@ Modi:
   growatt  Lees een Growatt-omvormer uit, input-registers 3000+ ("RTU II", MIN TL-X/XH).
   vpp      Lees een Growatt-omvormer uit, input-registers 31000+ (VPP-protocol).
   raw      Toon ruwe registers: --start N --count N [--fc 3|4].
+  listen   Zend niets, toon alles wat er op de lijn voorbijkomt (test van bedrading en A/B).
+  send     Zend 20 s lang nullen, om met een multimeter te meten of de module zendt. RJ45 LOS van
+           de omvormer: A-B hoort dan van plus naar min te gaan.
+  scan     Zoek een antwoord op adres 1..--max-addr, bij 9600 en 38400 baud.
 
 Gebruik:
   python modbus_poll.py COM5                       # SDM-meter (meterbrug)
@@ -23,6 +27,9 @@ import struct
 import time
 
 import serial
+
+
+PAUSE = 1.0   # s tussen twee vragen aan de omvormer (net als de firmware): die kan een snelle master slecht aan
 
 
 class ModbusError(IOError):
@@ -49,7 +56,7 @@ def read_regs(port, addr, fc, start, count):
     if len(head) < 3:
         raise ModbusError("geen/kort antwoord (%d bytes): %s" % (len(head), head.hex()))
     if head[0] != addr:
-        raise ModbusError("antwoord van ander adres (%d)" % head[0])
+        raise ModbusError("geen geldig antwoord, ontvangen: %s" % (head + port.read(256)).hex(" "))
     if head[1] == fc | 0x80:
         rest = port.read(2)
         frame = head + rest
@@ -57,7 +64,7 @@ def read_regs(port, addr, fc, start, count):
             raise ModbusError("exception %d (1=functie, 2=adres, 3=waarde niet toegestaan)" % head[2])
         raise ModbusError("exception-antwoord met fout CRC: %s" % frame.hex())
     if head[1] != fc:
-        raise ModbusError("onverwachte functiecode 0x%02x" % head[1])
+        raise ModbusError("onverwachte functiecode, ontvangen: %s" % (head + port.read(256)).hex(" "))
     n = head[2]
     rest = port.read(n + 2)
     frame = head + rest
@@ -109,6 +116,7 @@ def poll_sdm(p, a):
 
 def poll_growatt(p, a):
     r = Regs(3000, read_regs(p, a.addr, 0x04, 3000, 55))     # 3000..3054
+    time.sleep(PAUSE)
     t = Regs(3093, read_regs(p, a.addr, 0x04, 3093, 16))     # 3093..3108
     st = r.u16(3000)
     print("status 0x%04x (modus %d, weergave %d)  fout %d/%d  waarsch. %d/%d"
@@ -128,7 +136,9 @@ def poll_growatt(p, a):
 
 def poll_vpp(p, a):
     s = Regs(31000, read_regs(p, a.addr, 0x04, 31000, 14))    # 31000..31013
+    time.sleep(PAUSE)
     pv = Regs(31058, read_regs(p, a.addr, 0x04, 31058, 4))    # 31058..31061
+    time.sleep(PAUSE)
     g = Regs(31100, read_regs(p, a.addr, 0x04, 31100, 26))    # 31100..31125
     print("status %d  fout %d/%d  alarm %d/%d"
           % (s.u16(31000), s.u16(31005), s.u16(31006), s.u16(31007), s.u16(31008)))
@@ -152,7 +162,61 @@ def poll_raw(p, a):
     print()
 
 
-MODES = {"sdm": poll_sdm, "growatt": poll_growatt, "vpp": poll_vpp, "raw": poll_raw}
+# --- Zoeken naar de fout ---------------------------------------------------------
+
+def listen(p, a):
+    """Toon frames (gescheiden door 20 ms stilte) met de uitkomst van de CRC-controle."""
+    print("luisteren op %d baud, Ctrl+C stopt" % p.baudrate)
+    p.timeout = 0.02
+    t_last = time.time()
+    while True:
+        frame = p.read(256)
+        if frame:
+            t_last = time.time()
+            ok = len(frame) >= 4 and crc16_modbus(frame[:-2]) == frame[-2] | (frame[-1] << 8)
+            print("%3d bytes %s  %s" % (len(frame), "CRC goed" if ok else "CRC fout", frame.hex(" ")))
+        elif time.time() - t_last > 5:
+            t_last = time.time()
+            print("... 5 s niets gehoord")
+
+
+def send(p, a):
+    print("20 s zenden: meet nu gelijkspanning, rood op A, zwart op B")
+    t_end = time.time() + 20
+    while time.time() < t_end:
+        p.write(bytes(96))      # 0x00: de lijn is 90 % van de tijd laag
+        p.flush()
+    print("klaar")
+
+
+# (functiecode, register): RTU II, VPP en de oude reeks
+SCAN = [(4, 3000), (4, 31000), (4, 0), (3, 0)]
+
+
+def scan(p, a):
+    p.timeout = 0.4
+    found = 0
+    for baud in (9600, 38400):
+        p.baudrate = baud
+        for addr in range(1, a.max_addr + 1):
+            print("\r%d baud, adres %d   " % (baud, addr), end="", flush=True)
+            for fc, reg in SCAN:
+                req = struct.pack(">BBHH", addr, fc, reg, 1)
+                c = crc16_modbus(req)
+                req += bytes([c & 0xFF, c >> 8])
+                p.reset_input_buffer()
+                p.write(req)
+                resp = p.read(16)
+                if resp.startswith(req):
+                    resp = resp[len(req):]     # echo van de module
+                if resp:
+                    found += 1
+                    print("\r%d baud, adres %d, fc %d, register %d: %s" % (baud, addr, fc, reg, resp.hex(" ")))
+                    time.sleep(PAUSE)
+    print("\rklaar: %s                    " % ("%d keer iets ontvangen" % found if found else "nergens antwoord"))
+
+
+MODES = {"listen": listen, "send": send, "scan": scan, "sdm": poll_sdm, "growatt": poll_growatt, "vpp": poll_vpp, "raw": poll_raw}
 
 
 def main():
@@ -166,11 +230,18 @@ def main():
     ap.add_argument("--start", type=int, default=3000, help="raw: eerste register")
     ap.add_argument("--count", type=int, default=16, help="raw: aantal registers (max 125)")
     ap.add_argument("--fc", type=int, choices=(3, 4), default=4, help="raw: 3 = holding, 4 = input")
+    ap.add_argument("--max-addr", type=int, default=10, help="scan: hoogste adres (max 247)")
     a = ap.parse_args()
     if not 1 <= a.count <= 125:
         ap.error("--count moet 1..125 zijn")
     poll = MODES[a.mode]
-    with serial.Serial(a.port, a.baud, bytesize=8, parity="N", stopbits=1, timeout=0.5) as p:
+    with serial.Serial(a.port, a.baud, bytesize=8, parity="N", stopbits=1, timeout=1.0) as p:
+        if a.mode in ("listen", "send", "scan"):
+            try:
+                poll(p, a)
+            except KeyboardInterrupt:
+                print()
+            return
         while True:
             try:
                 poll(p, a)
