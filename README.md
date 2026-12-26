@@ -156,8 +156,7 @@ hoort daar "1-fase meter (SDM120/SDM230)" bij.
 
 De kolom USB-module is getest op de omvormer; die van de MAX485 volgt uit een test tussen beide modules.
 
-**Let op welke poort je hebt.** De poorten zitten aan de onderkant en een foto met de selfiecamera is
-gespiegeld. Volgorde volgens de handleiding: DRMS-COM, BAT-Meter, SYN-RS485. Op poort Meter toont
+Volgorde van de poorten volgens de handleiding: DRMS-COM, BAT-Meter, SYN-RS485. Op poort Meter toont
 `python tools/modbus_poll.py COM5 --mode listen` vanzelf de vragen van de omvormer.
 
 Pin 4 en 5 zijn het blauwe paar van een gewone UTP-kabel (T568B, de kleuren die de handleiding
