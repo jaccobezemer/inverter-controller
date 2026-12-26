@@ -101,10 +101,13 @@ Dit is een volledige herbouw; de bestaande `sdkconfig` is al bijgewerkt.
   CRC, exceptions, verkeerd adres, verouderde data). Zie `test/test_core.c`.
 - `main.c` is gecontroleerd tegen de headers van ESP-IDF v5.3.2 (syntaxis en types), maar
   **nog niet gebouwd of op hardware gedraaid**.
-- **Niet geverifieerd:** welke registers de XH2 opvraagt, welke baudrate en welk slave-adres hij
-  verwacht, en of hij een nagebootste SDM accepteert. Een vergelijkbaar project werkt met een
-  Growatt MIC TL-X; voor de XH2 is dat niet bevestigd. Daarom logt de meterbrug elk register
-  dat de omvormer vraagt en dat niet in de map staat (zie "In bedrijf nemen").
+- Getest op een MIN 4200TL-XH2 (AL1.0, RJ45) met `tools/modbus_poll.py` en een USB-RS485-module,
+  2026-12-26: de omvormer accepteert een nagebootste SDM 1-fase meter op adres 1, 9600 8N1. Hij
+  vraagt elke 100 ms een van de blokken 0x0000 (14), 0x0012 (14), 0x0046 (10) en 0x0156 (4); die
+  zitten allemaal in de firmware. Een antwoord binnen 1-2 ms accepteerde hij niet (waarschuwing
+  401), na 20 ms wel; de firmware wacht daarom ook zo'n 20 ms (`REPLY_DELAY_MS`).
+- **Nog niet getest:** de meterbrug zelf op de omvormer, en het begrenzen (limiet onder 100 %).
+  Registers die de omvormer vraagt en die niet in de map staan, komen in de log.
 
 ## Hardware
 
@@ -146,10 +149,16 @@ hoort daar "1-fase meter (SDM120/SDM230)" bij.
 **RJ45-uitvoering: de meterbrug gaat op de poort "Meter".** RJ45-handleiding, hoofdstuk 16
 (aansluitschema's per meter, p. 59-60), voor zowel de SDM120CT-MA als de andere 1-fase meter:
 
-| RJ45-pin poort Meter | Kleur (T568B) | Signaal | RS485-module |
-|---|---|---|---|
-| 5 | wit-blauw | RS485A | A |
-| 4 | blauw | RS485B | B |
+| RJ45-pin poort Meter | Kleur (T568B) | Signaal | USB-module (opdruk juist) | MAX485-module (opdruk omgekeerd) |
+|---|---|---|---|---|
+| 5 | wit-blauw | RS485A (+) | A | **B** |
+| 4 | blauw | RS485B (−) | B | **A** |
+
+De kolom USB-module is getest op de omvormer; die van de MAX485 volgt uit een test tussen beide modules.
+
+**Let op welke poort je hebt.** De poorten zitten aan de onderkant en een foto met de selfiecamera is
+gespiegeld. Volgorde volgens de handleiding: DRMS-COM, BAT-Meter, SYN-RS485. Op poort Meter toont
+`python tools/modbus_poll.py COM5 --mode listen` vanzelf de vragen van de omvormer.
 
 Pin 4 en 5 zijn het blauwe paar van een gewone UTP-kabel (T568B, de kleuren die de handleiding
 ook bij de BAT-poort gebruikt). Een UTP-kabel met aan één kant een RJ45-stekker is dus genoeg; de
@@ -177,7 +186,7 @@ noemen pin 5/6. Daar: proberen en kijken of "Omvormer pollt" ja wordt.
 | Menu / instelling | Waarde |
 |---|---|
 | Advanced → Export Limit | **Enable meter 1** (meter als bron, niet CT) |
-| Export-limiet | **0 %** (of de gewenste maximale teruglevering) |
+| Export-limiet | **0 %** voor nul op de meter; eerst **100 %** tot Pm en het teken kloppen |
 
 **Instellingen op de meterbrug** (webpagina, Instellingen):
 
@@ -193,8 +202,9 @@ bijstellen: zie "In bedrijf nemen".
 ## Omvormer uitlezen en naar Home Assistant sturen
 
 De meterbrug kan de omvormer ook zelf uitlezen, via een **tweede RS485-module** op een eigen UART. Dit
-staat los van de nagebootste meter en er wordt niets naar de omvormer geschreven. **Nog niet
-getest op de XH2.**
+staat los van de nagebootste meter en er wordt niets naar de omvormer geschreven. Poort SYN met deze
+registers is op de MIN 4200TL-XH2 getest met `modbus_poll.py --mode growatt`; de meterbrug zelf **nog
+niet**.
 
 | T-Display S3 | Tweede MAX485-module | menuconfig |
 |---|---|---|
@@ -424,10 +434,12 @@ Daarna kan een nieuwe versie ook via de webpagina (zie "Webpagina"). Belangrijks
    - `--mode growatt`: input-registers 3000+ (RTU II, MIN TL-X/XH): PV per string, AC, net, opbrengst.
    - `--mode vpp`: input-registers 31000+ (VPP-protocol).
    - `--mode raw --start 3000 --count 60 [--fc 3]`: ruwe registers.
+   - `--mode meter --watt 500 [--auto] [--log bestand]`: speel zelf de meter op poort Meter, met
+     dezelfde registers als de firmware. Pm op het display hoort dan 500 W te tonen.
 
    De registerkaarten komen uit overnames van Growatts protocol-documenten
    ([V1.39](https://0xaha.github.io/Growatt_ModbusTCP/developer/protocol-v139/),
-   [VPP](https://0xaha.github.io/Growatt_ModbusTCP/developer/protocol-vpp/)), niet getest op de XH2.
+   [VPP](https://0xaha.github.io/Growatt_ModbusTCP/developer/protocol-vpp/)). Op de XH2 werkt `--mode growatt` op poort SYN; `--mode vpp` is niet getest.
 4. Aansluiten op de omvormer. In het menu: Advanced → Export Limit → **Enable meter 1**,
    limiet **0 %**.
 5. In de log kijken:

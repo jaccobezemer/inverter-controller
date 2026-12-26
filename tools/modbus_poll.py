@@ -7,6 +7,8 @@ Modi:
   vpp      Lees een Growatt-omvormer uit, input-registers 31000+ (VPP-protocol).
   raw      Toon ruwe registers: --start N --count N [--fc 3|4].
   listen   Zend niets, toon alles wat er op de lijn voorbijkomt (test van bedrading en A/B).
+  meter    Speel zelf de kWh-meter (SDM, 1-fase) en beantwoord de omvormer op poort Meter
+           (pin 5 A, 4 B), met dezelfde registers als de firmware. --watt N (+ = afname).
   send     Zend 20 s lang nullen, om met een multimeter te meten of de module zendt. RJ45 LOS van
            de omvormer: A-B hoort dan van plus naar min te gaan.
   scan     Zoek een antwoord op adres 1..--max-addr, bij 9600 en 38400 baud.
@@ -16,6 +18,7 @@ Gebruik:
   python modbus_poll.py COM5 --mode growatt        # omvormer, poort SYN (pin 3 A, 6 B)
   python modbus_poll.py COM5 --mode vpp            # omvormer, poort RS485 (pin 1 A, 2 B)
   python modbus_poll.py COM5 --mode raw --start 3000 --count 60
+  python modbus_poll.py COM5 --mode meter --watt 500        # de omvormer ziet 500 W afname
 Opties: --addr 1  --baud 9600  --interval 1  --once
 Vereist: pip install pyserial
 
@@ -180,6 +183,131 @@ def listen(p, a):
             print("... 5 s niets gehoord")
 
 
+def sdm_registers(a):
+    """Input-registers van de nagebootste 1-fase meter; gelijk aan input_float() in main/sdm_core.c."""
+    u, w = 230.0, float(a.watt)
+    pf = -1.0 if w < 0 else 1.0
+    r = {0x00: u, 0x06: abs(w) / u, 0x0C: w, 0x12: abs(w), 0x1E: pf, 0x2A: u / 3, 0x2E: abs(w) / u / 3,
+         0x30: abs(w) / u, 0x34: w, 0x38: abs(w), 0x3E: pf, 0x46: 50.0, 0x48: a.kwh_in, 0x4A: a.kwh_out,
+         0x54: w, 0x56: w, 0x156: a.kwh_in + a.kwh_out, 0x180: a.kwh_in, 0x182: a.kwh_out}
+    for z in (0x02, 0x04, 0x08, 0x0A, 0x0E, 0x10, 0x14, 0x16, 0x18, 0x1A, 0x1C, 0x20, 0x22, 0x24, 0x26,
+              0x28, 0x3C, 0x42, 0x4C, 0x4E, 0x158):
+        r[z] = 0.0
+    return r
+
+
+def sdm3_registers(a):
+    """Idem voor een 3-fase meter (SDM630), het vermogen gelijk verdeeld over de fasen."""
+    r = sdm_registers(a)
+    w = a.watt / 3.0
+    for k in range(3):
+        r[0x00 + 2 * k] = 230.0
+        r[0x06 + 2 * k] = abs(w) / 230.0
+        r[0x0C + 2 * k] = w
+        r[0x12 + 2 * k] = abs(w)
+        r[0x1E + 2 * k] = -1.0 if w < 0 else 1.0
+    r[0x2A] = 230.0
+    return r
+
+
+def sdm_holding(addr):
+    """Holding-registers; gelijk aan holding_word() in main/sdm_core.c (zonder serienummer)."""
+    return {0x0A: 60.0, 0x12: 0.0, 0x14: float(addr), 0x1C: 2.0}
+
+
+def sdm_answer(regs, addr, fc, start, count):
+    """Antwoord zoals de firmware: onbekende registers zijn 0. Geeft (frame, lijst onbekende registers)."""
+    data, unknown = b"", []
+    for r in range(start, start + count):
+        if r & ~1 not in regs:
+            unknown.append(r)
+        f = struct.pack(">f", regs.get(r & ~1, 0.0))
+        data += f[2:] if r & 1 else f[:2]
+    resp = bytes([addr, fc, len(data)]) + data
+    c = crc16_modbus(resp)
+    return resp + bytes([c & 0xFF, c >> 8]), unknown
+
+
+# --auto: (adres, wachttijd in ms voor het antwoord), elke zoekronde van de omvormer de volgende.
+# Een echte meter antwoordt niet meteen; Modbus vraagt minstens 3,5 teken stilte (4 ms op 9600).
+METER_TRIES = [(1, 20), (1, 50), (1, 100), (1, 200), (2, 20), (2, 50), (2, 100), (2, 200)]
+ROUND_GAP = 5.0     # s zonder vraag voor ons = nieuwe zoekronde
+FOUND_S = 8.0       # s lang alleen nog vragen voor ons = de omvormer heeft de meter gekozen
+
+
+def meter(p, a):
+    tries = METER_TRIES if a.auto else [(a.addr, a.delay)]
+    inputs = {1: sdm_registers(a), 2: sdm3_registers(a)}
+    k, found = 0, False
+    addr, delay = tries[0]
+    print("speelt SDM-meter, %d baud: %+d W (+ = afname). Ctrl+C stopt" % (p.baudrate, a.watt))
+    print("adres %d, antwoord na %d ms" % (addr, delay))
+    p.timeout = 0.05
+    buf, seen, n, per_addr = b"", set(), 0, {}
+    t0 = t_sum = t_other = time.perf_counter()
+    t_own = None
+    logfile = open(a.log, "w", encoding="utf-8", buffering=1) if a.log else None
+
+    def log(what, text):
+        if logfile:
+            logfile.write("%9.3f %s %s\n" % (time.perf_counter() - t0, what, text))
+
+    log("START", "%s adres %d wacht %d ms, %d W" % (time.strftime("%H:%M:%S"), addr, delay, a.watt))
+    p.reset_input_buffer()                         # oude bytes van voor de start weggooien
+    while True:
+        chunk = p.read(max(1, p.in_waiting))
+        if chunk:
+            log("RX", chunk.hex(" "))
+        buf += chunk
+        i = 0
+        while len(buf) - i >= 8:                   # zoek een vraag van 8 bytes met goede CRC
+            f = buf[i:i + 8]
+            if f[1] not in (3, 4) or crc16_modbus(f[:6]) != f[6] | (f[7] << 8):
+                i += 1
+                continue
+            i += 8
+            now = time.perf_counter()
+            to, fc, start, count = struct.unpack(">BBHH", f[:6])
+            per_addr[to] = per_addr.get(to, 0) + 1
+            if len(tries) > 1 and not found and t_own is not None and now - t_own > ROUND_GAP:
+                k = (k + 1) % len(tries)           # vorige ronde niet gekozen: volgende poging
+                addr, delay = tries[k]
+                t_own, t_other = None, now
+                print("%s probeer adres %d, antwoord na %d ms" % (time.strftime("%H:%M:%S"), addr, delay))
+                log("TRY", "adres %d wacht %d ms" % (addr, delay))
+            if to != addr:
+                t_other = now
+                if (to, fc, start) not in seen:
+                    seen.add((to, fc, start))
+                    print("(vraag voor adres %d: fc %d, register 0x%04X, %d stuks)" % (to, fc, start, count))
+                continue
+            t_own = now
+            if not 1 <= count <= 125:
+                continue
+            table = sdm_holding(addr) if fc == 3 else inputs.get(addr, inputs[1])
+            resp, unknown = sdm_answer(table, addr, fc, start, count)
+            time.sleep(delay / 1000.0)
+            p.write(resp)
+            log("TX", resp.hex(" "))
+            n += 1
+            new = (to, fc, start, "tx") not in seen
+            seen.add((to, fc, start, "tx"))
+            if new or unknown:
+                print("%s fc %d, register 0x%04X, %d stuks -> beantwoord%s"
+                      % (time.strftime("%H:%M:%S"), fc, start, count,
+                         "  ONBEKEND: " + " ".join("0x%04X" % r for r in unknown) if unknown else ""))
+            if not found and now - t_other > FOUND_S:
+                found = True
+                print("*** HERKEND: de omvormer vraagt alleen nog adres %d (antwoord na %d ms) ***" % (addr, delay))
+                log("FOUND", "adres %d wacht %d ms" % (addr, delay))
+        buf = buf[i:]
+        if time.perf_counter() - t_sum > 20:
+            t_sum = time.perf_counter()
+            print("--- laatste 20 s, vragen per adres: %s"
+                  % (", ".join("%d: %dx" % x for x in sorted(per_addr.items())) or "geen"))
+            per_addr.clear()
+
+
 def send(p, a):
     print("20 s zenden: meet nu gelijkspanning, rood op A, zwart op B")
     t_end = time.time() + 20
@@ -216,7 +344,7 @@ def scan(p, a):
     print("\rklaar: %s                    " % ("%d keer iets ontvangen" % found if found else "nergens antwoord"))
 
 
-MODES = {"listen": listen, "send": send, "scan": scan, "sdm": poll_sdm, "growatt": poll_growatt, "vpp": poll_vpp, "raw": poll_raw}
+MODES = {"listen": listen, "meter": meter, "send": send, "scan": scan, "sdm": poll_sdm, "growatt": poll_growatt, "vpp": poll_vpp, "raw": poll_raw}
 
 
 def main():
@@ -231,12 +359,19 @@ def main():
     ap.add_argument("--count", type=int, default=16, help="raw: aantal registers (max 125)")
     ap.add_argument("--fc", type=int, choices=(3, 4), default=4, help="raw: 3 = holding, 4 = input")
     ap.add_argument("--max-addr", type=int, default=10, help="scan: hoogste adres (max 247)")
+    ap.add_argument("--watt", type=int, default=500, help="meter: gemeld vermogen, + = afname, - = teruglevering")
+    ap.add_argument("--kwh-in", type=float, default=0.0, help="meter: meterstand afname")
+    ap.add_argument("--kwh-out", type=float, default=0.0, help="meter: meterstand teruglevering")
+    ap.add_argument("--delay", type=int, default=50, help="meter: wachttijd voor het antwoord (ms)")
+    ap.add_argument("--auto", action="store_true",
+                    help="meter: probeer vanzelf adres 1 en 2 met verschillende wachttijden")
+    ap.add_argument("--log", default="", help="meter: schrijf alle bytes met tijd (s) naar dit bestand")
     a = ap.parse_args()
     if not 1 <= a.count <= 125:
         ap.error("--count moet 1..125 zijn")
     poll = MODES[a.mode]
     with serial.Serial(a.port, a.baud, bytesize=8, parity="N", stopbits=1, timeout=1.0) as p:
-        if a.mode in ("listen", "send", "scan"):
+        if a.mode in ("listen", "meter", "send", "scan"):
             try:
                 poll(p, a)
             except KeyboardInterrupt:

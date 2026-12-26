@@ -560,6 +560,11 @@ static void log_unknown_once(const mb_info_t *i)
              i->function, i->start, i->count, i->first_unknown);
 }
 
+// Extra wait before the answer, on top of the frame gap (about 7 ms at 9600 baud). A MIN 4200TL-XH2
+// rejected the meter (warning 401) when the answer started 1-2 ms after the request and accepted it
+// after 20 ms. It polls every 100 ms once it has accepted the meter and gives up after 600 ms.
+#define REPLY_DELAY_MS 13
+
 static void modbus_task(void *arg)
 {
     (void)arg;
@@ -631,6 +636,7 @@ static void modbus_task(void *arg)
             if (!fresh) s_stats.ignored_stale++;
             continue;
         }
+        vTaskDelay(pdMS_TO_TICKS(REPLY_DELAY_MS));
         uart_write_bytes(port, resp, rl);
         uart_wait_tx_done(port, pdMS_TO_TICKS(100));
         s_stats.answered++;
