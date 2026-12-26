@@ -128,9 +128,8 @@ def poll_growatt(p, a):
           % (r.u32(3001) / 10,
              r.u16(3003) / 10, r.u16(3004) / 10, r.u32(3005) / 10,
              r.u16(3007) / 10, r.u16(3008) / 10, r.u32(3009) / 10))
-    print("  AC %.1f W  net %.1f V %.1f A %.2f Hz | naar huis %.1f W  naar net %.1f W"
-          % (r.u32(3023) / 10, r.u16(3026) / 10, r.u16(3027) / 10, r.u16(3025) / 100,
-             r.u32(3041) / 10, r.u32(3043) / 10))
+    print("  AC %.1f W  net %.1f V %.1f A %.2f Hz"
+          % (r.u32(3023) / 10, r.u16(3026) / 10, r.u16(3027) / 10, r.u16(3025) / 100))
     print("  opbrengst vandaag %.1f kWh  totaal %.1f kWh | temp %.1f / %.1f C"
           % (r.u32(3049) / 10, r.u32(3051) / 10, t.s16(3093) / 10, t.s16(3094) / 10))
 
@@ -142,17 +141,15 @@ def poll_vpp(p, a):
     time.sleep(PAUSE)
     pv = Regs(31058, read_regs(p, a.addr, 0x04, 31058, 4))    # 31058..31061
     time.sleep(PAUSE)
-    g = Regs(31100, read_regs(p, a.addr, 0x04, 31100, 26))    # 31100..31125
+    g = Regs(31100, read_regs(p, a.addr, 0x04, 31100, 15))    # 31100..31114
     print("status %d  fout %d/%d  alarm %d/%d"
           % (s.u16(31000), s.u16(31005), s.u16(31006), s.u16(31007), s.u16(31008)))
     print("  PV %.1f W | PV1 %.1f V %.1f A | PV2 %.1f V %.1f A | PV totaal %.1f kWh"
           % (pv.s32(31058) / 10, s.s16(31010) / 10, s.s16(31011) / 10,
              s.s16(31012) / 10, s.s16(31013) / 10, pv.u32(31060) / 10))
-    print("  actief %.1f W (+ = export)  net %.1f V %.2f Hz %.1f A | meter %.1f W (+ = import) | temp %.1f C"
+    print("  actief %.1f W (+ = export)  net %.1f V %.2f Hz %.1f A | temp %.1f C"
           % (g.s32(31100) / 10, g.u16(31106) / 10, g.u16(31105) / 100, g.s16(31109) / 10,
-             g.s32(31112) / 10, g.s16(31114) / 10))
-    print("  naar huis vandaag %.1f / totaal %.1f kWh | naar net vandaag %.1f / totaal %.1f kWh"
-          % (g.u32(31118) / 10, g.u32(31120) / 10, g.u32(31122) / 10, g.u32(31124) / 10))
+             g.s16(31114) / 10))
 
 
 # --- Ruw ----------------------------------------------------------------------

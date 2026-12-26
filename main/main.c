@@ -777,8 +777,6 @@ static void web_inverter(cJSON *groups)
         webui_item(g, "AC-vermogen", "%s W", fnum(a, sizeof(a), v->ac_w, "%.0f"));
         webui_item(g, "Net", "%s V, %s A, %s Hz", fnum(a, sizeof(a), v->grid_v, "%.1f"),
                    fnum(b, sizeof(b), v->grid_a, "%.1f"), fnum(c, sizeof(c), v->grid_hz, "%.2f"));
-        webui_item(g, "Afname / teruglevering volgens omvormer", "%s / %s W",
-                   fnum(a, sizeof(a), v->to_user_w, "%.0f"), fnum(b, sizeof(b), v->to_grid_w, "%.0f"));
         webui_item(g, "Opbrengst vandaag / totaal", "%s / %s kWh", fnum(a, sizeof(a), v->e_today_kwh, "%.1f"),
                    fnum(b, sizeof(b), v->e_total_kwh, "%.1f"));
         webui_item(g, "Temperatuur", "%s °C", fnum(a, sizeof(a), v->temp_c, "%.1f"));

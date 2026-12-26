@@ -22,7 +22,6 @@ typedef struct {
     float pv_v[2], pv_a[2], pv_str_w[2];
     float ac_w;                    // AC power of the inverter
     float grid_v, grid_a, grid_hz;
-    float to_user_w, to_grid_w;    // power from / to the grid, as the inverter sees its meter
     float e_today_kwh, e_total_kwh;
     float temp_c;
 } gw_values_t;

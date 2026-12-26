@@ -22,7 +22,7 @@ void gw_values_clear(gw_values_t *v)
     v->status = 0;
     v->fault = v->warning = -1;
     v->pv_w = v->ac_w = v->grid_v = v->grid_a = v->grid_hz = NAN;
-    v->to_user_w = v->to_grid_w = v->e_today_kwh = v->e_total_kwh = v->temp_c = NAN;
+    v->e_today_kwh = v->e_total_kwh = v->temp_c = NAN;
     for (int i = 0; i < 2; i++) v->pv_v[i] = v->pv_a[i] = v->pv_str_w[i] = NAN;
 }
 
@@ -48,8 +48,6 @@ static void decode_rtu2(int block, const uint16_t *regs, gw_values_t *v)
         v->grid_hz = (float)r[25] / 100.0f;
         v->grid_v = u16_01(r[26]);
         v->grid_a = u16_01(r[27]);
-        v->to_user_w = u32_01(&r[41]);
-        v->to_grid_w = u32_01(&r[43]);
         v->e_today_kwh = u32_01(&r[49]);
         v->e_total_kwh = u32_01(&r[51]);
     } else if (block == 1) {
@@ -77,9 +75,6 @@ static void decode_vpp(int block, const uint16_t *regs, gw_values_t *v)
         v->grid_hz = (float)r[5] / 100.0f;
         v->grid_v = u16_01(r[6]);
         v->grid_a = s16_01(r[9]);
-        float meter = s32_01(&r[12]);        // + = from the grid
-        v->to_user_w = meter > 0 ? meter : 0;
-        v->to_grid_w = meter < 0 ? -meter : 0;
         v->temp_c = s16_01(r[14]);
     } else if (block == 2) {
         v->pv_w = s32_01(&regs[0]);          // 31058

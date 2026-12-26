@@ -43,8 +43,6 @@ static const sensor_t SENSORS[] = {
     {"grid_voltage", "Netspanning", "V", "voltage", "measurement", 1, P_ALL, V(grid_v)},
     {"grid_current", "Netstroom", "A", "current", "measurement", 1, P_ALL, V(grid_a)},
     {"grid_frequency", "Netfrequentie", "Hz", "frequency", "measurement", 2, P_ALL, V(grid_hz)},
-    {"from_grid_power", "Afname volgens omvormer", "W", "power", "measurement", 0, P_ALL, V(to_user_w)},
-    {"to_grid_power", "Teruglevering volgens omvormer", "W", "power", "measurement", 0, P_ALL, V(to_grid_w)},
     {"energy_today", "Opbrengst vandaag", "kWh", "energy", "total_increasing", 1, P_RTU2, V(e_today_kwh)},
     {"energy_total", "Opbrengst totaal", "kWh", "energy", "total_increasing", 1, P_ALL, V(e_total_kwh)},
     {"temperature", "Temperatuur", "\u00b0C", "temperature", "measurement", 1, P_ALL, V(temp_c)},
