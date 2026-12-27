@@ -6,6 +6,8 @@
 //     value packet as the radio, broadcast)
 // Optional: reads the inverter over a second RS485 bus (growatt.h) and publishes the values to Home
 // Assistant (ha_mqtt.h).
+// Optional: central control (regel.h), the inverter is curtailed only when the Sessy battery (sessy.h)
+// does not take the surplus any more.
 // Web page on port 80 (webui.h): status, settings, firmware update over WiFi.
 
 #include <inttypes.h>
@@ -40,7 +42,9 @@
 #include "p1_radio.h"
 #include "radio_config.h"
 #include "radio_crypt.h"
+#include "regel.h"
 #include "sdm_core.h"
+#include "sessy.h"
 #include "settings.h"
 #include "webui.h"
 #include "wifi_setup.h"
@@ -55,6 +59,7 @@ static sdm_values_t s_vals;
 static int64_t s_vals_us = 0;          // esp_timer time of last good telegram (0 = never)
 static sdm_config_t s_cfg;
 static dsmr_values_t s_dsmr;           // last good telegram, for the display
+static regel_t s_regel;                // central control (under s_lock)
 static bool s_wifi_up = false;         // these three under s_lock
 static char s_ip[16] = "";
 static bool s_setup_mode = false;     // no WiFi credentials: SoftAP + web form
@@ -204,11 +209,40 @@ static void mdns_setup(void)
     }
 }
 
+// Highest charge power: as set in the Sessy itself, or our own setting when it does not tell.
+static float sessy_max_w(const sessy_state_t *s)
+{
+    return s->max_w > 0.0f ? s->max_w : (float)g_set.sessy_max;
+}
+
+// Central control: replace the net power by what the inverter should see (regel.h). The energy
+// registers and the voltages stay the real ones.
+static void control_apply(dsmr_values_t *d)
+{
+    sessy_state_t ses;
+    sessy_get(&ses);
+    const regel_sessy_t in = {.ok = ses.fresh, .full = ses.full, .idle = ses.idle, .soc = ses.soc, .charge_w = ses.charge_w};
+    const regel_cfg_t c = {.max_charge_w = sessy_max_w(&ses), .margin_w = (float)g_set.ctl_margin,
+                           .gain = (float)g_set.ctl_gain / 100.0f};
+    float net = dsmr_net_power_w(d);
+    if (isnan(net)) return;
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    float show = regel_step(&s_regel, &c, &in, net, esp_timer_get_time() / 1000);
+    xSemaphoreGive(s_lock);
+    show -= s_cfg.offset_w;       // the offset setting does not apply here: ctl_margin takes its place
+    d->p_import_w = show > 0.0f ? show : 0.0f;
+    d->p_export_w = show < 0.0f ? -show : 0.0f;
+    // 3-phase meter: the total is spread evenly over the phases
+    for (int k = 0; k < 3; k++) d->p_import_l_w[k] = d->p_export_l_w[k] = d->i_l_a[k] = NAN;
+}
+
 // Common path for all links: P1 values -> SDM register values.
 static bool accept_p1_values(const dsmr_values_t *d, p1_source_t src)
 {
     sdm_values_t v;
-    if (!sdm_values_from_dsmr(d, &s_cfg, &v)) return false;
+    dsmr_values_t shown = *d;
+    if (g_set.ctl) control_apply(&shown);
+    if (!sdm_values_from_dsmr(&shown, &s_cfg, &v)) return false;
     int64_t now = esp_timer_get_time();
     xSemaphoreTake(s_lock, portMAX_DELAY);
     s_vals = v;
@@ -793,6 +827,40 @@ static void web_inverter(cJSON *groups)
     }
 }
 
+// Central control: what it does now and what the Sessy reports.
+static void web_control(cJSON *groups)
+{
+    static const char *const STATE[] = {
+        [REGEL_NODATA] = "omvormer regelt op nul: geen gegevens van de Sessy",
+        [REGEL_FREE] = "omvormer vrij, de Sessy regelt",
+        [REGEL_FULL] = "omvormer wordt geknepen: Sessy vol",
+        [REGEL_MAX] = "omvormer wordt geknepen: Sessy laadt op zijn maximum",
+        [REGEL_NOTAKE] = "omvormer wordt geknepen: Sessy neemt het overschot niet op",
+        [REGEL_IDLE] = "omvormer regelt op nul: Sessy staat op IDLE",
+    };
+    sessy_state_t s;
+    sessy_get(&s);
+    xSemaphoreTake(s_lock, portMAX_DELAY);
+    regel_state_t st = s_regel.state;
+    xSemaphoreGive(s_lock);
+    cJSON *g = webui_group(groups, "Regeling (Sessy en omvormer)");
+    webui_item(g, "Stand", "%s", STATE[st]);
+    if (s.addr[0]) webui_item(g, "Sessy adres", "%s (%s)", s.addr, s.found ? "zelf gevonden" : "ingevuld");
+    if (!s.seen) {
+        webui_item(g, "Sessy", "nog niets ontvangen");
+    } else {
+        webui_item(g, "Sessy geladen", "%.0f %%", (double)s.soc * 100.0);
+        webui_item(g, "Sessy vermogen", "%.0f W (%s)", fabs((double)s.charge_w),
+                   s.charge_w > 0 ? "laden" : s.charge_w < 0 ? "ontladen" : "rust");
+        webui_item(g, "Sessy maximaal vermogen", "%.0f W (%s)", (double)sessy_max_w(&s),
+                   s.max_w > 0.0f ? "uit de Sessy" : "uit de instellingen");
+        webui_item(g, "Sessy strategie / toestand", "%s / %s", s.strategy[0] ? s.strategy : "--", s.state);
+        webui_item(g, "Laatste data", "%.1f s geleden%s", (double)s.age_ms / 1000.0, s.fresh ? "" : " (VERLOPEN)");
+    }
+    webui_item(g, "Gelukt / mislukt", "%lu / %lu", (unsigned long)s.ok, (unsigned long)s.failed);
+    if (s.error[0]) webui_item(g, "Laatste fout", "%s", s.error);
+}
+
 static void web_status(cJSON *groups)
 {
     static display_snapshot_t s;          // called from the single httpd task only
@@ -826,6 +894,7 @@ static void web_status(cJSON *groups)
     webui_item(g, "CRC-fout of ruis / ander adres / exceptions", "%lu / %lu / %lu", (unsigned long)s.crc_err,
                (unsigned long)s.other_addr, (unsigned long)s.exceptions);
 
+    if (g_set.ctl) web_control(groups);
     if (g_set.inv) web_inverter(groups);
 
     g = webui_group(groups, "Radio (CC1101)");
@@ -931,6 +1000,8 @@ static void net_services_start(void)
     } else {
         espnow_setup();
     }
+    // Always started: the control can be switched on without a restart. Asks nothing while it is off.
+    if (!set_standalone()) sessy_start(g_set.sessy_host, g_set.sessy_user, g_set.sessy_pass, &g_set.ctl);
     // Needs a WiFi connection; without one the inverter values are only on the status page.
     if (g_set.inv && g_set.mqtt && !set_standalone())
         ha_mqtt_start(g_set.mqtt_host, (int)g_set.mqtt_port, g_set.mqtt_user, g_set.mqtt_pass, g_set.hostname,

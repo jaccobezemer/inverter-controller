@@ -64,6 +64,7 @@ static const char *const OPT_INV[] = {"Poort SYN, pin 3 (A) en 6 (B)", "Poort RS
 #define G_NET   "Netwerk"
 #define G_P1    "P1-ontvangst"
 #define G_METER "Meter naar de omvormer"
+#define G_CTL   "Regeling"
 #define G_INV   "Omvormer uitlezen"
 #define G_DISP  "Scherm"
 
@@ -115,7 +116,33 @@ static const cfg_field_t FIELDS[] = {
      .label = "Teken omkeren (normaal: + = afname van het net)"},
     {.key = "offset", .type = CFG_INT, .ptr = &g_set.offset_w, .def = CONFIG_SDM_OFFSET_W, .min = -500, .max = 500,
      .group = G_METER, .label = "Offset op netto vermogen (W)",
-     .help = "Positief = de omvormer knijpt iets meer af (kleine afnamemarge)."},
+     .help = "Positief = de omvormer knijpt iets meer af (kleine afnamemarge). Telt niet mee als de regeling "
+             "hieronder aan staat."},
+    {.key = "ctl", .type = CFG_BOOL, .ptr = &g_set.ctl, .def = 0, .group = G_CTL, .flags = CFG_F_LIVE,
+     .label = "Omvormer pas knijpen als de Sessy het niet meer opneemt",
+     .help = "Werkt direct. Zet Exportlimit op de omvormer dan op Meter en 0 %. Zolang de Sessy kan laden, ziet "
+             "de omvormer altijd verbruik en levert hij voluit. Pas als de Sessy vol is of op zijn maximum laadt, "
+             "krijgt hij de echte waarde. Antwoordt de Sessy niet, dan ook. Uit: altijd de echte waarde."},
+    {.key = "ses_host", .type = CFG_STR, .ptr = g_set.sessy_host, .def_s = "", .max = 63, .group = G_CTL,
+     .flags = CFG_F_SUB, .label = "IP-adres van de Sessy (mag leeg blijven)", .show = "ctl=1",
+     .help = "Leeg = de batterij wordt zelf op het netwerk gezocht. Alleen invullen als dat niet lukt: het adres "
+             "van de batterij, niet van de P1-meter van Sessy."},
+    {.key = "ses_user", .type = CFG_STR, .ptr = g_set.sessy_user, .def_s = "", .max = 32, .group = G_CTL,
+     .flags = CFG_F_SUB, .label = "Gebruikersnaam (sticker op de Sessy)", .show = "ctl=1"},
+    {.key = "ses_pass", .type = CFG_STR, .ptr = g_set.sessy_pass, .def_s = "", .max = 64, .group = G_CTL,
+     .flags = CFG_F_SUB | CFG_F_SECRET, .label = "Wachtwoord (sticker op de Sessy)", .show = "ctl=1"},
+    {.key = "ses_max", .type = CFG_INT, .ptr = &g_set.sessy_max, .def = 2200, .min = 400, .max = 10000,
+     .group = G_CTL, .flags = CFG_F_SUB, .label = "Maximaal laadvermogen (W), reserve", .show = "ctl=1",
+     .help = "Wordt elke minuut uit de Sessy gelezen. Deze waarde geldt alleen als dat niet lukt; op de "
+             "statuspagina staat welke gebruikt wordt."},
+    {.key = "ctl_mrg", .type = CFG_INT, .ptr = &g_set.ctl_margin, .def = 50, .min = 0, .max = 200, .group = G_CTL,
+     .flags = CFG_F_SUB | CFG_F_SLIDER | CFG_F_LIVE, .label = "Teruglevering die overblijft tijdens knijpen (W)",
+     .show = "ctl=1",
+     .help = "Werkt direct. Hierdoor blijft de Sessy op zijn maximum laden. Met 0 gaan de Sessy en de omvormer "
+             "weer tegelijk op nul regelen."},
+    {.key = "ctl_gain", .type = CFG_INT, .ptr = &g_set.ctl_gain, .def = 25, .min = 5, .max = 100, .group = G_CTL,
+     .flags = CFG_F_SUB | CFG_F_SLIDER | CFG_F_LIVE, .label = "Reactie van de omvormer (%)", .show = "ctl=1",
+     .help = "Werkt direct. Lager = rustiger, hoger = sneller. Schommelt het vermogen tijdens knijpen, zet hem lager."},
     {.key = "inv", .type = CFG_BOOL, .ptr = &g_set.inv, .def = 0, .group = G_INV,
      .label = "Omvormer uitlezen (tweede RS485-module)",
      .help = "Alleen lezen, er wordt niets naar de omvormer geschreven. Staat los van de meter hierboven."},

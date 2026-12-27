@@ -106,7 +106,10 @@ Dit is een volledige herbouw; de bestaande `sdkconfig` is al bijgewerkt.
   vraagt elke 100 ms een van de blokken 0x0000 (14), 0x0012 (14), 0x0046 (10) en 0x0156 (4); die
   zitten allemaal in de firmware. Een antwoord binnen 1-2 ms accepteerde hij niet (waarschuwing
   401), na 20 ms wel; de firmware wacht daarom ook zo'n 20 ms (`REPLY_DELAY_MS`).
-- **Nog niet getest:** de meterbrug zelf op de omvormer, en het begrenzen (limiet onder 100 %).
+- De meterbrug zelf werkt op poort Meter: 10 vragen per seconde, alle beantwoord, Pm op het display
+  klopt met het verbruik en waarschuwing 401 verdwijnt (limiet op 100 %).
+- Het uitlezen van de omvormer via de tweede RS485-module op poort SYN werkt ook, tegelijk met de meter.
+- **Nog niet getest:** het teken bij teruglevering en het begrenzen (limiet onder 100 %).
   Registers die de omvormer vraagt en die niet in de map staan, komen in de log.
 
 ## Hardware
@@ -149,12 +152,10 @@ hoort daar "1-fase meter (SDM120/SDM230)" bij.
 **RJ45-uitvoering: de meterbrug gaat op de poort "Meter".** RJ45-handleiding, hoofdstuk 16
 (aansluitschema's per meter, p. 59-60), voor zowel de SDM120CT-MA als de andere 1-fase meter:
 
-| RJ45-pin poort Meter | Kleur (T568B) | Signaal | USB-module (opdruk juist) | MAX485-module (opdruk omgekeerd) |
-|---|---|---|---|---|
-| 5 | wit-blauw | RS485A (+) | A | **B** |
-| 4 | blauw | RS485B (−) | B | **A** |
-
-De kolom USB-module is getest op de omvormer; die van de MAX485 volgt uit een test tussen beide modules.
+| RJ45-pin poort Meter | Kleur (T568B) | Signaal | Klem op de RS485-module |
+|---|---|---|---|
+| 5 | wit-blauw | RS485A (+) | **A** |
+| 4 | blauw | RS485B (−) | **B** |
 
 Volgorde van de poorten volgens de handleiding: DRMS-COM, BAT-Meter, SYN-RS485. Op poort Meter toont
 `python tools/modbus_poll.py COM5 --mode listen` vanzelf de vragen van de omvormer.
@@ -171,14 +172,6 @@ noemen pin 5/6. Daar: proberen en kijken of "Omvormer pollt" ja wordt.
 
 - Gebruik twisted pair (bv. één paar uit een UTP-kabel), A en B in hetzelfde paar. Bij korte
   afstand is een GND-draad niet nodig.
-- **Ga niet blind af op de letters A en B.** De MAX485-datasheet noemt A de niet-inverterende
-  lijn (+) en B de inverterende (−); de Modbus-specificatie juist andersom (A = D0 = −,
-  B = D1 = +). Goedkope modules volgen de ene of de andere conventie, of hebben een foute opdruk.
-  Gezien bij de test met een tweede RS485-module (auto-richting, opdruk "A+" en "B-"): het werkte
-  pas met A van de ene op B van de andere.
-- Sluit eerst aan volgens de opdruk. Komen er geen polls (of alleen "CRC-fout of ruis"), verwissel
-  dan A en B. Verkeerd om aansluiten maakt niets kapot. Verwisseld kan het er ook zo uitzien dat
-  er helemaal niets binnenkomt (polls en CRC-fout blijven 0).
 
 **Instellingen op de XH2** (display of ShinePhone-app):
 
@@ -186,6 +179,7 @@ noemen pin 5/6. Daar: proberen en kijken of "Omvormer pollt" ja wordt.
 |---|---|
 | Advanced → Export Limit | **Enable meter 1** (meter als bron, niet CT) |
 | Export-limiet | **0 %** voor nul op de meter; eerst **100 %** tot Pm en het teken kloppen |
+| Power Sensor | **uit**: niet nodig, Export Limit op Meter is genoeg |
 
 **Instellingen op de meterbrug** (webpagina, Instellingen):
 
@@ -201,9 +195,8 @@ bijstellen: zie "In bedrijf nemen".
 ## Omvormer uitlezen en naar Home Assistant sturen
 
 De meterbrug kan de omvormer ook zelf uitlezen, via een **tweede RS485-module** op een eigen UART. Dit
-staat los van de nagebootste meter en er wordt niets naar de omvormer geschreven. Poort SYN met deze
-registers is op de MIN 4200TL-XH2 getest met `modbus_poll.py --mode growatt`; de meterbrug zelf **nog
-niet**.
+staat los van de nagebootste meter en er wordt niets naar de omvormer geschreven. Getest op
+de MIN 4200TL-XH2, poort SYN: zowel met `modbus_poll.py --mode growatt` als met de meterbrug zelf.
 
 | T-Display S3 | Tweede MAX485-module | menuconfig |
 |---|---|---|
@@ -217,12 +210,9 @@ Deler: RO → 10 kΩ → GPIO18, en GPIO18 → 20 kΩ → GND.
 
 | Omvormer, poort **SYN** | Kleur (T568B) | Klem op de MAX485-module |
 |---|---|---|
-| pin 3 (RS485A2, +) | groen-wit | **B** |
-| pin 6 (RS485B2, −) | groen | **A** |
+| pin 3 (RS485A2, +) | groen-wit | **A** |
+| pin 6 (RS485B2, −) | groen | **B** |
 
-- A en B lijken hier verwisseld, maar dat komt door de opdruk van de MAX485-module. Tegen een
-  module met gemeten juiste opdruk (A = plus) werkte hij alleen met A op B. Komt er geen
-  antwoord, wissel ze dan één keer.
 - Een module met automatische richting kan ook: RXD op GPIO17, TXD op GPIO18, GPIO3 los laten. Op
   3,3 V is de deler niet nodig.
 - Op print v1 zijn GPIO3, 17 en 18 niet aangesloten: gebruik losse draadjes.
@@ -249,6 +239,40 @@ webpagina; MQTT zelf gaat zonder TLS over het eigen netwerk.
 - Met "Zonder WiFi-verbinding" aan is er geen MQTT; de waarden staan dan alleen op de statuspagina.
 - Het VPP-protocol heeft voor zover bekend geen "Opbrengst vandaag"; die sensor is er dan niet.
 - Uploaden naar PVOutput doet Home Assistant, niet de meterbrug.
+
+## Regeling: eerst de Sessy, dan de omvormer
+
+Een thuisaccu en een omvormer die allebei op nul op de meter regelen, werken elkaar tegen. Met deze
+regeling (webpagina, Instellingen, blok **Regeling**) is de meterbrug de baas. Hij leest elke 2 s de
+Sessy uit via de lokale API en bepaalt wat de omvormer op poort Meter te zien krijgt:
+
+| Situatie | De omvormer ziet | Gevolg |
+|---|---|---|
+| Sessy kan nog laden | altijd minstens 200 W afname | levert voluit; de Sessy regelt zelf op nul |
+| Sessy vol, of laadt op zijn maximum terwijl er teruglevering is | de echte waarde | wordt geknepen |
+| Langer dan 15 s teruglevering terwijl de Sessy niet meer gaat laden (bv. zelf lager begrensd) | de echte waarde | wordt geknepen |
+| Sessy staat op IDLE, bv. door SessyPilot terwijl de auto laadt | de echte waarde | levert voluit aan huis en auto; alleen bij een overschot geknepen |
+| Sessy 20 s niet bereikbaar | de echte waarde | wordt geknepen |
+
+- **Op de omvormer:** Export Limit op Meter en **0 %**. Op 100 % doet de regeling niets.
+- **Nodig:** gebruikersnaam en wachtwoord van de sticker op de Sessy, en WiFi. De Sessy staat op nul op
+  de meter (NOM). De meterbrug leest alleen en verandert niets in de Sessy.
+- **Adres:** de batterij wordt zelf gevonden via mDNS (`_http._tcp`, naam begint met `sessy`, TXT
+  `device=Sessy Dongle`), en opnieuw gezocht als hij niet meer antwoordt. Lukt dat niet, vul dan het
+  IP-adres van de batterij in (niet dat van zijn P1-meter).
+- **Maximaal laadvermogen:** elke minuut gelezen uit de Sessy (`max_power` in `/api/v1/system/settings`;
+  staat niet in de officiële API-beschrijving). Lukt dat niet, dan geldt de waarde uit de instellingen.
+- **Teruglevering tijdens knijpen** (standaard 50 W): de omvormer houdt dit aan, zodat de Sessy een
+  overschot blijft zien en op zijn maximum blijft laden.
+- **Reactie van de omvormer** (standaard 25 %): het deel van de afwijking dat de omvormer te zien
+  krijgt. Hij vraagt de meter 10x per seconde, de P1-meter ververst 1x per seconde; met de volle
+  afwijking kan hij doorschieten. Schommelt het, zet hem lager.
+- Bij het in- en uitschakelen van grote apparaten blijft er kort afname of teruglevering.
+- Pm op het display van de omvormer is met deze regeling niet het echte verbruik.
+- **Nog niet getest op de omvormer.** De beslissing is doorgerekend in een simulatie op de pc; hoe snel
+  de omvormer echt regelt, is niet bekend.
+
+Bestanden: `main/regel.c/.h` (beslissing, test in `test/test_regel.c`), `main/sessy.c/.h` (uitlezen).
 
 ## Scherm
 
@@ -425,7 +449,7 @@ Daarna kan een nieuwe versie ook via de webpagina (zie "Webpagina"). Belangrijks
    USB-TTL-adapter (FTDI, CP2102, CH340) en een RS485-module die zelf de richting schakelt
    (pinnen GND, RXD, TXD, VCC; geen DE/RE): FTDI-TX op RXD, FTDI-RX op TXD (geen antwoord:
    verwisselen), GND en VCC. Een MAX485-module met DE/RE werkt hier niet, het script stuurt geen
-   DE aan. Let op A/B: zie "Aansluiten op de Growatt MIN 4200TL-XH2".
+   DE aan.
 
    Hetzelfde script leest ook de omvormer zelf uit (Modbus-master, 9600 8N1, adres 1). Volgens
    de RJ45-handleiding (§7.4.1) is poort **SYN pin 3 (A) / 6 (B)** voor monitoring door derden en

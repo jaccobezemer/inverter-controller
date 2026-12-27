@@ -27,6 +27,13 @@ typedef struct {
     int32_t baud;
     int32_t invert_sign;
     int32_t offset_w;
+    int32_t ctl;               // central control: Sessy battery first, then curtail the inverter
+    char sessy_host[64];
+    char sessy_user[33];
+    char sessy_pass[65];
+    int32_t sessy_max;         // W, highest charge power of the Sessy
+    int32_t ctl_margin;        // W, export that remains while curtailing
+    int32_t ctl_gain;          // %, part of the deviation shown to the inverter
     int32_t inv;               // read the inverter over the second RS485 bus
     int32_t inv_proto;         // gw_proto_t
     int32_t inv_addr;
