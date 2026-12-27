@@ -466,11 +466,11 @@ void display_update(const display_snapshot_t *s)
              "%s\n"
              "%s%s"
              "%s\n"
-             "Polls %lu, beantwoord %lu, stil %lu\n"
+             "Polls %lu, antw. %lu, geen P1 %lu\n"
              "CRC-fout %lu, ander adres %lu, exc. %lu",
              net,
              b1, b2, b3, imp, exw, rep, radio, radio2, radio2[0] ? "\n" : "", wifi,
-             (unsigned long)s->polls, (unsigned long)s->answered, (unsigned long)s->ignored_stale,
+             (unsigned long)s->polls, (unsigned long)s->answered, (unsigned long)s->polls_no_p1,
              (unsigned long)s->crc_err, (unsigned long)s->other_addr, (unsigned long)s->exceptions);
     lv_label_set_text(s_lbl_diag, diag);
 

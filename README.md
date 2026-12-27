@@ -253,6 +253,7 @@ Sessy uit via de lokale API en bepaalt wat de omvormer op poort Meter te zien kr
 | Langer dan 15 s teruglevering terwijl de Sessy niet meer gaat laden (bv. zelf lager begrensd) | de echte waarde | wordt geknepen |
 | Sessy staat op IDLE, bv. door SessyPilot terwijl de auto laadt | de echte waarde | levert voluit aan huis en auto; alleen bij een overschot geknepen |
 | Sessy 20 s niet bereikbaar | de echte waarde | wordt geknepen |
+| Geen P1-data | vast 6000 W afname | levert voluit |
 
 - **Op de omvormer:** Export Limit op Meter en **0 %**. Op 100 % doet de regeling niets.
 - **Nodig:** gebruikersnaam en wachtwoord van de sticker op de Sessy, en WiFi. De Sessy staat op nul op
@@ -312,7 +313,7 @@ manier. Staat bij ESP-NOW "Zonder WiFi-verbinding" aan, dan zet verbinden die va
 
 Geen toegang meer tot de pagina (bv. ander netwerk): **houd de rechterknop (GPIO14) 5 s ingedrukt**.
 De gegevens worden gewist en de meterbrug herstart in setup-modus. Een kort druk wisselt alleen het scherm.
-Zolang de setup-modus actief is, antwoordt de meterbrug de omvormer niet (er komt geen P1-data binnen).
+Komt er in setup-modus geen P1-data binnen, dan levert de omvormer voluit (zie "Zonder P1-data").
 
 ## P1-data via de CC1101-radio (primair)
 
@@ -437,7 +438,13 @@ Daarna kan een nieuwe versie ook via de webpagina (zie "Webpagina"). Belangrijks
 | Slave-adres / baudrate | 1 / 9600 | aanpassen als de omvormer iets anders vraagt (zie log) |
 | Teken omkeren | uit | SDM-conventie: + = afname van het net |
 | Offset (W) | 0 | bv. +30 W: de omvormer houdt een kleine afnamemarge aan |
-| Max. leeftijd P1-data | 5000 ms | daarna antwoordt de meterbrug niet meer (meter "uitgevallen") |
+| Max. leeftijd P1-data | 5000 ms | daarna geldt "Zonder P1-data", zie hieronder |
+
+**Zonder P1-data** (langer dan de max. leeftijd niets ontvangen, bv. omdat de P1-zender uit staat)
+meldt de meterbrug de omvormer vast **6000 W afname**. De omvormer levert dan alles wat de zon geeft, en
+wordt dus ook niet geknepen als de Sessy vol is: er kan dan teruglevering zijn. De meterstanden en
+spanningen in de registers blijven de laatst bekende. De statuspagina en het scherm tonen streepjes. Zodra
+er weer P1-data is, geldt de echte waarde. Alleen de eerste seconden na het opstarten antwoordt de meterbrug niet.
 
 ## In bedrijf nemen
 
@@ -476,8 +483,8 @@ Daarna kan een nieuwe versie ook via de webpagina (zie "Webpagina"). Belangrijks
    - Regel "Omvormer vraagt onbekend register" → doorgeven; dan voegen we dat register toe.
 6. Teken controleren: bij teruglevering moet de omvormer afknijpen. Gebeurt het omgekeerde,
    zet "Teken omkeren" aan.
-7. **Failsafe testen**: zet de P1-zender uit en kijk wat de omvormer doet als de meter na
-   5 s niet meer antwoordt. Dat gedrag hangt af van de omvormer en heb ik niet kunnen nagaan.
+7. **Failsafe testen**: zet de P1-zender uit. Na 5 s staat op de statuspagina "geen P1-data: omvormer
+   levert voluit" en moet de omvormer op vol vermogen gaan.
 
 ## Bestanden
 

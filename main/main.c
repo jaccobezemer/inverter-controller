@@ -73,7 +73,7 @@ static int64_t s_espnow_us = 0;        // time of the last valid ESP-NOW frame (
 static bool s_crypt_ok = false;        // AES ready (radio and ESP-NOW)
 
 static struct {
-    uint32_t telegrams_ok, telegrams_bad, polls, answered, ignored_stale, crc_err, other_addr, exceptions;
+    uint32_t telegrams_ok, telegrams_bad, polls, answered, polls_no_p1, crc_err, other_addr, exceptions;
     uint32_t radio_ok, radio_bad, radio_lost, udp_ignored;   // radio_lost: missed on all links
     uint32_t espnow_ok, espnow_bad;
     int64_t last_poll_us;               // 0 = never polled
@@ -209,6 +209,34 @@ static void mdns_setup(void)
     }
 }
 
+// Without recent P1 data the inverter must deliver all it can: it gets to see this much import, more
+// than any inverter this meter is meant for (2.5-6 kW) can deliver.
+#define NO_P1_IMPORT_W 6000.0f
+
+typedef enum { METER_SILENT, METER_P1, METER_NO_P1 } meter_mode_t;
+
+// Call with s_lock held.
+static bool p1_is_fresh(void)
+{
+    return s_vals_us != 0 && (esp_timer_get_time() - s_vals_us) < (int64_t)g_set.stale_ms * 1000;
+}
+
+// The register values for the inverter. Call with s_lock held. Silent only just after the start: the
+// first P1 data is then still on its way, and the energy counters would jump from 0.
+static meter_mode_t meter_values(sdm_values_t *v)
+{
+    if (p1_is_fresh()) {
+        *v = s_vals;
+        return METER_P1;
+    }
+    if (s_vals_us == 0 && esp_timer_get_time() < (int64_t)g_set.stale_ms * 1000) return METER_SILENT;
+    dsmr_values_t d = s_dsmr;                      // energy counters and voltages: the last known ones
+    d.p_import_w = NO_P1_IMPORT_W;
+    d.p_export_w = 0.0f;
+    for (int k = 0; k < 3; k++) d.p_import_l_w[k] = d.p_export_l_w[k] = d.i_l_a[k] = NAN;
+    return sdm_values_from_dsmr(&d, &s_cfg, v) ? METER_NO_P1 : METER_SILENT;
+}
+
 // Highest charge power: as set in the Sessy itself, or our own setting when it does not tell.
 static float sessy_max_w(const sessy_state_t *s)
 {
@@ -227,6 +255,7 @@ static void control_apply(dsmr_values_t *d)
     float net = dsmr_net_power_w(d);
     if (isnan(net)) return;
     xSemaphoreTake(s_lock, portMAX_DELAY);
+    if (!p1_is_fresh()) s_regel.timing = false;    // first value after a gap: the times start again
     float show = regel_step(&s_regel, &c, &in, net, esp_timer_get_time() / 1000);
     xSemaphoreGive(s_lock);
     show -= s_cfg.offset_w;       // the offset setting does not apply here: ctl_margin takes its place
@@ -649,27 +678,22 @@ static void modbus_task(void *arg)
         // Shorter than any Modbus request: noise or a fragment, not a poll.
         if (n < 4) { s_stats.crc_err++; continue; }
 
-        sdm_values_t v;
-        bool fresh = false;
+        sdm_values_t v = {0};
         xSemaphoreTake(s_lock, portMAX_DELAY);
-        if (s_vals_us != 0 && (esp_timer_get_time() - s_vals_us) < (int64_t)g_set.stale_ms * 1000) {
-            v = s_vals;
-            fresh = true;
-        }
+        meter_mode_t mode = meter_values(&v);
         xSemaphoreGive(s_lock);
 
         size_t rl = 0;
         mb_info_t info;
-        mb_action_t act = mb_handle_request(req, n, &s_cfg, fresh ? &v : NULL, resp, sizeof(resp), &rl, &info);
+        mb_action_t act = mb_handle_request(req, n, &s_cfg, mode != METER_SILENT ? &v : NULL, resp, sizeof(resp),
+                                             &rl, &info);
         if (info.crc_error) { s_stats.crc_err++; continue; }
         if (info.wrong_addr) { s_stats.other_addr++; continue; }
         // Only a valid frame for our address counts as a poll (and as "inverter is polling").
         s_stats.polls++;
         s_stats.last_poll_us = esp_timer_get_time();
-        if (act == MB_IGNORE) {
-            if (!fresh) s_stats.ignored_stale++;
-            continue;
-        }
+        if (mode != METER_P1) s_stats.polls_no_p1++;
+        if (act == MB_IGNORE) continue;
         vTaskDelay(pdMS_TO_TICKS(REPLY_DELAY_MS));
         uart_write_bytes(port, resp, rl);
         uart_wait_tx_done(port, pdMS_TO_TICKS(100));
@@ -686,7 +710,10 @@ static void status_task(void *arg)
     (void)arg;
     for (;;) {
         vTaskDelay(pdMS_TO_TICKS(10000));
+        xSemaphoreTake(s_lock, portMAX_DELAY);
         int64_t age_ms = s_vals_us ? (esp_timer_get_time() - s_vals_us) / 1000 : -1;
+        bool fresh = p1_is_fresh();
+        xSemaphoreGive(s_lock);
         char wifi[96];
         if (g_set.link == LINK_UDP)
             snprintf(wifi, sizeof(wifi), "UDP genegeerd (radio actief) %lu", (unsigned long)s_stats.udp_ignored);
@@ -698,11 +725,12 @@ static void status_task(void *arg)
                  (unsigned long)s_stats.radio_bad, s_stats.radio_rssi, s_stats.radio_noise,
                  (unsigned long)s_stats.radio_lost, wifi);
         ESP_LOGI(TAG, "net %.0f W | telegrammen ok %lu fout %lu | polls %lu beantwoord %lu "
-                      "(stil wegens oude data %lu, CRC-fout/ruis %lu, ander adres %lu, exceptions %lu) | data %" PRId64 " ms oud",
-                 s_stats.last_net_w, (unsigned long)s_stats.telegrams_ok, (unsigned long)s_stats.telegrams_bad,
+                      "(zonder P1-data %lu, CRC-fout/ruis %lu, ander adres %lu, exceptions %lu) | data %" PRId64 " ms oud",
+                 fresh ? s_stats.last_net_w : NAN, (unsigned long)s_stats.telegrams_ok, (unsigned long)s_stats.telegrams_bad,
                  (unsigned long)s_stats.polls, (unsigned long)s_stats.answered,
-                 (unsigned long)s_stats.ignored_stale, (unsigned long)s_stats.crc_err,
+                 (unsigned long)s_stats.polls_no_p1, (unsigned long)s_stats.crc_err,
                  (unsigned long)s_stats.other_addr, (unsigned long)s_stats.exceptions, age_ms);
+        if (!fresh) ESP_LOGW(TAG, "Geen verse P1-data: de omvormer krijgt %.0f W afname te zien", (double)NO_P1_IMPORT_W);
     }
 }
 
@@ -715,8 +743,12 @@ static void snapshot_fill(display_snapshot_t *s)
     xSemaphoreTake(s_lock, portMAX_DELAY);
     s->p1_seen = s_vals_us != 0;
     s->p1_age_ms = s->p1_seen ? (now - s_vals_us) / 1000 : -1;
-    s->p1_fresh = s->p1_seen && s->p1_age_ms < g_set.stale_ms;
-    if (s->p1_seen) {
+    s->p1_fresh = p1_is_fresh();
+    sdm_values_t v = {0};
+    meter_mode_t mode = meter_values(&v);
+    s->reported_w = mode == METER_SILENT ? NAN : v.p_total;
+    s->reported_no_p1 = mode == METER_NO_P1;
+    if (s->p1_fresh) {
         s->net_w = dsmr_net_power_w(&s_dsmr);
         s->import_w = s_dsmr.p_import_w;
         s->export_w = s_dsmr.p_export_w;
@@ -726,9 +758,8 @@ static void snapshot_fill(display_snapshot_t *s)
         }
         s->e_import_kwh = s_dsmr.e_import_kwh;
         s->e_export_kwh = s_dsmr.e_export_kwh;
-        s->reported_w = s_vals.p_total;
-    } else {
-        s->net_w = s->import_w = s->export_w = s->reported_w = NAN;
+    } else {                                       // old values are not shown
+        s->net_w = s->import_w = s->export_w = NAN;
         s->e_import_kwh = s->e_export_kwh = NAN;
         for (int k = 0; k < 3; k++) s->phase_w[k] = s->u_v[k] = NAN;
     }
@@ -743,7 +774,7 @@ static void snapshot_fill(display_snapshot_t *s)
     s->telegrams_bad = s_stats.telegrams_bad;
     s->polls = s_stats.polls;
     s->answered = s_stats.answered;
-    s->ignored_stale = s_stats.ignored_stale;
+    s->polls_no_p1 = s_stats.polls_no_p1;
     s->crc_err = s_stats.crc_err;
     s->other_addr = s_stats.other_addr;
     s->exceptions = s_stats.exceptions;
@@ -842,9 +873,10 @@ static void web_control(cJSON *groups)
     sessy_get(&s);
     xSemaphoreTake(s_lock, portMAX_DELAY);
     regel_state_t st = s_regel.state;
+    bool fresh = p1_is_fresh();
     xSemaphoreGive(s_lock);
     cJSON *g = webui_group(groups, "Regeling (Sessy en omvormer)");
-    webui_item(g, "Stand", "%s", STATE[st]);
+    webui_item(g, "Stand", "%s", fresh ? STATE[st] : "geen P1-data: omvormer levert voluit");
     if (s.addr[0]) webui_item(g, "Sessy adres", "%s (%s)", s.addr, s.found ? "zelf gevonden" : "ingevuld");
     if (!s.seen) {
         webui_item(g, "Sessy", "nog niets ontvangen");
@@ -872,8 +904,8 @@ static void web_status(cJSON *groups)
         webui_item(g, "Data", "nog niets ontvangen");
     } else {
         static const char *const SRC[] = {"-", "radio", "WiFi (UDP)", "ESP-NOW"};
-        webui_item(g, "Netto vermogen", "%s W (%s)", fnum(a, sizeof(a), s.net_w, "%.0f"),
-                   s.net_w < 0 ? "teruglevering" : "afname");
+        webui_item(g, "Netto vermogen", "%s W%s", fnum(a, sizeof(a), s.net_w, "%.0f"),
+                   isnan(s.net_w) ? "" : s.net_w < 0 ? " (teruglevering)" : " (afname)");
         webui_item(g, "Afname / teruglevering", "%s / %s W", fnum(a, sizeof(a), s.import_w, "%.0f"),
                    fnum(b, sizeof(b), s.export_w, "%.0f"));
         webui_item(g, "Per fase (netto)", "%s / %s / %s W", fnum(a, sizeof(a), s.phase_w[0], "%.0f"),
@@ -887,10 +919,11 @@ static void web_status(cJSON *groups)
     }
 
     g = webui_group(groups, "Meter naar de omvormer");
-    webui_item(g, "Gemeld vermogen", "%s W", fnum(a, sizeof(a), s.reported_w, "%.0f"));
+    webui_item(g, "Gemeld vermogen", "%s W%s", fnum(a, sizeof(a), s.reported_w, "%.0f"),
+               s.reported_no_p1 ? " (geen P1-data: omvormer levert voluit)" : "");
     webui_item(g, "Omvormer pollt", "%s", s.inverter_polling ? "ja" : "nee (10 s niets)");
     webui_item(g, "Polls / beantwoord", "%lu / %lu", (unsigned long)s.polls, (unsigned long)s.answered);
-    webui_item(g, "Stil wegens oude data", "%lu", (unsigned long)s.ignored_stale);
+    webui_item(g, "Polls zonder P1-data", "%lu", (unsigned long)s.polls_no_p1);
     webui_item(g, "CRC-fout of ruis / ander adres / exceptions", "%lu / %lu / %lu", (unsigned long)s.crc_err,
                (unsigned long)s.other_addr, (unsigned long)s.exceptions);
 

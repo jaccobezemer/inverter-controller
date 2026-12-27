@@ -18,6 +18,7 @@ typedef struct {
     float e_import_kwh, e_export_kwh;
 
     float reported_w;        // total power the meterbrug reports to the inverter (offset/sign applied)
+    bool reported_no_p1;     // no recent P1 data: reported_w is the fixed value for full power
 
     bool wifi_up;
     bool setup_mode;         // no WiFi credentials: setup AP is running
@@ -26,7 +27,7 @@ typedef struct {
 
     bool inverter_polling;   // inverter polled us during the last 10 s
     uint32_t telegrams_ok, telegrams_bad;
-    uint32_t polls, answered, ignored_stale, crc_err, other_addr, exceptions;
+    uint32_t polls, answered, polls_no_p1, crc_err, other_addr, exceptions;
 
     // P1 links: CC1101 radio (on/off) + one WiFi method (UDP or ESP-NOW), see settings.h
     int p1_source;           // 0 = none yet, 1 = radio, 2 = WiFi/UDP, 3 = ESP-NOW

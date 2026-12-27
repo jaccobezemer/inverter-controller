@@ -177,7 +177,7 @@ mb_action_t mb_handle_request(const uint8_t *req, size_t len, const sdm_config_t
         return MB_IGNORE;
     }
     info->function = req[1];
-    if (!vals) return MB_IGNORE;               // no fresh P1 data: behave like a disconnected meter
+    if (!vals) return MB_IGNORE;               // no values: behave like a disconnected meter
 
     if (req[1] != 0x03 && req[1] != 0x04) {
         info->exception = true;

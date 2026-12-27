@@ -105,7 +105,8 @@ static const cfg_field_t FIELDS[] = {
      .flags = CFG_F_SUB, .label = "Alleen telegrammen met geldige CRC (DSMR 4/5)", .show = "link=0"},
     {.key = "stale", .type = CFG_INT, .ptr = &g_set.stale_ms, .def = CONFIG_P1_STALE_MS, .min = 1000, .max = 60000,
      .group = G_P1, .label = "Max. leeftijd P1-data (ms)",
-     .help = "Daarna antwoordt de meter niet meer; de omvormer valt terug op zijn failsafe."},
+     .help = "Daarna krijgt de omvormer 6000 W afname te zien, zodat hij voluit levert."
+             " De statuspagina en het scherm tonen dan streepjes."},
     {.key = "model", .type = CFG_SEL, .ptr = &g_set.model, .def = DEF_MODEL, .opts = OPT_MODEL, .group = G_METER,
      .label = "Na te bootsen meter"},
     {.key = "addr", .type = CFG_INT, .ptr = &g_set.slave_addr, .def = CONFIG_SDM_SLAVE_ADDR, .min = 1, .max = 247,
