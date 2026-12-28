@@ -6,11 +6,386 @@
 	(paper "A4")
 	(title_block
 		(title "P1-meterbrug")
-		(date "2026-12-05")
-		(rev "1")
-		(comment 1 "LilyGO T-Display S3 + CC1101 (E07-M1101D-SMA) + RS485 (MAX485-module)")
+		(date "2026-12-27")
+		(rev "2 concept")
+		(comment 1 "LilyGO T-Display S3 + CC1101 (E07-M1101D-SMA) + 2x RS485 (MAX485-module)")
 	)
 	(lib_symbols
+		(symbol "Connector:RJ45_Shielded"
+			(pin_names
+				(offset 1.016)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(in_pos_files yes)
+			(duplicate_pin_numbers_are_jumpers no)
+			(property "Reference" "J"
+				(at -5.08 13.97 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify right)
+				)
+			)
+			(property "Value" "RJ45_Shielded"
+				(at 2.54 13.97 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+					(justify left)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0.635 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0.635 90)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "RJ connector, 8P8C (8 positions 8 connected), Shielded"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "8P8C RJ jack socket connector"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "8P8C* RJ31* RJ32* RJ33* RJ34* RJ35* RJ41* RJ45* RJ49* RJ61*"
+				(at 0 0 0)
+				(show_name no)
+				(do_not_autoplace no)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "RJ45_Shielded_0_1"
+				(polyline
+					(pts
+						(xy -6.35 1.905) (xy -5.08 1.905) (xy -5.08 1.905)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -6.35 0.635) (xy -5.08 0.635) (xy -5.08 0.635)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -6.35 -0.635) (xy -5.08 -0.635) (xy -5.08 -0.635)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -6.35 -1.905) (xy -5.08 -1.905) (xy -5.08 -1.905)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -6.35 -3.175) (xy -5.08 -3.175) (xy -5.08 -3.175)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -6.35 -4.445) (xy -6.35 6.985) (xy 3.81 6.985) (xy 3.81 4.445) (xy 5.08 4.445) (xy 5.08 3.175)
+						(xy 6.35 3.175) (xy 6.35 -0.635) (xy 5.08 -0.635) (xy 5.08 -1.905) (xy 3.81 -1.905) (xy 3.81 -4.445)
+						(xy -6.35 -4.445) (xy -6.35 -4.445)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -5.08 5.715) (xy -6.35 5.715)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -5.08 4.445) (xy -6.35 4.445)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(polyline
+					(pts
+						(xy -5.08 3.175) (xy -6.35 3.175) (xy -6.35 3.175)
+					)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(rectangle
+					(start 7.62 12.7)
+					(end -7.62 -10.16)
+					(stroke
+						(width 0.254)
+						(type default)
+					)
+					(fill
+						(type background)
+					)
+				)
+			)
+			(symbol "RJ45_Shielded_1_1"
+				(pin passive line
+					(at 10.16 -7.62 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 10.16 -5.08 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 10.16 -2.54 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "3"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 10.16 0 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "4"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 10.16 2.54 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "5"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 10.16 5.08 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "6"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 10.16 7.62 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "7"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 10.16 10.16 180)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "8"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 0 -12.7 90)
+					(length 2.54)
+					(name ""
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "SH"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Device:R"
 			(pin_numbers
 				(hide yes)
@@ -1751,7 +2126,7 @@
 		)
 		(uuid "353e84aa-2509-4c7a-9faf-5042fe6a1b72")
 	)
-	(text "LilyGO T-Display S3 op 2x12 busstrips, scherm boven.\nRS485: RX=GPIO1, TX=GPIO2, DE=GPIO10.\nCC1101: SCK=GPIO12, MOSI=GPIO11, MISO=GPIO13, CSN=GPIO21, GDO0=GPIO16."
+	(text "LilyGO T-Display S3 op 2x12 busstrips, scherm boven.\nMeter (U3): RX=GPIO1, TX=GPIO2, DE=GPIO10.\nOmvormer uitlezen (U4): RX=GPIO18, TX=GPIO17, DE=GPIO3.\nCC1101: SCK=GPIO12, MOSI=GPIO11, MISO=GPIO13, CSN=GPIO21, GDO0=GPIO16."
 		(exclude_from_sim no)
 		(at 111.76 50.8 0)
 		(effects
@@ -1762,7 +2137,7 @@
 		)
 		(uuid "7e3c0540-30d8-49c0-ac8e-04e2e73bf285")
 	)
-	(text "RS485-module MAX485CSA (5 V), voeding uit de 5V-pin van de T-Display (USB-C).\nRO is 5 V: deler R2 10k / R3 20k naar GPIO1 (3,3 V). DI en DE/RE: 3,3 V-logica is genoeg.\nR1 680 houdt DE laag tijdens het opstarten, ook tegen de 10k-pull-ups op de module.\nA/B: schroefklem op de module zelf, naar RJ45-poort Meter pin 5 (A) en 4 (B) van de Growatt.\nDe A/B-pinnen van de module zitten alleen mechanisch in de busstrip."
+	(text "U3: nagebootste meter. RS485-module MAX485CSA (5 V), voeding uit de 5V-pin van de T-Display (USB-C).\nRO is 5 V: deler R2 10k / R3 20k naar GPIO1 (3,3 V). DI en DE/RE: 3,3 V-logica is genoeg.\nR1 680 houdt DE laag tijdens het opstarten, ook tegen de 10k-pull-ups op de module.\nA/B: via de A/B-pinnen van de module naar J1, zelfde penvolgorde als poort Meter van de Growatt:\npin 5 = A, pin 4 = B. Rechte UTP-kabel (1 op 1)."
 		(exclude_from_sim no)
 		(at 25.4 38.1 0)
 		(effects
@@ -1792,10 +2167,6 @@
 		(uuid "eec1b366-1e66-49ba-8426-c561d9750d04")
 	)
 	(no_connect
-		(at 144.78 106.68)
-		(uuid "16d92f71-cbab-4014-8a4b-ea662abfa2e1")
-	)
-	(no_connect
 		(at 144.78 109.22)
 		(uuid "37617473-6bd5-4d66-9260-6a12a0a2a03f")
 	)
@@ -1806,22 +2177,6 @@
 	(no_connect
 		(at 124.46 78.74)
 		(uuid "59d70bea-5e38-439b-be79-4608cbd864f5")
-	)
-	(no_connect
-		(at 144.78 104.14)
-		(uuid "5b36da20-2a5f-4ad4-bdbe-15ee56f9f157")
-	)
-	(no_connect
-		(at 35.56 93.98)
-		(uuid "5b5e8ea7-7b43-418d-b657-7071a935ea17")
-	)
-	(no_connect
-		(at 109.22 99.06)
-		(uuid "5e69c04b-b6a9-4fbc-98b6-0627da1a0f7a")
-	)
-	(no_connect
-		(at 35.56 91.44)
-		(uuid "69687e55-f69b-40aa-93bc-be22cc118840")
 	)
 	(no_connect
 		(at 109.22 104.14)
@@ -2233,25 +2588,25 @@
 		(dnp no)
 		(uuid "22abc604-138b-4117-a7b1-af59ec573c9c")
 		(property "Reference" "R1"
-			(at 99.06 96.52 0)
+			(at 94.615 96.52 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Value" "680"
-			(at 99.06 99.06 0)
+			(at 94.615 99.06 0)
 			(show_name no)
 			(do_not_autoplace no)
 			(effects
 				(font
 					(size 1.27 1.27)
 				)
-				(justify left)
+				(justify right)
 			)
 		)
 		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
@@ -3850,6 +4205,1295 @@
 				)
 			)
 		)
+	)
+	(symbol
+		(lib_id "p1_meterbrug:MAX485_Module")
+		(at 170.18 138.43 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "5f9dfb01-f428-4a8a-946e-a7dfd387bffa")
+		(property "Reference" "U4"
+			(at 173.99 125.73 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "MAX485-module"
+			(at 173.99 152.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "p1_meterbrug:MAX485_Module"
+			(at 170.18 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 170.18 138.43 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 170.18 138.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6b3b5198-fc2c-4c34-b449-b89ec16800c5")
+		)
+		(pin "4"
+			(uuid "303a25f7-300b-4fdc-9c29-15e0f56ac334")
+		)
+		(pin "2"
+			(uuid "17efb086-682e-4234-8dbc-a67fdf615699")
+		)
+		(pin "3"
+			(uuid "b17d52b1-e094-4c1f-b290-d7296402be83")
+		)
+		(pin "5"
+			(uuid "a7235f2b-a229-46d8-8d37-f5fc796e4c44")
+		)
+		(pin "8"
+			(uuid "fd6d3f74-8881-41f9-abda-99bdb5c5c019")
+		)
+		(pin "6"
+			(uuid "d3a82ed9-c94a-416a-80ed-5053b2ab1bec")
+		)
+		(pin "7"
+			(uuid "befd1baa-5e22-4845-9cc2-bfc53ad6eea0")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "U4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 220.98 143.51 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "07b15bf7-fa04-49ee-9a85-2dde774a12d3")
+		(property "Reference" "R4"
+			(at 223.52 142.24 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "680"
+			(at 223.52 144.78 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 220.98 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 220.98 143.51 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 220.98 143.51 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "6fccd942-1e5b-4445-9ec0-1975f37d0094")
+		)
+		(pin "2"
+			(uuid "0fe6b15a-c04e-4a6c-96d8-4101d5a9cfbd")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "R4")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 200.66 134.62 90)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "96f681e5-5690-4d59-9976-84a346f1812a")
+		(property "Reference" "R5"
+			(at 198.12 132.08 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "10k"
+			(at 203.2 132.08 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 200.66 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 200.66 134.62 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 200.66 134.62 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "db31c23e-6049-495b-b4fc-28d41a0e1373")
+		)
+		(pin "2"
+			(uuid "c76d69ea-37f7-43f0-b172-21e53172e7f8")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "R5")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:R")
+		(at 213.36 128.27 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "56369a78-f6a5-47d7-819e-281ba52ae169")
+		(property "Reference" "R6"
+			(at 215.9 127 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "20k"
+			(at 215.9 129.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+			(at 213.36 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 213.36 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 213.36 128.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "b9003e96-b09d-4b28-988e-f74f61bc98bb")
+		)
+		(pin "2"
+			(uuid "133ced37-0dd5-4c90-ae56-8280533db76a")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "R6")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 213.36 124.46 180)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "565cfe50-e07b-469e-b786-cadf94bc135f")
+		(property "Reference" "#PWR12"
+			(at 213.36 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 213.36 120.65 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 213.36 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 213.36 124.46 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 213.36 124.46 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "70dcf09c-0001-4e94-bdee-34d2fabe7a8b")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "#PWR12")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 220.98 147.32 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "fcd44ce3-1f81-4b5b-a957-1153e5c3c462")
+		(property "Reference" "#PWR13"
+			(at 220.98 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 220.98 151.13 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 220.98 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 220.98 147.32 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 220.98 147.32 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "f1e0da56-0bd7-4a0b-9e8c-484e4609d421")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "#PWR13")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:+5V")
+		(at 170.18 128.27 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "8edf4aca-257c-4dbe-8879-eef66256f041")
+		(property "Reference" "#PWR14"
+			(at 170.18 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 170.18 124.46 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 170.18 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 170.18 128.27 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 170.18 128.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "21889db5-a36f-44b5-85f5-46f17c72753e")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "#PWR14")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 170.18 148.59 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "7d9c12dc-89f4-4f75-b9d1-eed8000032c7")
+		(property "Reference" "#PWR15"
+			(at 170.18 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 170.18 152.4 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 170.18 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 170.18 148.59 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" ""
+			(at 170.18 148.59 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "285c2098-b11e-4548-8600-5bb26aae98ca")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "#PWR15")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 180.34 134.62) (xy 196.85 134.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "afb5d992-39c9-4876-99f9-d6fc015d554b")
+	)
+	(wire
+		(pts
+			(xy 204.47 134.62) (xy 213.36 134.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8737f7c3-9482-4565-9e6c-835fda3313a0")
+	)
+	(wire
+		(pts
+			(xy 213.36 132.08) (xy 213.36 134.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6a82f707-8d2f-4742-a464-4c3cb9aa52dd")
+	)
+	(wire
+		(pts
+			(xy 213.36 134.62) (xy 223.52 134.62)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fe0ab849-d3d6-4926-8496-87b56bf099e2")
+	)
+	(wire
+		(pts
+			(xy 180.34 137.16) (xy 223.52 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "03d60929-530b-4ecd-be76-c031568625bb")
+	)
+	(wire
+		(pts
+			(xy 180.34 139.7) (xy 182.88 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "19885fc3-a829-473a-83e4-b0830d193aeb")
+	)
+	(wire
+		(pts
+			(xy 180.34 142.24) (xy 182.88 142.24)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "634dc6ad-5c77-4789-9ecf-ce5d01fa90a8")
+	)
+	(wire
+		(pts
+			(xy 182.88 142.24) (xy 182.88 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1be946eb-ed94-45d7-bed3-836770ee1b2d")
+	)
+	(wire
+		(pts
+			(xy 182.88 139.7) (xy 220.98 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "537c1033-da68-41ab-af1f-c3241a4c0b1a")
+	)
+	(wire
+		(pts
+			(xy 220.98 139.7) (xy 223.52 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "625ecbe1-c942-450f-b53a-b7a3acfd8837")
+	)
+	(junction
+		(at 182.88 139.7)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "6cb5360f-80d7-4f65-a346-fa1b5c162a1f")
+	)
+	(junction
+		(at 213.36 134.62)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "1bbd086a-0a52-4590-ab81-34cc4fe8e188")
+	)
+	(junction
+		(at 220.98 139.7)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "58758b4c-bb8c-449e-84a0-340110b3bfa7")
+	)
+	(label "INV_RO"
+		(at 181.61 134.62 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "47e66f0b-f821-4a39-97a8-dc4e359cf0dc")
+	)
+	(label "INV_RX"
+		(at 223.52 134.62 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "66041422-aaa5-4529-9cb4-460cf524b2ee")
+	)
+	(label "INV_TX"
+		(at 223.52 137.16 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "8ca7e141-16a9-4743-9367-94c241bc6a3a")
+	)
+	(label "INV_DE"
+		(at 223.52 139.7 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "de908d63-b6fd-4128-a149-e833ae8052a9")
+	)
+	(wire
+		(pts
+			(xy 144.78 104.14) (xy 149.86 104.14)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d0c745e7-220c-4e05-b974-1faedd74cbfc")
+	)
+	(label "INV_TX"
+		(at 149.86 104.14 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "f798f329-acca-4949-b5ef-496d97348baf")
+	)
+	(wire
+		(pts
+			(xy 144.78 106.68) (xy 149.86 106.68)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4051ba59-1574-4afb-90ff-03503ac48aed")
+	)
+	(label "INV_RX"
+		(at 149.86 106.68 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "011aee79-69ca-4295-97a1-3f8e840c1c46")
+	)
+	(wire
+		(pts
+			(xy 109.22 99.06) (xy 106.68 99.06)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b1b21d3a-19ed-45a0-af41-8d9a6d41d9ec")
+	)
+	(label "INV_DE"
+		(at 106.68 99.06 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "153c018b-8572-49fe-ba8f-75f6fbc32c6d")
+	)
+	(text "U4: omvormer uitlezen. Zelfde module en schakeling als U3.\nDeler R5 10k / R6 20k naar GPIO18, R4 680 houdt DE laag.\nA/B naar J2, zelfde penvolgorde als poort SYN van de Growatt:\npin 3 = A, pin 6 = B. Rechte UTP-kabel (1 op 1)."
+		(exclude_from_sim no)
+		(at 157.48 154.94 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "86f12f9a-d97d-4151-8ae7-d1f45fdd4168")
+	)
+	(symbol
+		(lib_id "Connector:RJ45_Shielded")
+		(at 25.4 119.38 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9a43bce6-e70a-48e3-8935-792bafaf5920")
+		(property "Reference" "J1"
+			(at 17.78 105.41 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "RJ45 Meter"
+			(at 21.59 105.41 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_RJ:RJ45_RCH_RC01937"
+			(at 25.4 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://nl.aliexpress.com/item/1005002319589511.html"
+			(at 25.4 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "RJ45-bus 8P8C, haaks, afgeschermd"
+			(at 25.4 119.38 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "4f0f2259-f329-4987-b998-19b3cfcec978")
+		)
+		(pin "2"
+			(uuid "060acc85-a215-446e-9494-61c4bd85cd04")
+		)
+		(pin "3"
+			(uuid "edd1fb10-784e-492f-ae52-0e61cab91d18")
+		)
+		(pin "4"
+			(uuid "c6bd4746-0d39-4c95-99c0-bd8ffc61c7d8")
+		)
+		(pin "5"
+			(uuid "8712e603-8f42-4853-9294-737c0e03833f")
+		)
+		(pin "6"
+			(uuid "af326224-3591-4bd5-95c2-d1de00923890")
+		)
+		(pin "7"
+			(uuid "eb07b8f0-2e33-466b-b30d-9096f0577e0c")
+		)
+		(pin "8"
+			(uuid "d90dacbf-5444-4066-b657-6abc8b3a98d2")
+		)
+		(pin "SH"
+			(uuid "45fa9131-c844-44ae-8b06-ef9bba9d33cd")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "J1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(no_connect
+		(at 35.56 127)
+		(uuid "8a22f388-dc7d-4d8f-8fdd-8f3579db53ec")
+	)
+	(no_connect
+		(at 35.56 124.46)
+		(uuid "e9d43dad-2d21-460c-8af6-943d1b36b3ea")
+	)
+	(no_connect
+		(at 35.56 121.92)
+		(uuid "3cffdb9c-335f-495c-ad44-3c05fe82e528")
+	)
+	(wire
+		(pts
+			(xy 35.56 119.38) (xy 40.64 119.38)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "4aaa4b32-f6a0-47b8-a994-25f91f069a1f")
+	)
+	(label "METER_B"
+		(at 40.64 119.38 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "c5061d0c-9492-4c56-984c-e69b7b6503a0")
+	)
+	(wire
+		(pts
+			(xy 35.56 116.84) (xy 40.64 116.84)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "02c32085-b887-496c-9928-ba2e796e784a")
+	)
+	(label "METER_A"
+		(at 40.64 116.84 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "62b0a612-bb38-484e-a396-64047ea13f64")
+	)
+	(no_connect
+		(at 35.56 114.3)
+		(uuid "ed707a53-881e-4fbb-9437-18553e2fb88a")
+	)
+	(no_connect
+		(at 35.56 111.76)
+		(uuid "a11b7ec6-40fc-468a-913f-1de17b0a22e9")
+	)
+	(no_connect
+		(at 35.56 109.22)
+		(uuid "254b3427-85a4-468b-8116-a413a7476be5")
+	)
+	(no_connect
+		(at 25.4 132.08)
+		(uuid "653bba69-1e19-4a3d-b235-b2e0c7b9e7f7")
+	)
+	(symbol
+		(lib_id "Connector:RJ45_Shielded")
+		(at 127 152.4 0)
+		(unit 1)
+		(body_style 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(dnp no)
+		(uuid "9f792f25-cb00-432e-bfbd-6149c26bde92")
+		(property "Reference" "J2"
+			(at 119.38 138.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "RJ45 SYN"
+			(at 123.19 138.43 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Connector_RJ:RJ45_RCH_RC01937"
+			(at 127 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" "https://nl.aliexpress.com/item/1005002319589511.html"
+			(at 127 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "RJ45-bus 8P8C, haaks, afgeschermd"
+			(at 127 152.4 0)
+			(hide yes)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "62fef336-0a15-4bcc-a557-ed767b2183a6")
+		)
+		(pin "2"
+			(uuid "4529925a-caaa-4a68-8a92-30d6b8adf4f9")
+		)
+		(pin "3"
+			(uuid "9ad8d6d4-bc4b-4f6c-bc45-9192bbf68ff4")
+		)
+		(pin "4"
+			(uuid "bbfac5f2-fd5a-48ac-bb6f-f20c94fc02f1")
+		)
+		(pin "5"
+			(uuid "e1018b93-adc0-48d8-8759-a0529bc1e9e5")
+		)
+		(pin "6"
+			(uuid "89349cee-b916-40f0-a276-0fa63decc5d3")
+		)
+		(pin "7"
+			(uuid "381b36d5-b94e-487e-8fa0-8f2eec6e4897")
+		)
+		(pin "8"
+			(uuid "075a5cd7-aecb-4bdd-b9ff-dfd9cc2ebb2c")
+		)
+		(pin "SH"
+			(uuid "2674ae8c-c7a2-45f5-95fc-3c2825205cac")
+		)
+		(instances
+			(project "p1_meterbrug"
+				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
+					(reference "J2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(no_connect
+		(at 137.16 160.02)
+		(uuid "a36cc13e-f783-4d3a-b86d-455e376fe513")
+	)
+	(no_connect
+		(at 137.16 157.48)
+		(uuid "2b03fa87-0c36-475f-beae-ec4de23ad379")
+	)
+	(wire
+		(pts
+			(xy 137.16 154.94) (xy 142.24 154.94)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c86954bf-ea69-4d29-8e9f-58db69b37984")
+	)
+	(label "SYN_A"
+		(at 142.24 154.94 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "d1b1fe1b-b7a8-4704-bb62-c41147767b05")
+	)
+	(no_connect
+		(at 137.16 152.4)
+		(uuid "ba738719-33bd-4bb2-be91-e9c5c61c2c84")
+	)
+	(no_connect
+		(at 137.16 149.86)
+		(uuid "a2ae443e-fc56-4459-82cf-49b2eb2c8e00")
+	)
+	(wire
+		(pts
+			(xy 137.16 147.32) (xy 142.24 147.32)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "3b645c67-a5ad-49d3-a4b4-2190f5916380")
+	)
+	(label "SYN_B"
+		(at 142.24 147.32 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "ee0d073e-b251-46f3-8a3e-22a0fc5d41b1")
+	)
+	(no_connect
+		(at 137.16 144.78)
+		(uuid "4c7dc9a7-eceb-4875-934d-eb68086aebaa")
+	)
+	(no_connect
+		(at 137.16 142.24)
+		(uuid "581c7056-ca53-4dd6-bde3-e14c073ce03e")
+	)
+	(no_connect
+		(at 127 165.1)
+		(uuid "3d7c97db-f12b-411c-a4a1-71a73fc73960")
+	)
+	(wire
+		(pts
+			(xy 35.56 91.44) (xy 33.02 91.44)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fa79c56b-642e-4f6b-b1f2-2a4d33caba62")
+	)
+	(label "METER_B"
+		(at 33.02 91.44 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "9e41f0cf-2569-4fee-9df3-65c9c1da118b")
+	)
+	(wire
+		(pts
+			(xy 35.56 93.98) (xy 33.02 93.98)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "6022b633-cddf-4b2a-a719-c0c2d018354d")
+	)
+	(label "METER_A"
+		(at 33.02 93.98 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "0ba820f2-11c9-4426-8b83-f8d5ecf80918")
+	)
+	(wire
+		(pts
+			(xy 160.02 137.16) (xy 157.48 137.16)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "b68aac45-c11e-4d39-a36d-05fc2041ba89")
+	)
+	(label "SYN_B"
+		(at 157.48 137.16 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "3dfaf22e-6bab-4158-9778-c7e6b8f8dca7")
+	)
+	(wire
+		(pts
+			(xy 160.02 139.7) (xy 157.48 139.7)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ab13e8b0-b6ba-4822-8c53-895cfe750361")
+	)
+	(label "SYN_A"
+		(at 157.48 139.7 180)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify right bottom)
+		)
+		(uuid "34bcc892-3503-49c4-bd81-2d001e427486")
 	)
 	(sheet_instances
 		(path "/"

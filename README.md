@@ -215,7 +215,7 @@ Deler: RO → 10 kΩ → GPIO18, en GPIO18 → 20 kΩ → GND.
 
 - Een module met automatische richting kan ook: RXD op GPIO17, TXD op GPIO18, GPIO3 los laten. Op
   3,3 V is de deler niet nodig.
-- Op print v1 zijn GPIO3, 17 en 18 niet aangesloten: gebruik losse draadjes.
+- Op print v1 zijn GPIO3, 17 en 18 niet aangesloten: gebruik losse draadjes. Print v2 heeft de module en RJ45-bussen aan boord.
 - Poort SYN pin 3/6 is volgens de RJ45-handleiding (§7.4.1) voor "third party monitoring equipment".
   Op een andere XH2 geeft die poort de registers 3000+ én 31000+, met de kWh-standen; de poort RS485
   (pin 1/2) alleen het VPP-protocol (31000+), zonder opbrengst in kWh. De nagebootste meter blijft op

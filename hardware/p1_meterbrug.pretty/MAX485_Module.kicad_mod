@@ -3,7 +3,7 @@
 	(generator "pcbnew")
 	(generator_version "10.0")
 	(layer "F.Cu")
-	(descr "TTL-RS485 module MAX485CSA, 44.5 x 14 mm, two 1x4 headers 2.54 mm, 40.64 mm apart (measure!)")
+	(descr "TTL-RS485 module MAX485CSA, 44.5 x 14 mm, two 1x4 headers 2.54 mm, 42.0 mm apart (measured)")
 	(tags "RS485 MAX485 module")
 	(property "Reference" "REF**"
 		(at 0 5.9 0)
@@ -52,8 +52,8 @@
 	(attr through_hole)
 	(duplicate_pad_numbers_are_jumpers no)
 	(fp_rect
-		(start -21.67 -5.16)
-		(end -18.97 5.16)
+		(start -22.35 -5.16)
+		(end -19.65 5.16)
 		(stroke
 			(width 0.12)
 			(type solid)
@@ -63,8 +63,8 @@
 		(uuid "4e415341-d913-41b8-a359-6e97ac5c7451")
 	)
 	(fp_rect
-		(start 18.97 -5.16)
-		(end 21.67 5.16)
+		(start 19.65 -5.16)
+		(end 22.35 5.16)
 		(stroke
 			(width 0.12)
 			(type solid)
@@ -74,8 +74,8 @@
 		(uuid "bfc3ff24-2606-48db-a99f-dd527d896e18")
 	)
 	(fp_rect
-		(start -21.62 -5.11)
-		(end -19.02 5.11)
+		(start -22.3 -5.11)
+		(end -19.7 5.11)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -85,8 +85,8 @@
 		(uuid "7ac1a5ad-c463-4706-986e-b63e6b0607cd")
 	)
 	(fp_rect
-		(start 19.02 -5.11)
-		(end 21.62 5.11)
+		(start 19.7 -5.11)
+		(end 22.3 5.11)
 		(stroke
 			(width 0.05)
 			(type solid)
@@ -107,7 +107,7 @@
 		(uuid "3c91072e-9b52-463a-996d-e0fa658a6b61")
 	)
 	(fp_text user "RO"
-		(at -23 -3.81 0)
+		(at -18.2 -3.81 0)
 		(layer "F.SilkS")
 		(uuid "a9d41957-f529-4379-be34-9c986bf543e9")
 		(effects
@@ -118,7 +118,7 @@
 		)
 	)
 	(fp_text user "RE"
-		(at -23 -1.27 0)
+		(at -18.2 -1.27 0)
 		(layer "F.SilkS")
 		(uuid "7d3baef7-557f-48c9-a9f8-58b7ea007060")
 		(effects
@@ -129,7 +129,7 @@
 		)
 	)
 	(fp_text user "DE"
-		(at -23 1.27 0)
+		(at -18.2 1.27 0)
 		(layer "F.SilkS")
 		(uuid "5735f8c3-b470-4546-9b40-cd1fec5b787b")
 		(effects
@@ -140,7 +140,7 @@
 		)
 	)
 	(fp_text user "DI"
-		(at -23 3.81 0)
+		(at -18.2 3.81 0)
 		(layer "F.SilkS")
 		(uuid "3cf9ca5d-8669-4132-9a59-746bcf611d0c")
 		(effects
@@ -162,7 +162,7 @@
 		)
 	)
 	(fp_text user "VCC"
-		(at 23.4 -3.81 0)
+		(at 18.2 -3.81 0)
 		(layer "F.SilkS")
 		(uuid "2846de1e-cbbf-4e63-9ab9-4ba674734c06")
 		(effects
@@ -173,7 +173,7 @@
 		)
 	)
 	(fp_text user "B"
-		(at 23.4 -1.27 0)
+		(at 18.2 -1.27 0)
 		(layer "F.SilkS")
 		(uuid "236b5e6a-e82c-43f6-9b29-9b061b587860")
 		(effects
@@ -184,7 +184,7 @@
 		)
 	)
 	(fp_text user "A"
-		(at 23.4 1.27 0)
+		(at 18.2 1.27 0)
 		(layer "F.SilkS")
 		(uuid "61cbee27-9a11-4934-93db-788fdc65aa29")
 		(effects
@@ -195,7 +195,7 @@
 		)
 	)
 	(fp_text user "GND"
-		(at 23.4 3.81 0)
+		(at 18.2 3.81 0)
 		(layer "F.SilkS")
 		(uuid "f01a4808-2c07-4006-8742-ce4916c9b120")
 		(effects
@@ -217,7 +217,7 @@
 		)
 	)
 	(pad "1" thru_hole rect
-		(at -20.32 -3.81)
+		(at -21 -3.81)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -225,7 +225,7 @@
 		(uuid "9eccab51-90cc-41cc-915c-7bd974ad53e0")
 	)
 	(pad "2" thru_hole circle
-		(at -20.32 -1.27)
+		(at -21 -1.27)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -233,7 +233,7 @@
 		(uuid "b99bcb4f-9a22-4391-a8f7-a2cc30acc2b5")
 	)
 	(pad "3" thru_hole circle
-		(at -20.32 1.27)
+		(at -21 1.27)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -241,7 +241,7 @@
 		(uuid "0f382b84-f051-484e-afd3-c75dfba0fb94")
 	)
 	(pad "4" thru_hole circle
-		(at -20.32 3.81)
+		(at -21 3.81)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -249,7 +249,7 @@
 		(uuid "a86546db-9027-4743-a1ac-b948503aa280")
 	)
 	(pad "5" thru_hole circle
-		(at 20.32 -3.81)
+		(at 21 -3.81)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -257,7 +257,7 @@
 		(uuid "043b284d-c567-487b-84e1-7a0bc77f52e9")
 	)
 	(pad "6" thru_hole circle
-		(at 20.32 -1.27)
+		(at 21 -1.27)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -265,7 +265,7 @@
 		(uuid "f41d2689-b85a-4736-a1c5-3414df09dbbe")
 	)
 	(pad "7" thru_hole circle
-		(at 20.32 1.27)
+		(at 21 1.27)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
@@ -273,7 +273,7 @@
 		(uuid "04de2cba-9e2a-4927-ba9a-33736a8426e4")
 	)
 	(pad "8" thru_hole circle
-		(at 20.32 3.81)
+		(at 21 3.81)
 		(size 1.7 1.7)
 		(drill 1)
 		(layers "*.Cu" "*.Mask")
