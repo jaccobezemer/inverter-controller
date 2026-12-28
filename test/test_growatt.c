@@ -15,10 +15,10 @@ static void add_crc(uint8_t *b, size_t n) {
 }
 
 int main(void) {
-    // --- request: 01 04 0B B8 (3000) 00 37 (55)
+    // --- request: 01 04 0B B8 (3000) 00 3F (63)
     uint8_t req[GW_REQ_LEN];
-    gw_build_request(1, 3000, 55, req);
-    CHECK(!memcmp(req, "\x01\x04\x0B\xB8\x00\x37", 6));
+    gw_build_request(1, 3000, 63, req);
+    CHECK(!memcmp(req, "\x01\x04\x0B\xB8\x00\x3F", 6));
     CHECK(mb_crc16(req, 6) == (req[6] | (req[7] << 8)));
 
     // --- responses
@@ -53,18 +53,23 @@ int main(void) {
     a[7] = 2801; a[8] = 45; a[10] = 12604;
     a[24] = 36500; a[25] = 5001; a[26] = 2312; a[27] = 158;
     a[50] = 123; a[52] = 45678;
+    a[47] = 1; a[48] = 6464;                   // 72000 half seconds = 10 h
+    a[54] = 47000; a[56] = 81; a[58] = 30000; a[60] = 47; a[62] = 17000;
     gw_values_clear(&v);
-    CHECK(isnan(v.temp_c) && v.fault == -1);
+    CHECK(isnan(v.temp_c) && isnan(v.ipm_c) && isnan(v.work_h) && isnan(v.epv_all_total_kwh) && v.fault == -1);
     gw_decode(GW_PROTO_RTU2, 0, a, &v);
     CHECK(v.status == 0x0101 && NEAR(v.pv_w, 6553.6f));
     CHECK(NEAR(v.pv_v[0], 350.5f) && NEAR(v.pv_a[0], 7.1f) && NEAR(v.pv_str_w[0], 2488.5f));
     CHECK(NEAR(v.pv_v[1], 280.1f) && NEAR(v.pv_a[1], 4.5f) && NEAR(v.pv_str_w[1], 1260.4f));
     CHECK(NEAR(v.ac_w, 3650) && NEAR(v.grid_hz, 50.01f) && NEAR(v.grid_v, 231.2f) && NEAR(v.grid_a, 15.8f));
     CHECK(NEAR(v.e_today_kwh, 12.3f) && NEAR(v.e_total_kwh, 4567.8f));
+    CHECK(NEAR(v.work_h, 10) && NEAR(v.epv_all_total_kwh, 4700) && NEAR(v.epv_all_today_kwh, 12.8f));
+    CHECK(NEAR(v.epv_today_kwh[0], 8.1f) && NEAR(v.epv_total_kwh[0], 3000));
+    CHECK(NEAR(v.epv_today_kwh[1], 4.7f) && NEAR(v.epv_total_kwh[1], 1700));
     uint16_t t[16] = {0};
-    t[0] = (uint16_t)-55; t[12] = 203; t[13] = 7;   // 3093, 3105, 3106
+    t[0] = (uint16_t)-55; t[1] = 412; t[12] = 203; t[13] = 7;   // 3093, 3094, 3105, 3106
     gw_decode(GW_PROTO_RTU2, 1, t, &v);
-    CHECK(NEAR(v.temp_c, -5.5f) && v.fault == 203 && v.warning == 7);
+    CHECK(NEAR(v.temp_c, -5.5f) && NEAR(v.ipm_c, 41.2f) && v.fault == 203 && v.warning == 7);
 
     // --- VPP: AC power is signed
     uint16_t g[26] = {0};

@@ -237,7 +237,9 @@ webpagina; MQTT zelf gaat zonder TLS over het eigen netwerk.
 | `<hostnaam>/omvormer/state` | JSON met alle waarden, na elke gelukte uitlezing |
 
 - Met "Zonder WiFi-verbinding" aan is er geen MQTT; de waarden staan dan alleen op de statuspagina.
-- Het VPP-protocol heeft voor zover bekend geen "Opbrengst vandaag"; die sensor is er dan niet.
+- "Opbrengst" is de AC-energie van de omvormer, "PV-energie" de DC-energie van de panelen (per string en samen).
+- Alleen via poort SYN: opbrengst vandaag, PV-energie, IPM-temperatuur en bedrijfsuren. Voor zover bekend
+  heeft het VPP-protocol die niet; die sensoren zijn er dan niet.
 - Uploaden naar PVOutput doet Home Assistant, niet de meterbrug.
 
 ## Regeling: eerst de Sessy, dan de omvormer

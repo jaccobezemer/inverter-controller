@@ -844,7 +844,18 @@ static void web_inverter(cJSON *groups)
                    fnum(b, sizeof(b), v->grid_a, "%.1f"), fnum(c, sizeof(c), v->grid_hz, "%.2f"));
         webui_item(g, "Opbrengst vandaag / totaal", "%s / %s kWh", fnum(a, sizeof(a), v->e_today_kwh, "%.1f"),
                    fnum(b, sizeof(b), v->e_total_kwh, "%.1f"));
+        if (!isnan(v->epv_all_total_kwh)) {      // not in the VPP protocol
+            for (int i = 0; i < 2; i++)
+                webui_item(g, i == 0 ? "PV1 vandaag / totaal" : "PV2 vandaag / totaal", "%s / %s kWh",
+                           fnum(a, sizeof(a), v->epv_today_kwh[i], "%.1f"),
+                           fnum(b, sizeof(b), v->epv_total_kwh[i], "%.1f"));
+            webui_item(g, "PV-energie vandaag / totaal", "%s / %s kWh",
+                       fnum(a, sizeof(a), v->epv_all_today_kwh, "%.1f"),
+                       fnum(b, sizeof(b), v->epv_all_total_kwh, "%.1f"));
+            webui_item(g, "Bedrijfsuren", "%s uur", fnum(a, sizeof(a), v->work_h, "%.0f"));
+        }
         webui_item(g, "Temperatuur", "%s °C", fnum(a, sizeof(a), v->temp_c, "%.1f"));
+        if (!isnan(v->ipm_c)) webui_item(g, "IPM-temperatuur", "%s °C", fnum(a, sizeof(a), v->ipm_c, "%.1f"));
         webui_item(g, "Status / fout / waarschuwing", "0x%04X / %d / %d", (unsigned)v->status, v->fault, v->warning);
         webui_item(g, "Laatste data", "%.1f s geleden%s", (double)s.age_ms / 1000.0,
                    s.online ? "" : " (omvormer antwoordt niet)");

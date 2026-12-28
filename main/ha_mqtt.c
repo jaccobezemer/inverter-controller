@@ -46,6 +46,14 @@ static const sensor_t SENSORS[] = {
     {"energy_today", "Opbrengst vandaag", "kWh", "energy", "total_increasing", 1, P_RTU2, V(e_today_kwh)},
     {"energy_total", "Opbrengst totaal", "kWh", "energy", "total_increasing", 1, P_ALL, V(e_total_kwh)},
     {"temperature", "Temperatuur", "\u00b0C", "temperature", "measurement", 1, P_ALL, V(temp_c)},
+    {"pv1_energy_today", "PV1 energie vandaag", "kWh", "energy", "total_increasing", 1, P_RTU2, V(epv_today_kwh[0])},
+    {"pv1_energy_total", "PV1 energie totaal", "kWh", "energy", "total_increasing", 1, P_RTU2, V(epv_total_kwh[0])},
+    {"pv2_energy_today", "PV2 energie vandaag", "kWh", "energy", "total_increasing", 1, P_RTU2, V(epv_today_kwh[1])},
+    {"pv2_energy_total", "PV2 energie totaal", "kWh", "energy", "total_increasing", 1, P_RTU2, V(epv_total_kwh[1])},
+    {"pv_energy_today", "PV-energie vandaag", "kWh", "energy", "total_increasing", 1, P_RTU2, V(epv_all_today_kwh)},
+    {"pv_energy_total", "PV-energie totaal", "kWh", "energy", "total_increasing", 1, P_RTU2, V(epv_all_total_kwh)},
+    {"ipm_temperature", "IPM-temperatuur", "\u00b0C", "temperature", "measurement", 1, P_RTU2, V(ipm_c)},
+    {"work_hours", "Bedrijfsuren", "h", "duration", "total_increasing", 1, P_RTU2, V(work_h)},
 };
 #define N_SENSORS (sizeof(SENSORS) / sizeof(SENSORS[0]))
 

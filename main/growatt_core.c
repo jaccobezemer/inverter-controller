@@ -4,7 +4,7 @@
 
 #include "sdm_core.h"
 
-static const gw_block_t RTU2[] = {{3000, 55}, {3093, 16}};
+static const gw_block_t RTU2[] = {{3000, 63}, {3093, 16}};
 static const gw_block_t VPP[] = {{31000, 14}, {31100, 26}, {31058, 4}};
 
 int gw_blocks(gw_proto_t proto, const gw_block_t **blocks)
@@ -22,8 +22,12 @@ void gw_values_clear(gw_values_t *v)
     v->status = 0;
     v->fault = v->warning = -1;
     v->pv_w = v->ac_w = v->grid_v = v->grid_a = v->grid_hz = NAN;
-    v->e_today_kwh = v->e_total_kwh = v->temp_c = NAN;
-    for (int i = 0; i < 2; i++) v->pv_v[i] = v->pv_a[i] = v->pv_str_w[i] = NAN;
+    v->e_today_kwh = v->e_total_kwh = v->temp_c = v->ipm_c = v->work_h = NAN;
+    v->epv_all_today_kwh = v->epv_all_total_kwh = NAN;
+    for (int i = 0; i < 2; i++) {
+        v->pv_v[i] = v->pv_a[i] = v->pv_str_w[i] = NAN;
+        v->epv_today_kwh[i] = v->epv_total_kwh[i] = NAN;
+    }
 }
 
 // 32-bit values: high word first
@@ -48,10 +52,18 @@ static void decode_rtu2(int block, const uint16_t *regs, gw_values_t *v)
         v->grid_hz = (float)r[25] / 100.0f;
         v->grid_v = u16_01(r[26]);
         v->grid_a = u16_01(r[27]);
+        v->work_h = (float)(u32(&r[47]) / 7200.0);   // counts half seconds
         v->e_today_kwh = u32_01(&r[49]);
         v->e_total_kwh = u32_01(&r[51]);
+        v->epv_all_total_kwh = u32_01(&r[53]);
+        for (int i = 0; i < 2; i++) {
+            v->epv_today_kwh[i] = u32_01(&r[55 + 4 * i]);
+            v->epv_total_kwh[i] = u32_01(&r[57 + 4 * i]);
+        }
+        v->epv_all_today_kwh = v->epv_today_kwh[0] + v->epv_today_kwh[1];
     } else if (block == 1) {
         v->temp_c = s16_01(regs[0]);         // 3093
+        v->ipm_c = s16_01(regs[1]);          // 3094
         v->fault = regs[3105 - 3093];
         v->warning = regs[3106 - 3093];
     }

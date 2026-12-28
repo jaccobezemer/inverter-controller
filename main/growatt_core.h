@@ -23,7 +23,10 @@ typedef struct {
     float ac_w;                    // AC power of the inverter
     float grid_v, grid_a, grid_hz;
     float e_today_kwh, e_total_kwh;
-    float temp_c;
+    float epv_today_kwh[2], epv_total_kwh[2];   // DC energy per string
+    float epv_all_today_kwh, epv_all_total_kwh; // DC energy, all strings (today = PV1 + PV2)
+    float temp_c, ipm_c;           // inverter, power module (IPM)
+    float work_h;                  // hours in operation
 } gw_values_t;
 
 typedef struct {
@@ -31,7 +34,7 @@ typedef struct {
 } gw_block_t;
 
 #define GW_MAX_BLOCKS 3
-#define GW_MAX_REGS   60           // largest block
+#define GW_MAX_REGS   63           // largest block
 
 // Register blocks to read for this protocol. Block 0 is required, the others are optional.
 int gw_blocks(gw_proto_t proto, const gw_block_t **blocks);

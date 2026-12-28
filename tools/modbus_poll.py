@@ -118,7 +118,7 @@ def poll_sdm(p, a):
 # --- Growatt RTU II, input 3000+ ---------------------------------------------
 
 def poll_growatt(p, a):
-    r = Regs(3000, read_regs(p, a.addr, 0x04, 3000, 55))     # 3000..3054
+    r = Regs(3000, read_regs(p, a.addr, 0x04, 3000, 63))     # 3000..3062
     time.sleep(PAUSE)
     t = Regs(3093, read_regs(p, a.addr, 0x04, 3093, 16))     # 3093..3108
     st = r.u16(3000)
@@ -132,6 +132,9 @@ def poll_growatt(p, a):
           % (r.u32(3023) / 10, r.u16(3026) / 10, r.u16(3027) / 10, r.u16(3025) / 100))
     print("  opbrengst vandaag %.1f kWh  totaal %.1f kWh | temp %.1f / %.1f C"
           % (r.u32(3049) / 10, r.u32(3051) / 10, t.s16(3093) / 10, t.s16(3094) / 10))
+    print("  PV-energie vandaag/totaal: PV1 %.1f/%.1f  PV2 %.1f/%.1f  alles %.1f/%.1f kWh | %.1f bedrijfsuren"
+          % (r.u32(3055) / 10, r.u32(3057) / 10, r.u32(3059) / 10, r.u32(3061) / 10,
+             (r.u32(3055) + r.u32(3059)) / 10, r.u32(3053) / 10, r.u32(3047) / 7200))
 
 
 # --- Growatt VPP, input 31000+ ----------------------------------------------
