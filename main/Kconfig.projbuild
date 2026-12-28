@@ -8,10 +8,10 @@ menu "Inverter Controller"
         default "inverter-controller"
 
     choice EMU_LINK
-        prompt "WiFi-methode van de P1-zender"
+        prompt "WiFi-methode van de P1 Transmitter"
         default EMU_LINK_UDP
         help
-            Moet gelijk zijn aan de keuze in de P1-zender.
+            Moet gelijk zijn aan de keuze in de P1 Transmitter.
 
         config EMU_LINK_UDP
             bool "UDP: volledig telegram (aangekondigd via mDNS)"
@@ -29,11 +29,11 @@ menu "Inverter Controller"
         default n
         help
             Niet met het accesspoint verbinden: ESP-NOW luistert op een vast kanaal. Zet in de
-            P1-zender dezelfde optie en hetzelfde kanaal aan. Geen IP-adres, mDNS of setup-portal;
+            P1 Transmitter dezelfde optie en hetzelfde kanaal aan. Geen IP-adres, mDNS of setup-portal;
             de webpagina is dan bereikbaar via het onderhouds-AP (BOOT-knop).
 
     config EMU_ESPNOW_CHANNEL
-        int "ESP-NOW-kanaal (gelijk aan de P1-zender)"
+        int "ESP-NOW-kanaal (gelijk aan de P1 Transmitter)"
         range 1 13
         default 1
 
@@ -52,7 +52,7 @@ menu "Inverter Controller"
             Pinnen en frequentie staan in main/radio_config.h.
 
     choice EMU_RADIO_DRATE
-        prompt "CC1101-datasnelheid (gelijk aan de P1-zender)"
+        prompt "CC1101-datasnelheid (gelijk aan de P1 Transmitter)"
         depends on EMU_RADIO_CC1101
         default EMU_RADIO_DRATE_38K4
         help
@@ -74,7 +74,7 @@ menu "Inverter Controller"
         default 5005
 
     config P1_MDNS_SERVICE
-        string "mDNS-servicetype (moet gelijk zijn aan die in de P1-zender)"
+        string "mDNS-servicetype (moet gelijk zijn aan die in de P1 Transmitter)"
         default "_p1udp"
 
     config P1_REQUIRE_CRC

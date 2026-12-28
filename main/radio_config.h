@@ -2,7 +2,7 @@
 // Kconfig: changing them recompiles only this component. Radio on/off and the data rate are
 // settings (settings.h: menuconfig default, web page).
 //
-// Frequency, address and sync word MUST be identical in p1-zender/main/radio_config.h.
+// Frequency, address and sync word MUST be identical in p1-transmitter/main/radio_config.h.
 #pragma once
 
 // LilyGO T-Display S3, free header pins (RS485 uses 1, 2, 10; the LCD uses 5-9 and 38-48)

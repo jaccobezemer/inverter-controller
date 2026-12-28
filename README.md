@@ -4,7 +4,7 @@ Regelt en monitort een Growatt-omvormer op basis van P1-data en de Sessy-thuisac
 2026 P1-meterbrug.
 
 Een ESP32 bij de omvormer doet zich op RS485 voor als Eastron SDM-kWh-meter op het
-aansluitpunt. Het netto vermogen komt uit de slimme meter (P1) en wordt door de P1-zender in de
+aansluitpunt. Het netto vermogen komt uit de slimme meter (P1) en wordt door de P1 Transmitter in de
 meterkast aangeleverd: primair via de **CC1101-radio (434 MHz, versleuteld)**, met WiFi als
 reserve (UDP of ESP-NOW). Zolang er radiopakketten binnenkomen heeft de radio **voorrang**; valt
 hij weg, dan neemt WiFi het binnen 3 s over (zie "P1-data via de CC1101-radio").
@@ -12,8 +12,8 @@ De Growatt MIN 4200TL-XH2 regelt daarmee zelf naar 0 W teruglevering.
 Er wordt niets naar de omvormer geschreven; die leest alleen de "meter" uit.
 
 ```
-slimme meter --P1--> P1-zender (meterkast) --CC1101 434 MHz (aan/uit)-------------> Inverter Controller (T-Display S3) --RS485--> Growatt XH2
-                                            --WiFi: UDP via mDNS óf ESP-NOW---------^
+slimme meter --P1--> P1 Transmitter (meterkast) --CC1101 434 MHz (aan/uit)-------------> Inverter Controller (T-Display S3) --RS485--> Growatt XH2
+                                                 --WiFi: UDP via mDNS óf ESP-NOW---------^
 ```
 
 ## Verbindingen kiezen (webpagina)
@@ -27,7 +27,7 @@ Op de webpagina (Instellingen) kies je; de standaard komt uit menuconfig (menu "
   - **ESP-NOW**: hetzelfde versleutelde pakket van 57 bytes als de radio (AES-128-CCM, zelfde
     sleutel), als broadcast. Er is geen router-verkeer, geen IP-adres en geen mDNS nodig.
 
-Kies in de P1-zender en de Inverter Controller **dezelfde** WiFi-route.
+Kies in de P1 Transmitter en de Inverter Controller **dezelfde** WiFi-route.
 
 De radio heeft voorrang. Levert de radio 3 s niets, dan neemt de WiFi-route het over; zodra de
 radio weer levert, heeft die weer voorrang.
@@ -322,7 +322,7 @@ Komt er in setup-modus geen P1-data binnen, dan levert de omvormer voluit (zie "
 
 ## P1-data via de CC1101-radio (primair)
 
-De P1-zender stuurt elke seconde een klein radiopakket met de P1-waarden (44 bytes,
+De P1 Transmitter stuurt elke seconde een klein radiopakket met de P1-waarden (44 bytes,
 versleuteld 57 bytes over de lucht). Dat is de hoofdverbinding; WiFi/UDP is reserve. Zolang er de laatste 3 s een geldig radiopakket binnenkwam,
 negeert de controller de UDP-telegrammen (`RADIO_PRIMARY_HOLD_MS`). Valt de radio weg, dan neemt
 UDP het binnen 3 s over. Met ESP-NOW als WiFi-route is er geen voorrang nodig: beide routes dragen
@@ -363,7 +363,7 @@ Elk radiopakket is versleuteld én geauthenticeerd met AES-128-CCM (hardware-AES
 mbedTLS, `main/radio_crypt.c`). Over de lucht gaan 57 bytes: type, opstartteller en pakketteller
 van de zender (leesbaar maar beschermd), 40 bytes versleutelde P1-waarden en een MIC van 8 bytes.
 - **Sleutel**: `main/radio_key.h`, in beide projecten gelijk. Aangemaakt met
-  `python tools/make_radio_key.py` (in de p1-zender); dat schrijft beide bestanden en toont de
+  `python tools/make_radio_key.py` (in de p1-transmitter); dat schrijft beide bestanden en toont de
   sleutel niet. Nieuwe sleutel: `--force`, daarna **beide** apparaten opnieuw bouwen en flashen.
   Houd het bestand privé.
 - **Nonce**: opstartteller (in NVS, +1 bij elke start) + pakketteller, dus nooit herhaald.
@@ -420,7 +420,7 @@ elk telegram door te sturen; parsen en de CRC-controle doet de controller.
 
 - Eén telegram per datagram werkt het eenvoudigst; opgeknipt over meerdere datagrammen mag ook.
 - De controller kondigt zich via **mDNS** aan als service `_p1udp._udp` (host `inverter-controller.local`).
-  De P1-zender vindt hem daardoor automatisch; je hoeft geen vast IP-adres in te stellen.
+  De P1 Transmitter vindt hem daardoor automatisch; je hoeft geen vast IP-adres in te stellen.
   Let op: mDNS werkt alleen binnen één VLAN, tenzij je een mDNS-reflector gebruikt.
 - Testen zonder P1-ESP: `python tools/p1_udp_test.py <ip-controller> --net -800`
   (of `--sweep` om het vermogen op en neer te laten lopen).
@@ -445,7 +445,7 @@ Daarna kan een nieuwe versie ook via de webpagina (zie "Webpagina"). Belangrijks
 | Offset (W) | 0 | bv. +30 W: de omvormer houdt een kleine afnamemarge aan |
 | Max. leeftijd P1-data | 5000 ms | daarna geldt "Zonder P1-data", zie hieronder |
 
-**Zonder P1-data** (langer dan de max. leeftijd niets ontvangen, bv. omdat de P1-zender uit staat)
+**Zonder P1-data** (langer dan de max. leeftijd niets ontvangen, bv. omdat de P1 Transmitter uit staat)
 meldt de controller de omvormer vast **6000 W afname**. De omvormer levert dan alles wat de zon geeft, en
 wordt dus ook niet geknepen als de Sessy vol is: er kan dan teruglevering zijn. De meterstanden en
 spanningen in de registers blijven de laatst bekende. De statuspagina en het scherm tonen streepjes. Zodra
@@ -488,7 +488,7 @@ er weer P1-data is, geldt de echte waarde. Alleen de eerste seconden na het opst
    - Regel "Omvormer vraagt onbekend register" → doorgeven; dan voegen we dat register toe.
 6. Teken controleren: bij teruglevering moet de omvormer afknijpen. Gebeurt het omgekeerde,
    zet "Teken omkeren" aan.
-7. **Failsafe testen**: zet de P1-zender uit. Na 5 s staat op de statuspagina "geen P1-data: omvormer
+7. **Failsafe testen**: zet de P1 Transmitter uit. Na 5 s staat op de statuspagina "geen P1-data: omvormer
    levert voluit" en moet de omvormer op vol vermogen gaan.
 
 ## Bestanden
@@ -499,9 +499,9 @@ er weer P1-data is, geldt de echte waarde. Alleen de eerste seconden na het opst
 - `main/growatt_core.c/.h`: registers van de omvormer decoderen; `main/growatt.c/.h`: uitlezen via de tweede UART
 - `main/ha_mqtt.c/.h`: waarden via MQTT naar Home Assistant, met automatische aanmelding
 - `main/display.c/.h`: ST7789 via i80-bus, LVGL-schermen, knop GPIO14
-- `main/wifi_setup.c/.h`: WiFi-gegevens in NVS, setup-AP met DNS-omleiding, netwerken zoeken en verbinden zonder herstart (gedeeld met p1-zender, alleen de AP-naam verschilt)
+- `main/wifi_setup.c/.h`: WiFi-gegevens in NVS, setup-AP met DNS-omleiding, netwerken zoeken en verbinden zonder herstart (gedeeld met p1-transmitter, alleen de AP-naam verschilt)
 - `main/cc1101.c/.h`, `main/p1_radio.c/.h`: CC1101-driver en radiopakket (zelfde bestanden als in de
-  p1-zender; samen wijzigen)
+  p1-transmitter; samen wijzigen)
 - `main/radio_config.h`: radiopinnen en -instellingen
 - `main/radio_crypt.c/.h`: AES-128-CCM van het radiopakket (zelfde bestanden in beide projecten)
 - `main/radio_key.h`: gedeelde sleutel (gegenereerd, privé houden)

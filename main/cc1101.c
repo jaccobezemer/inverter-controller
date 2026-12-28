@@ -1,4 +1,4 @@
-// Identical copy in p1-zender/main and inverter-controller/main: change both together.
+// Identical copy in p1-transmitter/main and inverter-controller/main: change both together.
 #include "cc1101.h"
 
 #include <stdio.h>
@@ -247,7 +247,7 @@ static void configure(void)
         {R_MCSM2, 0x07},
         {R_MCSM1, 0x00},     // no CCA; after RX -> IDLE (freezes FREQEST, fresh calibration on
                              // the restart of RX), after TX -> IDLE
-                             // (controller only; p1-zender has 0x0C, it does not receive)
+                             // (controller only; p1-transmitter has 0x0C, it does not receive)
         {R_MCSM0, 0x18},     // autocal IDLE -> RX/TX
         {R_FOCCFG, 0x16},
         {R_BSCFG, 0x6C},
