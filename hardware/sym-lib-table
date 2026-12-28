@@ -1,4 +1,4 @@
 (sym_lib_table
   (version 7)
-  (lib (name "p1_meterbrug")(type "KiCad")(uri "${KIPRJMOD}/p1_meterbrug.kicad_sym")(options "")(descr "P1-meterbrug"))
+  (lib (name "inverter_controller")(type "KiCad")(uri "${KIPRJMOD}/inverter_controller.kicad_sym")(options "")(descr "Inverter Controller"))
 )

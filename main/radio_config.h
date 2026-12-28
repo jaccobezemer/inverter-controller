@@ -16,7 +16,7 @@
 #define RADIO_ADDR          0x5A
 #define RADIO_SYNC1         0xC5
 #define RADIO_SYNC0         0x7A
-#define RADIO_PATABLE       0xC0    // only used for sending; the meterbrug only receives
+#define RADIO_PATABLE       0xC0    // only used for sending; the controller only receives
 
 // Radio is the primary source. UDP telegrams (WiFi backup) are ignored while the last radio
 // packet is younger than this.

@@ -5,7 +5,7 @@
 	(uuid "c9562d02-beec-4f78-a422-50512e58cc3c")
 	(paper "A4")
 	(title_block
-		(title "P1-meterbrug")
+		(title "Inverter Controller")
 		(date "2026-12-27")
 		(rev "2 concept")
 		(comment 1 "LilyGO T-Display S3 + CC1101 (E07-M1101D-SMA) + 2x RS485 (MAX485-module)")
@@ -625,7 +625,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "p1_meterbrug:E07-M1101D-SMA"
+		(symbol "inverter_controller:E07-M1101D-SMA"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -651,7 +651,7 @@
 					)
 				)
 			)
-			(property "Footprint" "p1_meterbrug:E07-M1101D-SMA"
+			(property "Footprint" "inverter_controller:E07-M1101D-SMA"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -856,7 +856,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "p1_meterbrug:MAX485_Module"
+		(symbol "inverter_controller:MAX485_Module"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -882,7 +882,7 @@
 					)
 				)
 			)
-			(property "Footprint" "p1_meterbrug:MAX485_Module"
+			(property "Footprint" "inverter_controller:MAX485_Module"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -1087,7 +1087,7 @@
 			)
 			(embedded_fonts no)
 		)
-		(symbol "p1_meterbrug:T_Display_S3"
+		(symbol "inverter_controller:T_Display_S3"
 			(exclude_from_sim no)
 			(in_bom yes)
 			(on_board yes)
@@ -1113,7 +1113,7 @@
 					)
 				)
 			)
-			(property "Footprint" "p1_meterbrug:T_Display_S3"
+			(property "Footprint" "inverter_controller:T_Display_S3"
 				(at 0 0 0)
 				(show_name no)
 				(do_not_autoplace no)
@@ -2535,7 +2535,7 @@
 				)
 			)
 		)
-		(property "Footprint" "p1_meterbrug:MountingHole_2.9mm_M2.6"
+		(property "Footprint" "inverter_controller:MountingHole_2.9mm_M2.6"
 			(at 76.2 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -2568,7 +2568,7 @@
 			)
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "H4")
 					(unit 1)
@@ -2648,7 +2648,7 @@
 			(uuid "172a6947-f40a-4d27-b338-0bbf4d712d7c")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "R1")
 					(unit 1)
@@ -2687,7 +2687,7 @@
 				)
 			)
 		)
-		(property "Footprint" "p1_meterbrug:MountingHole_2.9mm_M2.6"
+		(property "Footprint" "inverter_controller:MountingHole_2.9mm_M2.6"
 			(at 50.8 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -2720,7 +2720,7 @@
 			)
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "H2")
 					(unit 1)
@@ -2796,7 +2796,7 @@
 			(uuid "3adf9c0f-ebd4-450e-af44-6fb83dfe6894")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#PWR09")
 					(unit 1)
@@ -2835,7 +2835,7 @@
 				)
 			)
 		)
-		(property "Footprint" "p1_meterbrug:MountingHole_2.9mm_M2.6"
+		(property "Footprint" "inverter_controller:MountingHole_2.9mm_M2.6"
 			(at 63.5 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -2868,7 +2868,7 @@
 			)
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "H3")
 					(unit 1)
@@ -2944,7 +2944,7 @@
 			(uuid "010b1747-a7a0-4e5f-903a-f3751d822fdc")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#FLG10")
 					(unit 1)
@@ -3020,7 +3020,7 @@
 			(uuid "579ad1a8-4fca-4e19-b94f-8559793fbfdb")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#PWR01")
 					(unit 1)
@@ -3029,7 +3029,7 @@
 		)
 	)
 	(symbol
-		(lib_id "p1_meterbrug:MAX485_Module")
+		(lib_id "inverter_controller:MAX485_Module")
 		(at 45.72 92.71 0)
 		(unit 1)
 		(body_style 1)
@@ -3061,7 +3061,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "p1_meterbrug:MAX485_Module"
+		(property "Footprint" "inverter_controller:MAX485_Module"
 			(at 45.72 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -3118,7 +3118,7 @@
 			(uuid "9dec7238-e6df-4b48-a40c-07ed8321ac6f")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "U3")
 					(unit 1)
@@ -3127,7 +3127,7 @@
 		)
 	)
 	(symbol
-		(lib_id "p1_meterbrug:T_Display_S3")
+		(lib_id "inverter_controller:T_Display_S3")
 		(at 127 101.6 0)
 		(unit 1)
 		(body_style 1)
@@ -3157,7 +3157,7 @@
 				)
 			)
 		)
-		(property "Footprint" "p1_meterbrug:T_Display_S3"
+		(property "Footprint" "inverter_controller:T_Display_S3"
 			(at 127 101.6 0)
 			(hide yes)
 			(show_name no)
@@ -3262,7 +3262,7 @@
 			(uuid "87f1859e-72cd-4cf4-84ed-4a403334850d")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "U1")
 					(unit 1)
@@ -3338,7 +3338,7 @@
 			(uuid "19599aeb-8fa3-4110-8dbc-dfee941b9352")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#PWR11")
 					(unit 1)
@@ -3347,7 +3347,7 @@
 		)
 	)
 	(symbol
-		(lib_id "p1_meterbrug:E07-M1101D-SMA")
+		(lib_id "inverter_controller:E07-M1101D-SMA")
 		(at 190.5 92.71 0)
 		(unit 1)
 		(body_style 1)
@@ -3379,7 +3379,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "p1_meterbrug:E07-M1101D-SMA"
+		(property "Footprint" "inverter_controller:E07-M1101D-SMA"
 			(at 190.5 92.71 0)
 			(hide yes)
 			(show_name no)
@@ -3436,7 +3436,7 @@
 			(uuid "707013da-e3fd-4d33-9dc0-08d69a84ab4c")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "U2")
 					(unit 1)
@@ -3512,7 +3512,7 @@
 			(uuid "243d8542-39d1-48bf-80bc-e15a696a9921")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#PWR03")
 					(unit 1)
@@ -3588,7 +3588,7 @@
 			(uuid "5b35e5e9-6e01-4654-a7bf-128a1868ec4f")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#PWR02")
 					(unit 1)
@@ -3666,7 +3666,7 @@
 			(uuid "3c3ff8c4-3255-4799-9f90-89c564152d44")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "R2")
 					(unit 1)
@@ -3746,7 +3746,7 @@
 			(uuid "70d0751f-5412-4f11-9711-ddf8c5da33fe")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "R3")
 					(unit 1)
@@ -3822,7 +3822,7 @@
 			(uuid "2e9e8370-af60-4e8e-8e94-55fc0501212b")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#PWR08")
 					(unit 1)
@@ -3898,7 +3898,7 @@
 			(uuid "e3884f86-c04c-4262-9a00-c08a08fba78e")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#PWR07")
 					(unit 1)
@@ -3974,7 +3974,7 @@
 			(uuid "6e5e264f-f920-4a17-ab52-58956c35f7eb")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#PWR06")
 					(unit 1)
@@ -4050,7 +4050,7 @@
 			(uuid "05182045-5e12-45a2-9d08-aeaf246cb49c")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#PWR04")
 					(unit 1)
@@ -4126,7 +4126,7 @@
 			(uuid "b719d2b5-e4bc-453d-84f1-3ce7345922e9")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#PWR05")
 					(unit 1)
@@ -4165,7 +4165,7 @@
 				)
 			)
 		)
-		(property "Footprint" "p1_meterbrug:MountingHole_2.9mm_M2.6"
+		(property "Footprint" "inverter_controller:MountingHole_2.9mm_M2.6"
 			(at 38.1 139.7 0)
 			(hide yes)
 			(show_name no)
@@ -4198,7 +4198,7 @@
 			)
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "H1")
 					(unit 1)
@@ -4207,7 +4207,7 @@
 		)
 	)
 	(symbol
-		(lib_id "p1_meterbrug:MAX485_Module")
+		(lib_id "inverter_controller:MAX485_Module")
 		(at 170.18 138.43 0)
 		(unit 1)
 		(body_style 1)
@@ -4239,7 +4239,7 @@
 				(justify left)
 			)
 		)
-		(property "Footprint" "p1_meterbrug:MAX485_Module"
+		(property "Footprint" "inverter_controller:MAX485_Module"
 			(at 170.18 138.43 0)
 			(hide yes)
 			(show_name no)
@@ -4296,7 +4296,7 @@
 			(uuid "befd1baa-5e22-4845-9cc2-bfc53ad6eea0")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "U4")
 					(unit 1)
@@ -4376,7 +4376,7 @@
 			(uuid "0fe6b15a-c04e-4a6c-96d8-4101d5a9cfbd")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "R4")
 					(unit 1)
@@ -4454,7 +4454,7 @@
 			(uuid "c76d69ea-37f7-43f0-b172-21e53172e7f8")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "R5")
 					(unit 1)
@@ -4534,7 +4534,7 @@
 			(uuid "133ced37-0dd5-4c90-ae56-8280533db76a")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "R6")
 					(unit 1)
@@ -4610,7 +4610,7 @@
 			(uuid "70dcf09c-0001-4e94-bdee-34d2fabe7a8b")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#PWR12")
 					(unit 1)
@@ -4686,7 +4686,7 @@
 			(uuid "f1e0da56-0bd7-4a0b-9e8c-484e4609d421")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#PWR13")
 					(unit 1)
@@ -4762,7 +4762,7 @@
 			(uuid "21889db5-a36f-44b5-85f5-46f17c72753e")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#PWR14")
 					(unit 1)
@@ -4838,7 +4838,7 @@
 			(uuid "285c2098-b11e-4548-8600-5bb26aae98ca")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "#PWR15")
 					(unit 1)
@@ -5169,7 +5169,7 @@
 			(uuid "45fa9131-c844-44ae-8b06-ef9bba9d33cd")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "J1")
 					(unit 1)
@@ -5339,7 +5339,7 @@
 			(uuid "2674ae8c-c7a2-45f5-95fc-3c2825205cac")
 		)
 		(instances
-			(project "p1_meterbrug"
+			(project "inverter_controller"
 				(path "/c9562d02-beec-4f78-a422-50512e58cc3c"
 					(reference "J2")
 					(unit 1)

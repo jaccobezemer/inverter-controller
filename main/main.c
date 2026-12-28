@@ -1,4 +1,4 @@
-// P1-meterbrug: emulates an SDM meter for Growatt export limitation.
+// Inverter Controller: emulates an SDM meter for Growatt export limitation.
 // Receives P1 data from the P1 sender and answers Modbus RTU polls of the inverter on RS485 as if
 // it were an Eastron SDM meter at the grid connection point. P1 links (settings.h, web page):
 //   - CC1101 radio (on/off): encrypted value packet (AES-CCM, radio_crypt.h)
@@ -196,12 +196,12 @@ static void mdns_setup(void)
     done = true;
     ESP_ERROR_CHECK(mdns_init());
     mdns_hostname_set(g_set.hostname);
-    mdns_instance_name_set("P1-meterbrug");
+    mdns_instance_name_set("Inverter Controller");
     mdns_service_add(NULL, "_http", "_tcp", 80, NULL, 0);
     if (g_set.link == LINK_UDP) {
-        mdns_txt_item_t txt[] = {{"rol", "p1-meterbrug"}};
-        ESP_ERROR_CHECK(mdns_service_add("P1-meterbrug", g_set.mdns_service, "_udp", (uint16_t)g_set.udp_port, txt,
-                                         sizeof(txt) / sizeof(txt[0])));
+        mdns_txt_item_t txt[] = {{"rol", "inverter-controller"}};
+        ESP_ERROR_CHECK(mdns_service_add("Inverter Controller", g_set.mdns_service, "_udp", (uint16_t)g_set.udp_port,
+                                         txt, sizeof(txt) / sizeof(txt[0])));
         ESP_LOGI(TAG, "mDNS: %s.local, service %s._udp poort %d", g_set.hostname, g_set.mdns_service,
                  (int)g_set.udp_port);
     } else {
@@ -352,7 +352,7 @@ static void udp_task(void *arg)
 
 // ------------------------------------------------------------------ encrypted frames (radio, ESP-NOW)
 // Replay protection: only a (boot, counter) higher than the last accepted one is valid. The
-// sender's boot counter is stored here too, so a restart of the meterbrug does not reopen old boots.
+// sender's boot counter is stored here too, so a restart of the controller does not reopen old boots.
 // The radio and ESP-NOW carry the same frames: the copy that arrives second is a duplicate.
 #define RADIO_OLD_BOOT_ACCEPT 30   // valid packets in a row with an older boot = sender lost its NVS
 static uint32_t s_rx_boot;          // last accepted boot counter of the sender (NVS)
@@ -1097,8 +1097,9 @@ void app_main(void)
     radio_setup();       // works without WiFi (also in setup mode)
     s_setup_mode = !wifi_init();
     wifi_join_init(wifi_joined, wifi_join_failed);
-    static const webui_cfg_t web = {.title = "P1-meterbrug", .cfg = &g_set_table, .status = web_status,
-                                    .live = web_live};
+    static const char *const ota_projects[] = {"p1_meterbrug", NULL};   // name until december 2026
+    static const webui_cfg_t web = {.title = "Inverter Controller", .cfg = &g_set_table, .status = web_status,
+                                    .live = web_live, .ota_projects = ota_projects};
     webui_start(&web);   // also on the setup AP and the maintenance AP (standalone)
     if (!s_setup_mode) net_services_start();
     xTaskCreate(modbus_task, "modbus", 4096, NULL, 10, NULL);

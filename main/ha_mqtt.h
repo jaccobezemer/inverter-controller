@@ -1,6 +1,6 @@
 // Publishes the inverter values over MQTT, with Home Assistant discovery (the sensors appear by
 // themselves). Topics, with <host> = the hostname from the settings:
-//   <host>/status             "online" / "offline" (last will): the meterbrug itself
+//   <host>/status             "online" / "offline" (last will): the controller itself
 //   <host>/omvormer/status    "online" / "offline": the inverter answers
 //   <host>/omvormer/state     JSON with all values
 //   homeassistant/sensor/...  discovery (retained)

@@ -1,11 +1,11 @@
-menu "P1-meterbrug"
+menu "Inverter Controller"
 
     comment "Standaardwaarden. Wijzig ze liever op de webpagina (http://<hostnaam>.local)."
     comment "Wat daar is opgeslagen (NVS) gaat voor; 'Instellingen naar standaard' wist dat."
 
     config EMU_HOSTNAME
         string "Hostnaam"
-        default "p1-meterbrug"
+        default "inverter-controller"
 
     choice EMU_LINK
         prompt "WiFi-methode van de P1-zender"
@@ -19,7 +19,7 @@ menu "P1-meterbrug"
             bool "ESP-NOW: versleuteld waardenpakket (AES-CCM), broadcast"
             help
                 Zelfde versleutelde frame als de CC1101-radio (sleutel radio_key.h). Zender en
-                meterbrug moeten met hetzelfde accesspoint verbonden zijn (zelfde WiFi-kanaal).
+                controller moeten met hetzelfde accesspoint verbonden zijn (zelfde WiFi-kanaal).
                 Of zet aan beide kanten "zonder WiFi-verbinding" aan met hetzelfde vaste kanaal.
     endchoice
 
@@ -58,7 +58,7 @@ menu "P1-meterbrug"
         help
             Lager = gevoeliger ontvanger (meer bereik), maar langere zendtijd per pakket.
             Bij 1 pakket per seconde: 38,4k ~1,5 %, 19,2k ~3 %, 9,6k ~6 % zendtijd (limiet
-            in de 433 MHz-band: 10 %). Moet in de zender en de meterbrug gelijk zijn.
+            in de 433 MHz-band: 10 %). Moet in de zender en de controller gelijk zijn.
 
         config EMU_RADIO_DRATE_38K4
             bool "38,4 kbps (bandbreedte 101 kHz)"
@@ -87,7 +87,7 @@ menu "P1-meterbrug"
         default 5000
         help
             Komt er langer dan deze tijd geen geldig telegram binnen, dan beantwoordt de
-            meterbrug geen Modbus-verzoeken meer. De omvormer ziet dan een uitgevallen meter
+            controller geen Modbus-verzoeken meer. De omvormer ziet dan een uitgevallen meter
             en valt terug op zijn eigen failsafe-gedrag.
 
     choice SDM_MODEL

@@ -2,7 +2,7 @@
 """Modbus-RTU-master voor tests via een USB-RS485-dongle (of FTDI + RS485-module).
 
 Modi:
-  sdm      (standaard) Lees de nagebootste SDM-meter van de meterbrug uit.
+  sdm      (standaard) Lees de nagebootste SDM-meter van de controller uit.
   growatt  Lees een Growatt-omvormer uit, input-registers 3000+ ("RTU II", MIN TL-X/XH).
   vpp      Lees een Growatt-omvormer uit, input-registers 31000+ (VPP-protocol).
   raw      Toon ruwe registers: --start N --count N [--fc 3|4].
@@ -14,7 +14,7 @@ Modi:
   scan     Zoek een antwoord op adres 1..--max-addr, bij 9600 en 38400 baud.
 
 Gebruik:
-  python modbus_poll.py COM5                       # SDM-meter (meterbrug)
+  python modbus_poll.py COM5                       # SDM-meter (controller)
   python modbus_poll.py COM5 --mode growatt        # omvormer, poort SYN (pin 3 A, 6 B)
   python modbus_poll.py COM5 --mode vpp            # omvormer, poort RS485 (pin 1 A, 2 B)
   python modbus_poll.py COM5 --mode raw --start 3000 --count 60
@@ -102,7 +102,7 @@ class Regs:
         return v - 0x100000000 if v & 0x80000000 else v
 
 
-# --- SDM-meter (meterbrug) -------------------------------------------------
+# --- SDM-meter (controller) -------------------------------------------------
 
 def poll_sdm(p, a):
     def floats(start, n):

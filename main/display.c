@@ -207,7 +207,7 @@ static void build_ui(void)
 
     // setup instructions, shown instead of the power value while the setup AP runs
     s_lbl_setup = mk_label(s_scr_main, &lv_font_montserrat_20, COL_TEXT, LV_ALIGN_TOP_MID, 0, 30,
-                           "Verbind met " WIFI_SETUP_AP_SSID "\nopen http://" WIFI_SETUP_AP_IP);
+                           WIFI_SETUP_AP_SSID "\nopen http://" WIFI_SETUP_AP_IP);
     lv_obj_set_style_text_align(s_lbl_setup, LV_TEXT_ALIGN_CENTER, 0);
     lv_obj_set_hidden(s_lbl_setup, true);
 
@@ -274,7 +274,7 @@ esp_err_t display_init(int backlight_pct, bool rotate_180)
         err = lvgl_port_init(&lcfg);
     }
     if (err != ESP_OK) {
-        ESP_LOGE(TAG, "Display niet gestart (%s); meterbrug draait door zonder scherm", esp_err_to_name(err));
+        ESP_LOGE(TAG, "Display niet gestart (%s); controller draait door zonder scherm", esp_err_to_name(err));
         return err;
     }
 
@@ -298,7 +298,7 @@ esp_err_t display_init(int backlight_pct, bool rotate_180)
         },
     };
     if (lvgl_port_add_disp(&dcfg) == NULL) {
-        ESP_LOGE(TAG, "lvgl_port_add_disp mislukt; meterbrug draait door zonder scherm");
+        ESP_LOGE(TAG, "lvgl_port_add_disp mislukt; controller draait door zonder scherm");
         return ESP_FAIL;
     }
 

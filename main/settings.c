@@ -88,7 +88,7 @@ static const cfg_field_t FIELDS[] = {
      .label = "WiFi-route (gelijk aan de P1-zender): reserve, of de enige route als de radio uit staat"},
     {.key = "sa", .type = CFG_BOOL, .ptr = &g_set.standalone, .def = DEF_STANDALONE, .group = G_P1,
      .flags = CFG_F_SUB, .label = "Zonder WiFi-verbinding (vast kanaal)", .show = "link=1",
-     .help = "Niet met het accesspoint verbinden. Zender en meterbrug op hetzelfde vaste kanaal. "
+     .help = "Niet met het accesspoint verbinden. Zender en controller op hetzelfde vaste kanaal. "
              "De webpagina is dan alleen bereikbaar via het onderhouds-AP."},
     {.key = "chan", .type = CFG_INT, .ptr = &g_set.channel, .def = CONFIG_EMU_ESPNOW_CHANNEL, .min = 1, .max = 13,
      .group = G_P1, .flags = CFG_F_SUB, .label = "ESP-NOW-kanaal (gelijk aan de P1-zender)", .show = "link=1&sa=1"},

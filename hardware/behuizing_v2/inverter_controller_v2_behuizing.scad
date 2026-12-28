@@ -1,9 +1,9 @@
-// Wandbehuizing voor de P1-meterbrug (print v2, 78 x 46 mm). Maten in mm.
+// Wandbehuizing voor de Inverter Controller (print v2, 78 x 46 mm). Maten in mm.
 // Onderbak met ophanggaten + deksel met schermvenster (klikt vast) + 2 losse knopjes.
 // Printbaar zonder support. RJ45-bussen en antenne zitten in de onderkant, USB-C links.
 //
 // x en y zoals de print van boven gezien (oorsprong linksonder), z = 0 is de achterkant (wand).
-// Scherm, knoppen en USB-C: 3D-model van LilyGO (t-display-s3-full.stp). Print: p1_meterbrug.kicad_pcb.
+// Scherm, knoppen en USB-C: 3D-model van LilyGO (t-display-s3-full.stp). Print: inverter_controller.kicad_pcb.
 
 part = "samen"; // [samen, open, achterkant, onderbak, deksel, knop, print, controle]
 
@@ -160,7 +160,7 @@ module deksel() {
         for (i = [0:3]) translate([65 + i*3, 24, binnen - 1])
             linear_extrude(dak + 2) hull() { circle(0.8); translate([0, 14]) circle(0.8); }
         translate([pcb[0]/2, 12.5, top - 0.4]) linear_extrude(1)
-            text("P1-meterbrug", size = 5, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
+            text("Inverter Controller", size = 5, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
         for (i = [0, 1]) translate([rj[i] + rj_b/2, 2.5, top - 0.4]) linear_extrude(1)
             text(["METER", "SYN"][i], size = 3.5, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
         // inkeping om het deksel open te wippen

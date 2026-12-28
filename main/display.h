@@ -17,7 +17,7 @@ typedef struct {
     float u_v[3];
     float e_import_kwh, e_export_kwh;
 
-    float reported_w;        // total power the meterbrug reports to the inverter (offset/sign applied)
+    float reported_w;        // total power the controller reports to the inverter (offset/sign applied)
     bool reported_no_p1;     // no recent P1 data: reported_w is the fixed value for full power
 
     bool wifi_up;
@@ -47,7 +47,7 @@ typedef struct {
     uint32_t espnow_ok, espnow_bad;
 } display_snapshot_t;
 
-// Initialise backlight, LCD and LVGL and build the screens. On failure the meterbrug keeps running
+// Initialise backlight, LCD and LVGL and build the screens. On failure the controller keeps running
 // without a display (display_update() then does nothing).
 esp_err_t display_init(int backlight_pct, bool rotate_180);
 

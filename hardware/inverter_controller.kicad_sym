@@ -28,7 +28,7 @@
 				)
 			)
 		)
-		(property "Footprint" "p1_meterbrug:E07-M1101D-SMA"
+		(property "Footprint" "inverter_controller:E07-M1101D-SMA"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -259,7 +259,7 @@
 				)
 			)
 		)
-		(property "Footprint" "p1_meterbrug:MAX485_Module"
+		(property "Footprint" "inverter_controller:MAX485_Module"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)
@@ -490,7 +490,7 @@
 				)
 			)
 		)
-		(property "Footprint" "p1_meterbrug:T_Display_S3"
+		(property "Footprint" "inverter_controller:T_Display_S3"
 			(at 0 0 0)
 			(show_name no)
 			(do_not_autoplace no)

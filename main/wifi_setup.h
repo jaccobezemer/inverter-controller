@@ -1,6 +1,6 @@
 // WiFi credentials in NVS, setup access point, network scan and "join": connect to a network
 // first and only store the credentials when that worked, without a restart.
-// Copy in p1-zender/main and p1-meterbrug/main: only WIFI_SETUP_AP_SSID differs.
+// Copy in p1-zender/main and inverter-controller/main: only WIFI_SETUP_AP_SSID differs.
 //
 // Setup mode (no credentials): the firmware starts an open access point and the normal web page
 // (webui) on it; every unknown URL redirects to the page, so phones open it by themselves. The page
@@ -14,7 +14,7 @@
 #include "cJSON.h"
 #include "esp_err.h"
 
-#define WIFI_SETUP_AP_SSID "Meterbrug-Setup"
+#define WIFI_SETUP_AP_SSID "InverterController-Setup"
 #define WIFI_SETUP_AP_IP   "192.168.4.1"
 
 // Read stored credentials. Returns false when no SSID is stored. nvs_flash_init() must be done.

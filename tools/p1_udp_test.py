@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Stuur elke seconde een nep-DSMR5-telegram (met geldige CRC) naar de P1-meterbrug.
+"""Stuur elke seconde een nep-DSMR5-telegram (met geldige CRC) naar de Inverter Controller.
 
-Gebruik:  python p1_udp_test.py <ip-van-meterbrug> [--port 5005] [--net -800]
+Gebruik:  python p1_udp_test.py <ip-van-controller> [--port 5005] [--net -800]
 --net: netto vermogen in W (negatief = teruglevering). Met --sweep loopt het
 vermogen op en neer tussen -2000 en +2000 W om de regeling van de omvormer te testen.
 """

@@ -1,7 +1,7 @@
-# P1-meterbrug: schema en print (KiCad 10)
+# Inverter Controller: schema en print (KiCad 10)
 
-Open `p1_meterbrug.kicad_pro` in KiCad 10. De eigen symbolen (T-Display S3, E07-M1101D-SMA,
-MAX485-module) en footprints staan in `p1_meterbrug.kicad_sym` en `p1_meterbrug.pretty`; de
+Open `inverter_controller.kicad_pro` in KiCad 10. De eigen symbolen (T-Display S3, E07-M1101D-SMA,
+MAX485-module) en footprints staan in `inverter_controller.kicad_sym` en `inverter_controller.pretty`; de
 bibliotheektabellen in deze map verwijzen daar al naar.
 
 **Stand:** schema en print zijn **v2** (nog niet besteld of gebouwd). De gerbers in `gerber/` en
@@ -67,7 +67,7 @@ Dit zijn de bestaande pinnen uit de firmware; daar verandert niets. GDO2 is niet
 - De module heeft 10 kΩ-pull-ups naar VCC op RO, RE, DE en DI (volgens de gangbare schema's van
   deze module; meet het na). Daarom is de pull-down op DE/RE 680 Ω in plaats van 10 kΩ: met 10 kΩ
   komt DE tijdens het opstarten op ± 2,5 V en staat de zender aan. Met 680 Ω is het ± 0,6 V.
-- De 120 Ω-afsluitweerstand op de module (R7) blijft zitten zolang de meterbrug aan het eind van de
+- De 120 Ω-afsluitweerstand op de module (R7) blijft zitten zolang de controller aan het eind van de
   kabel zit.
 
 ## Montage

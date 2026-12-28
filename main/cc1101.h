@@ -1,13 +1,13 @@
 // Minimal CC1101 driver (ESP-IDF, SPI) for short fixed packets.
-// Copy in p1-zender/main and p1-meterbrug/main. The radio settings (configure) must stay equal on
+// Copy in p1-zender/main and inverter-controller/main. The radio settings (configure) must stay equal on
 // both sides; this copy also has receiver diagnostics (frequency offset, silence recalibration)
-// that only the meterbrug uses.
+// that only the controller uses.
 //
 // Radio settings (both sides must match): 2-GFSK at the chosen data rate (deviation and RX
 // bandwidth follow from it), 6 preamble bytes, 30/32 sync word with preamble-quality gate, data
 // whitening, hardware CRC with autoflush, variable length, address filter.
 // p1-zender: the receiver stays in RX after a packet and recalibrates every 4 min.
-// p1-meterbrug: the receiver goes to IDLE after every packet and restarts RX (which recalibrates),
+// inverter-controller: the receiver goes to IDLE after every packet and restarts RX (which recalibrates),
 // and also recalibrates after 10 s without any packet.
 #pragma once
 

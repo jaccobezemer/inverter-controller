@@ -113,7 +113,7 @@ static void discover(const char *key, const char *name, const sensor_t *d)
     } else {
         cJSON_AddStringToObject(o, "entity_category", "diagnostic");
     }
-    // Available only when both the meterbrug and the inverter are online.
+    // Available only when both the controller and the inverter are online.
     cJSON *av = cJSON_AddArrayToObject(o, "availability");
     add_avail(av, s_t_bridge);
     add_avail(av, s_t_inv);
@@ -123,7 +123,7 @@ static void discover(const char *key, const char *name, const sensor_t *d)
     cJSON_AddItemToArray(ids, cJSON_CreateString(s_id));
     cJSON_AddStringToObject(dev, "name", "Growatt omvormer");
     cJSON_AddStringToObject(dev, "manufacturer", "Growatt");
-    cJSON_AddStringToObject(dev, "model", "via P1-meterbrug (RS485)");
+    cJSON_AddStringToObject(dev, "model", "via Inverter Controller (RS485)");
     cJSON_AddStringToObject(dev, "sw_version", esp_app_get_description()->version);
     if (snprintf(b, sizeof(b), DISCOVERY_PREFIX "/sensor/%s/%s/config", s_id, key) < 0) b[0] = '\0';
     mqtt_send_json(b, o, 1, true);

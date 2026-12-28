@@ -10,7 +10,7 @@
     "clangd.arguments": [
       "--background-index",
       "--query-driver=**",
-      "--compile-commands-dir=c:\\Users\\jacco\\Documents\\ESP\\p1-meterbrug\\build"
+      "--compile-commands-dir=c:\\Users\\jacco\\Documents\\ESP\\Inverter-controller\\build"
     ],
     "idf.flashType": "UART",
     "idf.port": "COM7",

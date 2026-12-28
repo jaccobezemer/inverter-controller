@@ -1,4 +1,4 @@
-// P1-meterbrug settings: defaults from menuconfig, changed on the web page (stored in NVS).
+// Inverter Controller settings: defaults from menuconfig, changed on the web page (stored in NVS).
 // Pins stay in menuconfig / radio_config.h.
 #pragma once
 

@@ -1,4 +1,4 @@
-# Behuizing P1-meterbrug, print v2 (OpenSCAD)
+# Behuizing Inverter Controller, print v2 (OpenSCAD)
 
 ![Behuizing geopend](voorbeeld.png)
 
@@ -8,7 +8,7 @@ De behuizing voor print v1 staat in [`../behuizing`](../behuizing/README.md).
 
 | Bestand | Wat |
 |---|---|
-| `p1_meterbrug_v2_behuizing.scad` | het ontwerp; alle maten staan bovenin |
+| `inverter_controller_v2_behuizing.scad` | het ontwerp; alle maten staan bovenin |
 | `onderbak.stl`, `deksel.stl`, `knop.stl` | printklaar, liggen al goed (knop 2x printen) |
 | `voorbeeld.png` | afbeelding |
 

@@ -1,4 +1,7 @@
-# P1-meterbrug voor Growatt-exportbegrenzing (ESP-IDF)
+# Inverter Controller (ESP-IDF)
+
+Regelt en monitort een Growatt-omvormer op basis van P1-data en de Sessy-thuisaccu. Heette tot december
+2026 P1-meterbrug.
 
 Een ESP32 bij de omvormer doet zich op RS485 voor als Eastron SDM-kWh-meter op het
 aansluitpunt. Het netto vermogen komt uit de slimme meter (P1) en wordt door de P1-zender in de
@@ -9,13 +12,13 @@ De Growatt MIN 4200TL-XH2 regelt daarmee zelf naar 0 W teruglevering.
 Er wordt niets naar de omvormer geschreven; die leest alleen de "meter" uit.
 
 ```
-slimme meter --P1--> P1-zender (meterkast) --CC1101 434 MHz (aan/uit)-------------> P1-meterbrug (T-Display S3) --RS485--> Growatt XH2
+slimme meter --P1--> P1-zender (meterkast) --CC1101 434 MHz (aan/uit)-------------> Inverter Controller (T-Display S3) --RS485--> Growatt XH2
                                             --WiFi: UDP via mDNS óf ESP-NOW---------^
 ```
 
 ## Verbindingen kiezen (webpagina)
 
-Op de webpagina (Instellingen) kies je; de standaard komt uit menuconfig (menu "P1-meterbrug"):
+Op de webpagina (Instellingen) kies je; de standaard komt uit menuconfig (menu "Inverter Controller"):
 
 - **"Radio (CC1101, 434 MHz)"**: aan of uit (vinkje). Pinnen en frequentie staan in `main/radio_config.h`.
 - **"WiFi-route"**: precies één van (keuzerondjes)
@@ -24,26 +27,26 @@ Op de webpagina (Instellingen) kies je; de standaard komt uit menuconfig (menu "
   - **ESP-NOW**: hetzelfde versleutelde pakket van 57 bytes als de radio (AES-128-CCM, zelfde
     sleutel), als broadcast. Er is geen router-verkeer, geen IP-adres en geen mDNS nodig.
 
-Kies in de P1-zender en de P1-meterbrug **dezelfde** WiFi-route.
+Kies in de P1-zender en de Inverter Controller **dezelfde** WiFi-route.
 
 De radio heeft voorrang. Levert de radio 3 s niets, dan neemt de WiFi-route het over; zodra de
 radio weer levert, heeft die weer voorrang.
 
 Gaan radio en ESP-NOW allebei aan, dan verstuurt de zender elk pakket één keer versleuteld over
-beide routes. De meterbrug gebruikt het exemplaar dat het eerst binnenkomt en ziet het tweede als
+beide routes. De controller gebruikt het exemplaar dat het eerst binnenkomt en ziet het tweede als
 dubbel (zelfde teller), niet als fout. "Gemist" telt alleen pakketten die op **geen enkele** route
 binnenkwamen.
 
 ESP-NOW-aandachtspunten:
 - ESP-NOW zendt op het WiFi-kanaal van het accesspoint waarmee het apparaat verbonden is. Zender en
-  meterbrug moeten dus met **hetzelfde accesspoint** (of in elk geval hetzelfde kanaal) verbonden
+  controller moeten dus met **hetzelfde accesspoint** (of in elk geval hetzelfde kanaal) verbonden
   zijn. Bij een mesh met verschillende kanalen per accesspoint werkt het niet betrouwbaar.
 - **Zonder WiFi** ("Zonder WiFi-verbinding (vast kanaal)", onder ESP-NOW): het apparaat verbindt met geen
   enkel accesspoint en ESP-NOW gebruikt het ingestelde kanaal (1-13). Zet dit **aan beide kanten**
   aan, met **hetzelfde kanaal**. Een mengvorm (één kant op WiFi, de andere op een vast kanaal) werkt
   alleen zolang de router op dat kanaal blijft, en veel routers wisselen automatisch van kanaal.
   Kies bij voorkeur een kanaal dat je router niet gebruikt.
-  - Zonder WiFi heeft de meterbrug geen IP-adres, mDNS of setup-portal. Het scherm toont
+  - Zonder WiFi heeft de controller geen IP-adres, mDNS of setup-portal. Het scherm toont
     "ESP-NOW kanaal N" in plaats van het IP-adres. De webpagina is dan bereikbaar via het
     onderhouds-AP: druk kort op de **BOOT-knop (GPIO0)**, het scherm toont dan "AP 192.168.4.1".
 - In setup-modus (SoftAP) staat ESP-NOW uit; de radio werkt dan wel.
@@ -55,7 +58,7 @@ worden.
 
 ## Webpagina: status, instellingen en firmware-update (OTA)
 
-Zodra de meterbrug met WiFi verbonden is, staat er een webpagina op **http://p1-meterbrug.local** (of het
+Zodra de controller met WiFi verbonden is, staat er een webpagina op **http://inverter-controller.local** (of het
 IP-adres, dat ook rechtsboven op het scherm staat). Drie tabbladen:
 
 - **Status**: dezelfde gegevens als in de status-log, elke 2 s ververst.
@@ -72,7 +75,7 @@ standaard" wist alle opgeslagen instellingen (de WiFi-gegevens blijven), zodat m
 Pinnen staan alleen in menuconfig en `main/radio_config.h`.
 
 **Firmware bijwerken:** bouw zoals altijd, kies op de webpagina onder Systeem het bestand
-`build/p1_meterbrug.bin` en upload het. Het apparaat controleert eerst of het een firmware voor deze chip
+`build/inverter_controller.bin` en upload het. Het apparaat controleert eerst of het een firmware voor deze chip
 en dit project is (een .bin van het andere project wordt geweigerd), schrijft hem in de andere
 app-partitie en herstart. De nieuwe firmware draait daarna **60 s op proef**: loopt hij in die tijd
 vast of herstart hij, dan start de bootloader weer de vorige versie. Na 60 s wordt hij definitief
@@ -87,7 +90,7 @@ vanzelf uit. Herstart je vanaf de webpagina (ook na een update), dan komt het AP
 eenmalig terug, zodat de pagina het apparaat terugvindt.
 
 De pagina heeft geen wachtwoord: iedereen in je netwerk (of op het onderhouds-AP) kan instellingen
-wijzigen en firmware uploaden. In setup-modus (`Meterbrug-Setup`) draait dezelfde pagina; hij opent dan op het WiFi-blok.
+wijzigen en firmware uploaden. In setup-modus (`InverterController-Setup`) draait dezelfde pagina; hij opent dan op het WiFi-blok.
 
 ### Eenmalig via USB
 
@@ -106,7 +109,7 @@ Dit is een volledige herbouw; de bestaande `sdkconfig` is al bijgewerkt.
   vraagt elke 100 ms een van de blokken 0x0000 (14), 0x0012 (14), 0x0046 (10) en 0x0156 (4); die
   zitten allemaal in de firmware. Een antwoord binnen 1-2 ms accepteerde hij niet (waarschuwing
   401), na 20 ms wel; de firmware wacht daarom ook zo'n 20 ms (`REPLY_DELAY_MS`).
-- De meterbrug zelf werkt op poort Meter: 10 vragen per seconde, alle beantwoord, Pm op het display
+- De controller zelf werkt op poort Meter: 10 vragen per seconde, alle beantwoord, Pm op het display
   klopt met het verbruik en waarschuwing 401 verdwijnt (limiet op 100 %).
 - Het uitlezen van de omvormer via de tweede RS485-module op poort SYN werkt ook, tegelijk met de meter.
 - **Nog niet getest:** het teken bij teruglevering en het begrenzen (limiet onder 100 %).
@@ -146,10 +149,10 @@ Er bestaan twee uitvoeringen van de XH2, elk met een eigen handleiding:
 - **Met zes RJ45-poorten** DRMS, COM, BAT, Meter, SYN en RS485: [handleiding RJ45 EN 2025-10-27](https://en.growatt.com/upload/file/MIN_2.5-6K_TL-XH2_User_Manual_RJ45_EN.pdf).
   Dit is de uitvoering hier (MIN 4200TL-XH2).
 
-Growatt beveelt de **Eastron SDM120CT-M (40 mA)** aan, een 1-fase meter (§6.8). Op de meterbrug
+Growatt beveelt de **Eastron SDM120CT-M (40 mA)** aan, een 1-fase meter (§6.8). Op de controller
 hoort daar "1-fase meter (SDM120/SDM230)" bij.
 
-**RJ45-uitvoering: de meterbrug gaat op de poort "Meter".** RJ45-handleiding, hoofdstuk 16
+**RJ45-uitvoering: de controller gaat op de poort "Meter".** RJ45-handleiding, hoofdstuk 16
 (aansluitschema's per meter, p. 59-60), voor zowel de SDM120CT-MA als de andere 1-fase meter:
 
 | RJ45-pin poort Meter | Kleur (T568B) | Signaal | Klem op de RS485-module |
@@ -181,7 +184,7 @@ noemen pin 5/6. Daar: proberen en kijken of "Omvormer pollt" ja wordt.
 | Export-limiet | **0 %** voor nul op de meter; eerst **100 %** tot Pm en het teken kloppen |
 | Power Sensor | **uit**: niet nodig, Export Limit op Meter is genoeg |
 
-**Instellingen op de meterbrug** (webpagina, Instellingen):
+**Instellingen op de controller** (webpagina, Instellingen):
 
 | Instelling | Waarde |
 |---|---|
@@ -194,9 +197,9 @@ bijstellen: zie "In bedrijf nemen".
 
 ## Omvormer uitlezen en naar Home Assistant sturen
 
-De meterbrug kan de omvormer ook zelf uitlezen, via een **tweede RS485-module** op een eigen UART. Dit
+De controller kan de omvormer ook zelf uitlezen, via een **tweede RS485-module** op een eigen UART. Dit
 staat los van de nagebootste meter en er wordt niets naar de omvormer geschreven. Getest op
-de MIN 4200TL-XH2, poort SYN: zowel met `modbus_poll.py --mode growatt` als met de meterbrug zelf.
+de MIN 4200TL-XH2, poort SYN: zowel met `modbus_poll.py --mode growatt` als met de controller zelf.
 
 | T-Display S3 | Tweede MAX485-module | menuconfig |
 |---|---|---|
@@ -232,7 +235,7 @@ webpagina; MQTT zelf gaat zonder TLS over het eigen netwerk.
 
 | Topic | Inhoud |
 |---|---|
-| `<hostnaam>/status` | `online` / `offline`: de meterbrug |
+| `<hostnaam>/status` | `online` / `offline`: de controller |
 | `<hostnaam>/omvormer/status` | `online` / `offline`: 60 s geen antwoord = offline (bv. 's nachts) |
 | `<hostnaam>/omvormer/state` | JSON met alle waarden, na elke gelukte uitlezing |
 
@@ -240,12 +243,12 @@ webpagina; MQTT zelf gaat zonder TLS over het eigen netwerk.
 - "Opbrengst" is de AC-energie van de omvormer, "PV-energie" de DC-energie van de panelen (per string en samen).
 - Alleen via poort SYN: opbrengst vandaag, PV-energie, IPM-temperatuur en bedrijfsuren. Voor zover bekend
   heeft het VPP-protocol die niet; die sensoren zijn er dan niet.
-- Uploaden naar PVOutput doet Home Assistant, niet de meterbrug.
+- Uploaden naar PVOutput doet Home Assistant, niet de controller.
 
 ## Regeling: eerst de Sessy, dan de omvormer
 
 Een thuisaccu en een omvormer die allebei op nul op de meter regelen, werken elkaar tegen. Met deze
-regeling (webpagina, Instellingen, blok **Regeling**) is de meterbrug de baas. Hij leest elke 2 s de
+regeling (webpagina, Instellingen, blok **Regeling**) is de controller de baas. Hij leest elke 2 s de
 Sessy uit via de lokale API en bepaalt wat de omvormer op poort Meter te zien krijgt:
 
 | Situatie | De omvormer ziet | Gevolg |
@@ -259,7 +262,7 @@ Sessy uit via de lokale API en bepaalt wat de omvormer op poort Meter te zien kr
 
 - **Op de omvormer:** Export Limit op Meter en **0 %**. Op 100 % doet de regeling niets.
 - **Nodig:** gebruikersnaam en wachtwoord van de sticker op de Sessy, en WiFi. De Sessy staat op nul op
-  de meter (NOM). De meterbrug leest alleen en verandert niets in de Sessy.
+  de meter (NOM). De controller leest alleen en verandert niets in de Sessy.
 - **Adres:** de batterij wordt zelf gevonden via mDNS (`_http._tcp`, naam begint met `sessy`, TXT
   `device=Sessy Dongle`), en opnieuw gezocht als hij niet meer antwoordt. Lukt dat niet, vul dan het
   IP-adres van de batterij in (niet dat van zijn P1-meter).
@@ -292,36 +295,36 @@ De **rechterknop (GPIO14)** wisselt tussen twee schermen (5 s vasthouden: WiFi w
 Staat het beeld op zijn kop, zet dan "Beeld 180 graden draaien" aan op de webpagina
 (Instellingen → Scherm). De helderheid staat daar ook, als schuifregelaar: die werkt direct en wordt
 bewaard bij het loslaten, zonder herstart. De verlichtingschip (AW9364) kent 16 vaste standen, dus de
-helderheid verspringt per ~6 %. Lukt het starten van het scherm niet, dan draait de meterbrug gewoon door
+helderheid verspringt per ~6 %. Lukt het starten van het scherm niet, dan draait de controller gewoon door
 en staat de fout in de log.
 
 ## WiFi instellen (SoftAP)
 
 WiFi-gegevens staan niet in de firmware of in `sdkconfig`, maar in NVS (zelfde aanpak als SessyPilot).
 
-1. Zijn er geen gegevens opgeslagen, dan start de meterbrug een open WiFi-netwerk **`Meterbrug-Setup`**.
-   Het scherm toont "Verbind met Meterbrug-Setup".
-2. Verbind met `Meterbrug-Setup`. De webpagina opent vanzelf (anders: **http://192.168.4.1**), op het
+1. Zijn er geen gegevens opgeslagen, dan start de controller een open WiFi-netwerk **`InverterController-Setup`**.
+   Het scherm toont die naam en het adres.
+2. Verbind met `InverterController-Setup`. De webpagina opent vanzelf (anders: **http://192.168.4.1**), op het
    blok WiFi-netwerk, en zoekt de netwerken in de buurt.
-3. Kies je netwerk, vul het wachtwoord in en kies **Verbinden**. De meterbrug verbindt meteen, zonder
+3. Kies je netwerk, vul het wachtwoord in en kies **Verbinden**. De controller verbindt meteen, zonder
    herstart, en bewaart de gegevens pas als dat gelukt is. Lukt het niet (verkeerd wachtwoord, netwerk
    niet gevonden), dan staat de reden op de pagina en blijft alles zoals het was.
 4. Na het verbinden staat het nieuwe adres op de pagina en rechtsboven op het scherm. Het netwerk
-   `Meterbrug-Setup` gaat een minuut later uit. Je telefoon kan het al eerder kwijtraken: bij het
+   `InverterController-Setup` gaat een minuut later uit. Je telefoon kan het al eerder kwijtraken: bij het
    verbinden gaat het naar het kanaal van je thuisnetwerk.
 
 Een ander netwerk kiezen kan ook later, op de pagina (tab Instellingen, blok WiFi-netwerk onder Netwerk), op dezelfde
 manier. Staat bij ESP-NOW "Zonder WiFi-verbinding" aan, dan zet verbinden die vanzelf uit.
 
 Geen toegang meer tot de pagina (bv. ander netwerk): **houd de rechterknop (GPIO14) 5 s ingedrukt**.
-De gegevens worden gewist en de meterbrug herstart in setup-modus. Een kort druk wisselt alleen het scherm.
+De gegevens worden gewist en de controller herstart in setup-modus. Een kort druk wisselt alleen het scherm.
 Komt er in setup-modus geen P1-data binnen, dan levert de omvormer voluit (zie "Zonder P1-data").
 
 ## P1-data via de CC1101-radio (primair)
 
 De P1-zender stuurt elke seconde een klein radiopakket met de P1-waarden (44 bytes,
 versleuteld 57 bytes over de lucht). Dat is de hoofdverbinding; WiFi/UDP is reserve. Zolang er de laatste 3 s een geldig radiopakket binnenkwam,
-negeert de meterbrug de UDP-telegrammen (`RADIO_PRIMARY_HOLD_MS`). Valt de radio weg, dan neemt
+negeert de controller de UDP-telegrammen (`RADIO_PRIMARY_HOLD_MS`). Valt de radio weg, dan neemt
 UDP het binnen 3 s over. Met ESP-NOW als WiFi-route is er geen voorrang nodig: beide routes dragen
 hetzelfde pakket en het eerste exemplaar telt. De radio werkt ook zonder WiFi, dus ook in setup-modus.
 
@@ -364,10 +367,10 @@ van de zender (leesbaar maar beschermd), 40 bytes versleutelde P1-waarden en een
   sleutel niet. Nieuwe sleutel: `--force`, daarna **beide** apparaten opnieuw bouwen en flashen.
   Houd het bestand privé.
 - **Nonce**: opstartteller (in NVS, +1 bij elke start) + pakketteller, dus nooit herhaald.
-- **Replay**: de meterbrug accepteert alleen een hogere (opstartteller, pakketteller) dan de laatst
-  geaccepteerde en bewaart de opstartteller in NVS. Na een herstart van de meterbrug zelf kan een
+- **Replay**: de controller accepteert alleen een hogere (opstartteller, pakketteller) dan de laatst
+  geaccepteerde en bewaart de opstartteller in NVS. Na een herstart van de controller zelf kan een
   opgenomen pakket uit de huidige zenderrun nog één keer geaccepteerd worden.
-- Verliest de zender zijn NVS (volledig wissen), dan begint de opstartteller opnieuw; de meterbrug
+- Verliest de zender zijn NVS (volledig wissen), dan begint de opstartteller opnieuw; de controller
   accepteert dat na 30 geldige pakketten op rij.
 - Afgekeurde pakketten (verkeerde sleutel, gemanipuleerd, oude onversleutelde firmware) tellen als
   "fout" en staan in de log. ESP-NOW gebruikt precies hetzelfde versleutelde pakket. UDP via WiFi is
@@ -380,17 +383,17 @@ laatste pakket en de **ruisvloer** (mediaan van de RSSI tussen de pakketten over
 ruis hoog (bv. boven -95 dBm), dan is storing het probleem en niet de afstand: zet de antenne
 dan verder van de T-Display en de USB-kabel.
 
-Bij het opstarten leest de meterbrug alle CC1101-registers terug. Wijken ze af, dan staat in de groep
+Bij het opstarten leest de controller alle CC1101-registers terug. Wijken ze af, dan staat in de groep
 Radio "Registers bij opstarten: N WIJKEN AF" met het eerste verschil: de instellingen komen dan niet in
 de chip aan (bedrading, SPI).
 
 Met de instelling **Radio-diagnose** (P1-ontvangst, standaard uit, werkt direct) toont de statuspagina
 een groep Radio-diagnose:
 - **Registers bij opstarten**: alle goed teruggelezen.
-- **Instellingen kwijt**: elke minuut, en na elke herkalibratie bij stilte, vergelijkt de meterbrug
+- **Instellingen kwijt**: elke minuut, en na elke herkalibratie bij stilte, vergelijkt de controller
   de registers met wat hij schreef (behalve de kalibratieregisters). Valt de CC1101 even zonder
   voeding (los contact op 3V3/GND, spanningsdip), dan start hij met fabrieksinstellingen maar reageert
-  hij nog gewoon. De meterbrug telt dat, toont het eerste verschil en stelt de chip opnieuw in.
+  hij nog gewoon. De controller telt dat, toont het eerste verschil en stelt de chip opnieuw in.
 - **Door de chip weggegooid**: ontvangsten die de CC1101 zelf afbrak (CRC of adres fout, autoflush).
   Die tellen niet als "fout". Loopt dit op terwijl er niets ontvangen wordt, dan komt er wel signaal
   binnen maar verminkt; blijft het 0, dan komt er niets binnen.
@@ -411,22 +414,22 @@ In de log staat elke
 
 ## P1-data aanleveren (UDP, reserve)
 
-De meterbrug luistert op UDP-poort 5005 (instelbaar) naar **ruwe DSMR-telegrammen**, precies
+De controller luistert op UDP-poort 5005 (instelbaar) naar **ruwe DSMR-telegrammen**, precies
 zoals ze uit de P1-poort komen (`/` ... `!CRC`). De P1-ESP in de meterkast hoeft dus alleen
-elk telegram door te sturen; parsen en de CRC-controle doet de meterbrug.
+elk telegram door te sturen; parsen en de CRC-controle doet de controller.
 
 - Eén telegram per datagram werkt het eenvoudigst; opgeknipt over meerdere datagrammen mag ook.
-- De meterbrug kondigt zich via **mDNS** aan als service `_p1udp._udp` (host `p1-meterbrug.local`).
+- De controller kondigt zich via **mDNS** aan als service `_p1udp._udp` (host `inverter-controller.local`).
   De P1-zender vindt hem daardoor automatisch; je hoeft geen vast IP-adres in te stellen.
   Let op: mDNS werkt alleen binnen één VLAN, tenzij je een mDNS-reflector gebruikt.
-- Testen zonder P1-ESP: `python tools/p1_udp_test.py <ip-meterbrug> --net -800`
+- Testen zonder P1-ESP: `python tools/p1_udp_test.py <ip-controller> --net -800`
   (of `--sweep` om het vermogen op en neer te laten lopen).
 
 ## Bouwen (ESP-IDF v5.3 of nieuwer)
 
 ```
 idf.py set-target esp32s3
-idf.py menuconfig        # optioneel: "P1-meterbrug": GPIO's en de standaardwaarden
+idf.py menuconfig        # optioneel: "Inverter Controller": GPIO's en de standaardwaarden
 # mDNS, LVGL en esp_lvgl_port worden bij de eerste build automatisch gedownload
 idf.py build flash monitor
 ```
@@ -443,15 +446,15 @@ Daarna kan een nieuwe versie ook via de webpagina (zie "Webpagina"). Belangrijks
 | Max. leeftijd P1-data | 5000 ms | daarna geldt "Zonder P1-data", zie hieronder |
 
 **Zonder P1-data** (langer dan de max. leeftijd niets ontvangen, bv. omdat de P1-zender uit staat)
-meldt de meterbrug de omvormer vast **6000 W afname**. De omvormer levert dan alles wat de zon geeft, en
+meldt de controller de omvormer vast **6000 W afname**. De omvormer levert dan alles wat de zon geeft, en
 wordt dus ook niet geknepen als de Sessy vol is: er kan dan teruglevering zijn. De meterstanden en
 spanningen in de registers blijven de laatst bekende. De statuspagina en het scherm tonen streepjes. Zodra
-er weer P1-data is, geldt de echte waarde. Alleen de eerste seconden na het opstarten antwoordt de meterbrug niet.
+er weer P1-data is, geldt de echte waarde. Alleen de eerste seconden na het opstarten antwoordt de controller niet.
 
 ## In bedrijf nemen
 
-1. Meterbrug flashen en WiFi instellen via `Meterbrug-Setup` (zie hierboven); in de monitor verschijnen
-   het IP-adres en elke 10 s een status-regel. Dezelfde gegevens staan op http://p1-meterbrug.local.
+1. Controller flashen en WiFi instellen via `InverterController-Setup` (zie hierboven); in de monitor verschijnen
+   het IP-adres en elke 10 s een status-regel. Dezelfde gegevens staan op http://inverter-controller.local.
 2. `tools/p1_udp_test.py` of de echte P1-ESP laten zenden; controleer `telegrammen ok` en `net`.
 3. Optioneel: zonder omvormer testen met een USB-RS485-dongle:
    `python tools/modbus_poll.py COM5` (pip install pyserial). Zonder dongle kan het ook met een

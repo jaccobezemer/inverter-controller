@@ -8,7 +8,7 @@
 	)
 	(paper "A4")
 	(title_block
-		(title "P1-meterbrug")
+		(title "Inverter Controller")
 		(date "2026-12-28")
 		(rev "2 concept")
 	)
@@ -92,7 +92,7 @@
 			(outputdirectory "")
 		)
 	)
-	(footprint "p1_meterbrug:MountingHole_2.9mm_M2.6"
+	(footprint "inverter_controller:MountingHole_2.9mm_M2.6"
 		(layer "F.Cu")
 		(uuid "18d8ba4b-1c5e-4460-8b9f-77ab6ae0c6d5")
 		(at 119.5 125.3)
@@ -144,7 +144,7 @@
 			)
 		)
 		(path "/5f6348d5-a23f-4168-8c3c-60cc0609b5d7")
-		(sheetfile "p1_meterbrug.kicad_sch")
+		(sheetfile "inverter_controller.kicad_sch")
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -264,7 +264,7 @@
 			)
 		)
 		(path "/c129e834-e4c0-4cff-87c0-db73f14ad48a")
-		(sheetfile "p1_meterbrug.kicad_sch")
+		(sheetfile "inverter_controller.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -349,7 +349,7 @@
 			)
 		)
 	)
-	(footprint "p1_meterbrug:T_Display_S3"
+	(footprint "inverter_controller:T_Display_S3"
 		(layer "F.Cu")
 		(uuid "23eb1159-5226-43e7-be7b-c40abf750ef1")
 		(at 139 113.2 -90)
@@ -400,7 +400,7 @@
 			)
 		)
 		(path "/90176cbe-946e-4b30-a510-5fdbc0fc0321")
-		(sheetfile "p1_meterbrug.kicad_sch")
+		(sheetfile "inverter_controller.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -1005,7 +1005,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "p1_meterbrug:MountingHole_2.9mm_M2.6"
+	(footprint "inverter_controller:MountingHole_2.9mm_M2.6"
 		(layer "F.Cu")
 		(uuid "380e64af-7bce-4ee6-9026-7e916516a52b")
 		(at 158.5 125.3)
@@ -1057,7 +1057,7 @@
 			)
 		)
 		(path "/0df37f2c-96dd-4eae-a052-983f5d510516")
-		(sheetfile "p1_meterbrug.kicad_sch")
+		(sheetfile "inverter_controller.kicad_sch")
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -1448,7 +1448,7 @@
 			)
 		)
 	)
-	(footprint "p1_meterbrug:MountingHole_2.9mm_M2.6"
+	(footprint "inverter_controller:MountingHole_2.9mm_M2.6"
 		(layer "F.Cu")
 		(uuid "7ff66c20-b3cc-4da3-acfc-ef3e982d92f0")
 		(at 119.5 103.2)
@@ -1500,7 +1500,7 @@
 			)
 		)
 		(path "/f5e8045b-7fb1-4b7f-8c09-478322527ef8")
-		(sheetfile "p1_meterbrug.kicad_sch")
+		(sheetfile "inverter_controller.kicad_sch")
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -1620,7 +1620,7 @@
 			)
 		)
 		(path "/c9c6471c-e924-493f-9a6e-c157541aff31")
-		(sheetfile "p1_meterbrug.kicad_sch")
+		(sheetfile "inverter_controller.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2209,7 +2209,7 @@
 			)
 		)
 		(path "/22abc604-138b-4117-a7b1-af59ec573c9c")
-		(sheetfile "p1_meterbrug.kicad_sch")
+		(sheetfile "inverter_controller.kicad_sch")
 		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2628,7 +2628,7 @@
 			)
 		)
 	)
-	(footprint "p1_meterbrug:MountingHole_2.9mm_M2.6"
+	(footprint "inverter_controller:MountingHole_2.9mm_M2.6"
 		(layer "F.Cu")
 		(uuid "fecc4fc6-413c-4ae9-925e-2545e8885902")
 		(at 158.5 103.2)
@@ -2680,7 +2680,7 @@
 			)
 		)
 		(path "/4a131c39-4b82-484a-89c7-30181942f7f6")
-		(sheetfile "p1_meterbrug.kicad_sch")
+		(sheetfile "inverter_controller.kicad_sch")
 		(attr exclude_from_pos_files exclude_from_bom)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_circle
@@ -2737,7 +2737,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "p1_meterbrug:E07-M1101D-SMA"
+	(footprint "inverter_controller:E07-M1101D-SMA"
 		(layer "B.Cu")
 		(uuid "015fb1c8-1af3-45a6-bf00-f2d35d111fc3")
 		(at 146.5 116 180)
@@ -2792,7 +2792,7 @@
 			)
 		)
 		(path "/9f8ca990-4769-455c-ae33-0007eb08dfe1")
-		(sheetfile "p1_meterbrug.kicad_sch")
+		(sheetfile "inverter_controller.kicad_sch")
 		(attr through_hole)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
@@ -2971,7 +2971,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "p1_meterbrug:MAX485_Module"
+	(footprint "inverter_controller:MAX485_Module"
 		(layer "B.Cu")
 		(uuid "c63c3b63-1f08-4120-8411-3b381728621e")
 		(at 107.3 123 -90)
@@ -3277,7 +3277,7 @@
 		)
 		(embedded_fonts no)
 	)
-	(footprint "p1_meterbrug:MAX485_Module"
+	(footprint "inverter_controller:MAX485_Module"
 		(layer "B.Cu")
 		(uuid "ef71e11c-b923-411b-9182-3a799563008b")
 		(at 170.7 123 -90)
@@ -3689,7 +3689,7 @@
 			)
 		)
 	)
-	(gr_text "P1-meterbrug"
+	(gr_text "Inverter Controller"
 		(at 139 136 0)
 		(layer "F.SilkS")
 		(uuid "54976bc3-abe4-473c-98d8-aa8b764e8e7d")
