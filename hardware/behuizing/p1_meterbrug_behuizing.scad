@@ -1,3 +1,6 @@
+// Copyright jaccobezemer 2026. SPDX-License-Identifier: CERN-OHL-W-2.0 (zie hardware/LICENSE)
+// Bron: https://github.com/jaccobezemer/inverter-controller
+
 // Wandbehuizing voor de P1-meterbrug (print v1, 64 x 43,5 mm). Maten in mm.
 // Onderbak met ophanggaten + deksel met schermvenster (klikt vast) + 2 losse knopjes.
 // Printbaar zonder support.

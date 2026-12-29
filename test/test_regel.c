@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 // gcc -Wall -Imain test/test_regel.c main/regel.c -lm -o test_regel && ./test_regel
 #include <math.h>
 #include <stdio.h>

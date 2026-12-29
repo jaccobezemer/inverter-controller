@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 // Publishes the inverter values over MQTT, with Home Assistant discovery (the sensors appear by
 // themselves). Topics, with <host> = the hostname from the settings:
 //   <host>/status             "online" / "offline" (last will): the controller itself

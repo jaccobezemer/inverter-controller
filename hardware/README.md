@@ -105,3 +105,15 @@ Dit zijn de bestaande pinnen uit de firmware; daar verandert niets. GDO2 is niet
 - CC1101 lager: de module ligt gelijk met de onderrand en de hele SMA-connector steekt erbuiten.
 - De firmware verandert niet.
 - Eigen behuizing in [`behuizing_v2/`](behuizing_v2/README.md); die in `behuizing/` is voor v1 en past niet.
+
+## Licentie
+
+Copyright jaccobezemer 2026.
+
+This source describes Open Hardware and is licensed under the CERN-OHL-W v2. You may redistribute and
+modify this source and make products using it under the terms of the CERN-OHL-W v2
+(https://ohwr.org/cern_ohl_w_v2.txt, see [LICENSE](LICENSE)). This source is distributed WITHOUT ANY
+EXPRESS OR IMPLIED WARRANTY, INCLUDING OF MERCHANTABILITY, SATISFACTORY QUALITY AND FITNESS FOR A
+PARTICULAR PURPOSE. Please see the CERN-OHL-W v2 for applicable conditions.
+
+Source location: https://github.com/jaccobezemer/inverter-controller

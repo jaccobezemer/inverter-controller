@@ -513,3 +513,13 @@ er weer P1-data is, geldt de echte waarde. Alleen de eerste seconden na het opst
 - `test/test_growatt.c`: idem voor het uitlezen van de omvormer:
   `gcc -Imain test/test_growatt.c main/growatt_core.c main/sdm_core.c main/dsmr.c -lm`
 - `tools/`: testzender voor P1 via UDP en een Modbus-poller
+
+## Licentie
+
+Copyright 2026 jaccobezemer.
+
+- **Firmware, tests en tools** (alles buiten `hardware/`): [Mozilla Public License 2.0](LICENSE).
+- **Hardware** (`hardware/`: schema, print, gerbers en behuizing):
+  [CERN-OHL-W-2.0](hardware/LICENSE).
+
+Gebruik op eigen risico: er is geen garantie, zie de licentieteksten.

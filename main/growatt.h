@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 // Reads the Growatt inverter over a second RS485 bus (Modbus RTU master, own UART). Only reads:
 // nothing is ever written to the inverter. Independent of the emulated meter on the first bus.
 #pragma once

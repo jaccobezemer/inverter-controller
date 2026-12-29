@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 // Reads the state of the Sessy battery over its local API (HTTP, GET /api/v1/power/status and
 // /api/v1/power/active_strategy, and the maximum power from /api/v1/system/settings, which is not in
 // the official API description). Only reads: nothing is ever changed in the Sessy.

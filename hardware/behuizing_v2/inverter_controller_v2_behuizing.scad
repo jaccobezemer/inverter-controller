@@ -1,3 +1,6 @@
+// Copyright jaccobezemer 2026. SPDX-License-Identifier: CERN-OHL-W-2.0 (zie hardware/LICENSE)
+// Bron: https://github.com/jaccobezemer/inverter-controller
+
 // Wandbehuizing voor de Inverter Controller (print v2, 78 x 46 mm). Maten in mm.
 // Onderbak met ophanggaten + deksel met schermvenster (klikt vast) + 2 losse knopjes.
 // Printbaar zonder support. RJ45-bussen en antenne zitten in de onderkant, USB-C links.

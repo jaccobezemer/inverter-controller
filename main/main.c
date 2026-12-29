@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 // Inverter Controller: emulates an SDM meter for Growatt export limitation.
 // Receives P1 data from the P1 sender and answers Modbus RTU polls of the inverter on RS485 as if
 // it were an Eastron SDM meter at the grid connection point. P1 links (settings.h, web page):

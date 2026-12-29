@@ -1,3 +1,7 @@
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
 // Eastron SDM meter emulation core: register map + Modbus RTU request handling.
 // Portable C, no ESP-IDF dependencies (unit-testable on a PC).
 #pragma once
