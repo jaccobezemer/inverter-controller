@@ -7,3 +7,5 @@ main/radio_key.h
 dependencies.lock
 # Handleidingen en afbeeldingen van fabrikanten: alleen lokaal
 doc/
+# Behuizing voor print v1: alleen lokaal
+hardware/behuizing_v1/

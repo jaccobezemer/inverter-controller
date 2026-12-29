@@ -104,7 +104,7 @@ Dit zijn de bestaande pinnen uit de firmware; daar verandert niets. GDO2 is niet
 - Headers van de RS485-module 42,0 mm uit elkaar.
 - CC1101 lager: de module ligt gelijk met de onderrand en de hele SMA-connector steekt erbuiten.
 - De firmware verandert niet.
-- Eigen behuizing in [`behuizing_v2/`](behuizing_v2/README.md); die in `behuizing/` is voor v1 en past niet.
+- Eigen behuizing in [`behuizing/`](behuizing/README.md).
 
 ## Licentie
 
