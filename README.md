@@ -516,7 +516,7 @@ er weer P1-data is, geldt de echte waarde. Alleen de eerste seconden na het opst
 
 ## Licentie
 
-Copyright 2026 jaccobezemer.
+Copyright 2026 Jacco Bezemer.
 
 - **Firmware, tests en tools** (alles buiten `hardware/`): [Mozilla Public License 2.0](LICENSE).
 - **Hardware** (`hardware/`: schema, print, gerbers en behuizing):
