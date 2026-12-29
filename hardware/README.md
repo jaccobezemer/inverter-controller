@@ -4,9 +4,8 @@ Open `inverter_controller.kicad_pro` in KiCad 10. De eigen symbolen (T-Display S
 MAX485-module) en footprints staan in `inverter_controller.kicad_sym` en `inverter_controller.pretty`; de
 bibliotheektabellen in deze map verwijzen daar al naar.
 
-**Stand:** schema en print zijn **v2** (nog niet besteld of gebouwd). De gerbers in `gerber/` en
-`p1_meterbrug_gerbers_v1.zip` zijn van **v1**, de print die nu in gebruik is. Het ontwerp van v1 staat in
-de git-geschiedenis (commit `b014f65`).
+**Stand:** schema en print zijn **v2** (nog niet besteld of gebouwd). De print die nu in gebruik is, is
+**v1**; het ontwerp en de gerbers daarvan staan in de git-geschiedenis (commit `b014f65`).
 
 - Print 78 × 46 mm, 2 lagen, GND-vlak op beide lagen, onderling verbonden met via's. R1–R6 zijn 0805
   (handsoldeer-pads) aan de bovenkant, de rest is through-hole.

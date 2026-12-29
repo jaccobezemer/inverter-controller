@@ -7,5 +7,7 @@ main/radio_key.h
 dependencies.lock
 # Handleidingen en afbeeldingen van fabrikanten: alleen lokaal
 doc/
-# Behuizing voor print v1: alleen lokaal
+# Behuizing en gerbers van print v1: alleen lokaal
 hardware/behuizing_v1/
+hardware/gerber_v1/
+hardware/p1_meterbrug_gerbers_v1.zip
